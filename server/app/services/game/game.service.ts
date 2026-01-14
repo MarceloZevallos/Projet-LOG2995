@@ -102,17 +102,14 @@ export class GameService {
         return game.name.length > 0 && game.size > 0;
     }
 
-    async setVisibility(id: string, visibility: number): Promise<Game> {
-        const filterQuery = { _id: id };
+    async setVisibility(id: string, isHidden: boolean): Promise<Game> {
+        const updated = await this.gameModel.findByIdAndUpdate(
+            id,
+            { isHidden },
+            { new: true },
+        );
 
-        try {
-            const res = await this.gameModel.findOne(filterQuery);
-            await this.gameModel.updateOne(filterQuery, { visibility: visibility });
-            if (res === null) {
-                return Promise.reject('Could not find game');
-            }
-        } catch (error) {
-            return Promise.reject(`Failed to set visibility: ${error}.`);
-        }
+        if (!updated) throw new Error('Game not found');
+        return updated;
     }
 }

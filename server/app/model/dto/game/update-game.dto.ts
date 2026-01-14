@@ -1,25 +1,37 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
 import { GAME_NAME_MAX_LENGTH } from './game.dto.constants';
 
 export class UpdateGameDto {
-    @ApiProperty({ maxLength: GAME_NAME_MAX_LENGTH, required: false })
-    @IsOptional()
+    @ApiProperty({ maxLength: GAME_NAME_MAX_LENGTH })
     @IsString()
+    @IsOptional()
     @MaxLength(GAME_NAME_MAX_LENGTH)
-    name?: string;
-
-    @ApiProperty({ required: false })
-    @IsOptional()
-    @IsString()
-    teacher?: string;
+    name: string;
 
     @ApiProperty()
     @IsString()
-    subjectCode: string;
+    description: string;
 
-    @ApiProperty({ required: false })
+    @ApiProperty()
     @IsOptional()
     @IsNumber()
-    credits?: number;
+    size: number;
+
+    @ApiProperty()
+    @IsOptional()
+    @IsNumber()
+    mode: number;
+
+    @ApiProperty()
+    @IsOptional()
+    @IsArray()
+    grid: number[][];
+}
+
+export class UpdateVisibilityDto {
+    @ApiProperty({ example: true })
+    @IsBoolean()
+    isHidden: boolean;
+
 }
