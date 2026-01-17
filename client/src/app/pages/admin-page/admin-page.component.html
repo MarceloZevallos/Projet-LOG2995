@@ -1,0 +1,15 @@
+<div class="container">
+    
+    <h1>Administration des Jeux</h1>
+    <p>Nombre de jeux : {{ gameList.length }}</p>
+
+    <div class="games-list">
+        <div class="game" *ngFor="let game of gameList">
+            <h3>{{ game.name }}</h3>
+            <p>{{ game.description }}</p>
+            <p>Taille: {{ game.size }}</p>
+            <p>Mode: {{ game.mode }}</p>
+            <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
+        </div>
+    </div>
+</div>
