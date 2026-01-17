@@ -7,7 +7,7 @@ export type CourseDocument = Course & Document;
 @Schema()
 export class Course {
     @ApiProperty()
-    @Prop({ required: true })
+    @Prop({ required: true})
     name: string;
 
     @ApiProperty()

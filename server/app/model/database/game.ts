@@ -4,13 +4,14 @@
  */
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
+import { Document } from 'mongoose';
 
 export type GameDocument = Game & Document
 
 @Schema()
 export class Game {
     @ApiProperty()
-    @Prop({ required: true, unique: true })
+    @Prop({ required: true, unique: true, index: true })
     name: string;
 
     @ApiProperty()
@@ -37,15 +38,15 @@ export class Game {
 
     @ApiProperty()
     @Prop()
-    deletedAt?: number;
+    deletedAt?: Date;
 
     @ApiProperty()
-    @Prop({ default: 0 })
-    visibility: number;
+    @Prop({ default: true })
+    isHidden: boolean;
 
     @ApiProperty()
     _id?: string;
 }
 
-export const GameSchema = SchemaFactory.createForClass(Game);
-GameSchema.index({ name: 1 }, { unique: true });
+export const GAME_SCHEMA  = SchemaFactory.createForClass(Game);
+GAME_SCHEMA .index({ name: 1 }, { unique: true });

@@ -1,21 +1,11 @@
-
-/*POST /games
-
-PUT /games/:id
-
-GET /games
-
-PATCH /games/:id/visibility
-
-DELETE /games/:id*/
-
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { UpdateGameDto, UpdateVisibilityDto } from '@app/model/dto/game/update-game.dto';
 import { GameService } from '@app/services/game/game.service';
-import { Body, Controller, Delete, Get, HttpStatus, Param, Patch, Post, Put, Res } from '@nestjs/common';
-import { ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Patch, Post, Put, Res } from '@nestjs/common';
+import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
+
 
 @ApiTags('Games')
 @Controller('games')
@@ -28,17 +18,18 @@ export class GameController {
         isArray: true,
     })
 
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status when request fails',
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
 
     @Get('/')
     async allGames(@Res() response: Response) {
         try {
-            const allGames = await this.gamesService.getAllGames();
-            response.status(HttpStatus.OK).json(allGames);
+            const games = await this.gamesService.getAllGames();
+            response.status(HttpStatus.OK).json(games);
         } catch (error) {
-            response.status(HttpStatus.NOT_FOUND).send(error.message);
+            if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
+            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(String(error));
         }
     }
 
@@ -46,8 +37,8 @@ export class GameController {
         description: 'Get game by id',
         type: Game,
     })
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status when request fails',
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
     @Get('/:id')
     async subjectCode(
@@ -57,54 +48,60 @@ export class GameController {
             const game = await this.gamesService.getGame(id);
             response.status(HttpStatus.OK).json(game);
         } catch (error) {
-            response.status(HttpStatus.NOT_FOUND).send(error.message);
+            if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
+            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(String(error));
         }
     }
 
     @ApiOkResponse({
         description: 'modify game by id',
     })
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status when request fails',
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
+
     @Put('/:id')
     async modifyGame(
         @Param('id') id: string,
         @Body() gameDto: UpdateGameDto,
         @Res() response: Response) {
         try {
-            await this.gamesService.modifyGame(id, gameDto);
-            response.status(HttpStatus.OK).send();
+            const updated = await this.gamesService.modifyGame(id, gameDto);
+            response.status(HttpStatus.OK).json(updated);
         } catch (error) {
-            response.status(HttpStatus.NOT_FOUND).send(error.message);
+            if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
+            return response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(String(error));
         }
     }
 
     @ApiCreatedResponse({
-        description: 'Add new course',
+        description: 'Add new game',
     })
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status when request fails',
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
     @Post('/')
-    async addCourse(
+    async addGame(
         @Body() gameDto: CreateGameDto,
         @Res() response: Response) {
         try {
-            await this.gamesService.addGame(gameDto);
-            response.status(HttpStatus.CREATED).send();
+            const created = await this.gamesService.addGame(gameDto);
+            response.status(HttpStatus.CREATED).json(created);
         } catch (error) {
-            response.status(HttpStatus.NOT_FOUND).send(error.message);
+            if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
+            return response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(String(error));
         }
     }
 
     @ApiOkResponse({
-        description: 'Modify a course',
+        description: 'Modify a game',
         type: Game,
     })
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status when request fails',
+
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
+
     @Patch('/:id/visibility')
     async modifyVisibility(
         @Param('id') id: string,
@@ -115,64 +112,29 @@ export class GameController {
             const game = await this.gamesService.setVisibility(id, visibilityDto.isHidden);
             response.status(HttpStatus.OK).json(game);
         } catch (error) {
-            response.status(HttpStatus.NOT_FOUND).send(error.message);
+            if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
+            return response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(String(error));
         }
     }
 
     @ApiOkResponse({
-        description: 'Delete a course',
+        description: 'Delete a game',
     })
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status when request fails',
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
+
     @Delete('/:id')
-    async deleteCourse(
+    async deleteGame(
         @Param('id') id: string,
         @Res() response: Response) {
         try {
             await this.gamesService.deleteGame(id);
             response.status(HttpStatus.OK).send();
         } catch (error) {
-            response.status(HttpStatus.NOT_FOUND).send(error.message);
+            if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
+            return response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(String(error));
         }
     }
 
-    @ApiOkResponse({
-        description: 'Get a specific game name',
-        type: String,
-    })
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status when request fails',
-    })
-    @Get('/game/:id')
-    async getNameId(
-        @Param('id') id: string,
-        @Res() response: Response) {
-        try {
-            const game = await this.gamesService.getGame(id);
-            response.status(HttpStatus.OK).json(game);
-        } catch (error) {
-            response.status(HttpStatus.NOT_FOUND).send(error.message);
-        }
-    }
-
-    @ApiOkResponse({
-        description: 'Get specific name in game',
-        type: Game,
-        isArray: true,
-    })
-    @ApiNotFoundResponse({
-        description: 'Return NOT_FOUND http status when request fails',
-    })
-    @Get('/game/name/:name')
-    async getGameByName(
-        @Param('name') name: string,
-        @Res() response: Response) {
-        try {
-            const courses = await this.gamesService.getGameByName(name);
-            response.status(HttpStatus.OK).json(courses);
-        } catch (error) {
-            response.status(HttpStatus.NOT_FOUND).send(error.message);
-        }
-    }
 }
