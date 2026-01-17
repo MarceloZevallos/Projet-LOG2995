@@ -1,15 +1,95 @@
 <div class="container">
     
     <h1>Administration des Jeux</h1>
-    <p>Nombre de jeux : {{ gameList.length }}</p>
+    <div class="header-actions">
+        <p>Nombre de jeux : {{ gameList.length }}</p>
+    </div>
 
     <div class="games-list">
         <div class="game" *ngFor="let game of gameList">
+            <img [src]="'https://media.discordapp.net/attachments/773919686806470686/1441565354349432842/1500x500.jpg?ex=696cbe9b&is=696b6d1b&hm=8a7623d7ddc14da1b0dcaf553ce60b7f9b73cdf00ef544029d4acdd88e8f1bd4&=&format=webp&width=1000&height=500'" 
+                 alt="Image du jeu" 
+                 [title]="game.description" />
             <h3>{{ game.name }}</h3>
             <p>{{ game.description }}</p>
             <p>Taille: {{ game.size }}</p>
             <p>Mode: {{ game.mode }}</p>
             <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
+            <p>Date de dernière modification: {{ game.lastModified }}</p>
+            
+            <button (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
+            <button (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
+            <button (click)="deleteGame(game)">Supprimer</button>
         </div>
+        
+        <div class="game create-game-button">
+            <button class="btn-create" (click)="openCreateGameForm()">+ Créer un nouveau jeu</button>
+        </div>
+    </div>
+</div>
+
+<!-- Form de création de jeu-->
+<div class="create-game-form-overlay" *ngIf="showCreateGameForm">
+    <div class="create-game-form-content">
+        <h2>Créer un nouveau jeu</h2>
+        
+        <form (ngSubmit)="createGame()">
+            <div class="create-game-form-group">
+                <label for="name">Nom du jeu:</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    [(ngModel)]="newGame.name" 
+                    name="name" 
+                    required 
+                />
+            </div>
+
+            <div class="create-game-form-group">
+                <label for="description">Description:</label>
+                <textarea 
+                    id="description" 
+                    [(ngModel)]="newGame.description" 
+                    name="description" 
+                    rows="4"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="create-game-form-group">
+                <label for="size">Taille:</label>
+                <input 
+                    type="number" 
+                    id="size" 
+                    [(ngModel)]="newGame.size" 
+                    name="size" 
+                    required
+                />
+            </div>
+
+            <div class="create-game-form-group">
+                <label for="mode">Mode:</label>
+                <select id="mode" [(ngModel)]="newGame.mode" name="mode" required>
+                    <option value="1">Mode 1</option>
+                    <option value="2">Mode 2</option>
+                </select>
+            </div>
+
+            <div class="create-game-form-group">
+                <label>
+                    <input 
+                        type="checkbox" 
+                        [(ngModel)]="newGame.isHidden" 
+                        name="isHidden"
+                    />
+                    Jeu caché (non visible publiquement)
+                </label>
+            </div>
+
+            <div class="create-game-form-actions">
+                <button type="submit" class="btn-primary">Créer le jeu</button>
+                <button type="button" class="btn-secondary" (click)="closeCreateGameForm()">Annuler</button>
+            </div>
+        </form>
     </div>
 </div>

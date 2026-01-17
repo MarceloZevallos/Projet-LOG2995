@@ -1,8 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Game } from '@common/game';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 
@@ -15,15 +14,22 @@ export class GameService {
 
     constructor(private readonly http: HttpClient) {}
 
+    // le prof utilise pipe ? cest quoi ?
     getAllGames(): Observable<Game[]> {
-        return this.http.get<Game[]>(`${this.baseUrl}/games`).pipe(catchError(this.handleError<Game[]>('basicGet')));
+        return this.http.get<Game[]>(`${this.baseUrl}/games`);
     }
 
-    //basicPost(game: Game): Observable<HttpResponse<string>> {
-    //    return this.http.post(`${this.baseUrl}/game/send`, game, { observe: 'response', responseType: 'text' });
-    //}
+    changeVisibility(game: Game): Observable<Game> {
+        return this.http.patch<Game>(`${this.baseUrl}/games/${game._id}/visibility`,
+            { isHidden: game.isHidden }
+        );
+    }
 
-    private handleError<T>(request: string, result?: T): (error: Error) => Observable<T> {
-        return () => of(result as T);
+    deleteGame(game: Game): Observable<void> {
+        return this.http.delete<void>(`${this.baseUrl}/games/${game._id}`);
+    }
+
+    createGame(gameData: Partial<Game>): Observable<Game> {
+        return this.http.post<Game>(`${this.baseUrl}/games`, gameData);
     }
 }
