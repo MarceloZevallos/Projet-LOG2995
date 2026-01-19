@@ -7,18 +7,21 @@
 
     <div class="games-list">
         <div class="game" *ngFor="let game of gameList">
-            <img [src]="'https://media.discordapp.net/attachments/773919686806470686/1441565354349432842/1500x500.jpg?ex=696cbe9b&is=696b6d1b&hm=8a7623d7ddc14da1b0dcaf553ce60b7f9b73cdf00ef544029d4acdd88e8f1bd4&=&format=webp&width=1000&height=500'" 
-                 alt="Image du jeu" 
-                 [title]="game.description" />
+            <div class="game-header">
+                <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'" [title]="game.description">
+                    <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
+                </div>
+            </div>
             <h3>{{ game.name }}</h3>
             <p>{{ game.description }}</p>
             <p>Taille: {{ game.size }}</p>
             <p>Mode: {{ game.mode }}</p>
             <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
-            <p>Date de dernière modification: {{ game.lastModified }}</p>
+            <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
             
             <button (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
             <button (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
+            <button (click)="enterEditionMode(game)">Éditer la partie</button>
             <button (click)="deleteGame(game)">Supprimer</button>
         </div>
         
@@ -28,12 +31,12 @@
     </div>
 </div>
 
-<!-- Form de création de jeu-->
+<!--form de création de jeu-->
 <div class="create-game-form-overlay" *ngIf="showCreateGameForm">
     <div class="create-game-form-content">
         <h2>Créer un nouveau jeu</h2>
         
-        <form (ngSubmit)="createGame()">
+        <form #gameForm="ngForm" (ngSubmit)="gameForm.valid && createGame()">
             <div class="create-game-form-group">
                 <label for="name">Nom du jeu:</label>
                 <input 
@@ -58,20 +61,18 @@
 
             <div class="create-game-form-group">
                 <label for="size">Taille:</label>
-                <input 
-                    type="number" 
-                    id="size" 
-                    [(ngModel)]="newGame.size" 
-                    name="size" 
-                    required
-                />
+                <select id="size" [(ngModel)]="newGame.size" name="size" required>
+                    <option value="10">10x10</option>
+                    <option value="15">15x15</option>
+                    <option value="20">20x20</option>
+                </select>
             </div>
 
             <div class="create-game-form-group">
                 <label for="mode">Mode:</label>
                 <select id="mode" [(ngModel)]="newGame.mode" name="mode" required>
-                    <option value="1">Mode 1</option>
-                    <option value="2">Mode 2</option>
+                    <option value="1">Classique</option>
+                    <option value="2">CTF</option>
                 </select>
             </div>
 
@@ -87,7 +88,7 @@
             </div>
 
             <div class="create-game-form-actions">
-                <button type="submit" class="btn-primary">Créer le jeu</button>
+                <button type="submit" class="btn-primary" [disabled]="!gameForm.valid">Créer le jeu</button>
                 <button type="button" class="btn-secondary" (click)="closeCreateGameForm()">Annuler</button>
             </div>
         </form>

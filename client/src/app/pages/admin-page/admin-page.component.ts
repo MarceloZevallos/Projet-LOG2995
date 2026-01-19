@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { GameService } from '@app/services/game/game.service';
 import { Game } from '@common/game';
-
 
 @Component({
     selector: 'app-admin-page',
@@ -14,15 +14,9 @@ import { Game } from '@common/game';
 export class AdminPageComponent implements OnInit {
 
     showCreateGameForm = false;
-    newGame = {
-        name: '',
-        description: '',
-        size: 10,
-        mode: 1,
-        isHidden: false,
-    };
 
-    constructor(private readonly gameService: GameService) {}
+
+    constructor(private readonly gameService: GameService, private router: Router) {}
     //gameList: Game[] = [];
     length: number = 0;
 
@@ -34,7 +28,7 @@ export class AdminPageComponent implements OnInit {
             description: 'Description 1',
             size: 10,
             mode: 1,
-            grid: [[1, 2]],
+            grid: [[10, 10]],
             listIndex: 0,
             isHidden: false,
             lastModified: new Date('2026-01-11'),
@@ -45,7 +39,7 @@ export class AdminPageComponent implements OnInit {
             description: 'Description 2',
             size: 15,
             mode: 2,
-            grid: [[3, 4]],
+            grid: [[15, 15]],
             listIndex: 1,
             isHidden: true,
             lastModified: new Date('2026-01-10'),
@@ -53,8 +47,20 @@ export class AdminPageComponent implements OnInit {
     ];
     //test
 
+    newGame: Game = {
+        name: '',
+        description: '',
+        size: 10,
+        mode: 1,
+        grid: [[]],
+        isHidden: false,
+        lastModified: new Date(0),
+        listIndex: this.gameList.length + 1,
+    };
+
     ngOnInit(): void {
         this.loadGames();
+        this.createGrid(this.gameList[0]);
     }
 
     loadGames(): void {
@@ -69,6 +75,19 @@ export class AdminPageComponent implements OnInit {
                 console.error('Erreur:', error);
             }
         });
+    }
+
+    createGrid(game: Game): any[] {
+        const taille = game.size;
+        const gridArray = [];
+        for (let i = 0; i < taille * taille; i++) {
+            gridArray.push(i);
+        }
+        return gridArray;
+    }
+
+    enterEditionMode(game: Game): void {
+        this.router.navigate([`editor/${game.name}`]);
     }
 
     changeVisibility(game: Game): void {
@@ -86,7 +105,6 @@ export class AdminPageComponent implements OnInit {
     }
 
     deleteGame(game: Game): void {
-        console.log("call");
         const confirmation = confirm(`Êtes-vous sûr de vouloir supprimer la partie "${game.name}" ?`);
         if (confirmation) {
             console.log(this.gameList);
@@ -118,11 +136,13 @@ export class AdminPageComponent implements OnInit {
     createGame(): void {
         this.gameService.createGame(this.newGame).subscribe({
             next: (createdGame) => {
+                createdGame.lastModified = new Date();
                 this.gameList.push(createdGame);
-                this.showCreateGameForm = false;
+                this.closeCreateGameForm();
             },
             error: (error) => {
                 console.error('Erreur:', error);
+                this.closeCreateGameForm();
             }
         });
     }

@@ -10,6 +10,20 @@
     align-items: center;
 }
 
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.container h1 {
+    text-align: center;
+}
+
+.header-actions {
+    text-align: center;
+}
+
 .create-game-form-content {
     background: white;
     padding: 20px;
@@ -22,4 +36,49 @@
 
 .create-game-form-actions {
     margin-top: 15px;
+}
+
+.game {
+    margin-bottom: 30px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #ddd;
+}
+
+.game:last-child {
+    border-bottom: none;
+}
+
+.game button {
+    margin-right: 10px;
+    margin-top: 5px;
+}
+
+.game-header {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.game-header img {
+    max-width: 300px;
+    height: auto;
+}
+
+.game-grid {
+    display: grid;
+    background: rgb(0, 0, 0);
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 1;
+    border: 1.5px solid black;
+    margin: 0 auto;
+}
+
+.grid-square {
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid black;
 }
