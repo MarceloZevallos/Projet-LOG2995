@@ -33,7 +33,7 @@ export class Game {
     /* future objects (drapeau, personage, choses, etc);*/
 
     @ApiProperty()
-    @Prop({ required: true })
+    @Prop({ required: false })
     listIndex: number;
 
     @ApiProperty()
@@ -48,5 +48,5 @@ export class Game {
     _id?: string;
 }
 
-export const GAME_SCHEMA  = SchemaFactory.createForClass(Game);
-GAME_SCHEMA .index({ name: 1 }, { unique: true });
+export const GAME_SCHEMA = SchemaFactory.createForClass(Game);
+GAME_SCHEMA.index({ name: 1 }, { unique: true });

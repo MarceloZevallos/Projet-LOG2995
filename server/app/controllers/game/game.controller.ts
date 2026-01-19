@@ -5,6 +5,7 @@ import { GameService } from '@app/services/game/game.service';
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Patch, Post, Put, Res } from '@nestjs/common';
 import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
+import { validateTerrainCoverage, validateTerrainAccessibility } from './grid.verifier';
 
 
 @ApiTags('Games')
@@ -66,6 +67,24 @@ export class GameController {
         @Body() gameDto: UpdateGameDto,
         @Res() response: Response) {
         try {
+            const reasons: { code: string; details?: string }[] = [];
+
+            if (gameDto.grid) {
+                const result = await validateTerrainCoverage(gameDto.grid);
+                if (!result.ok) {
+                    const PERCENTAGE_NUMBER = 100;
+                    reasons.push({
+                        code: 'TERRAIN_COVERAGE_INSUFFICIENT',
+                        details: `${Math.round(result.coverage * PERCENTAGE_NUMBER)}% < 50%`,
+                    });
+                    throw new HttpException({ message: 'GAME_INVALID', reasons }, HttpStatus.BAD_REQUEST);
+                }
+            }
+
+            if (reasons.length > 0) {
+                return response.status(HttpStatus.BAD_REQUEST).json({ message: 'GAME_INVALID', reasons });
+            }
+
             const updated = await this.gamesService.modifyGame(id, gameDto);
             response.status(HttpStatus.OK).json(updated);
         } catch (error) {
@@ -85,6 +104,35 @@ export class GameController {
         @Body() gameDto: CreateGameDto,
         @Res() response: Response) {
         try {
+            const reasons: { code: string; details?: string }[] = [];
+
+            if (gameDto.grid) {
+                const result = await validateTerrainCoverage(gameDto.grid);
+                const access = validateTerrainAccessibility(gameDto.grid);
+
+                if (!result.ok) {
+                    const PERCENTAGE_NUMBER = 100;
+                    reasons.push({
+                        code: 'TERRAIN_COVERAGE_INSUFFICIENT',
+                        details: `${Math.round(result.coverage * PERCENTAGE_NUMBER)}% < 50%`,
+                    });
+                    throw new HttpException({ message: 'GAME_INVALID', reasons }, HttpStatus.BAD_REQUEST);
+                }
+
+                if (!access.ok) {
+                    reasons.push({
+                        code: 'INACCESSIBLE_TERRAIN',
+                        details: `${access.unreachableCount} tuiles terrain inaccessibles 
+                        (ex: ${access.sample?.map(s => `(${s.r},${s.c})`).join(', ') ?? 'n/a'})`,
+                    });
+                }
+
+            }
+
+            if (reasons.length > 0) {
+                return response.status(HttpStatus.BAD_REQUEST).json({ message: 'GAME_INVALID', reasons });
+            }
+
             const created = await this.gamesService.addGame(gameDto);
             response.status(HttpStatus.CREATED).json(created);
         } catch (error) {
