@@ -7,7 +7,7 @@ describe('GameCreationPageComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [GameCreationPageComponent]
+            imports: [GameCreationPageComponent],
         }).compileComponents();
 
         fixture = TestBed.createComponent(GameCreationPageComponent);
