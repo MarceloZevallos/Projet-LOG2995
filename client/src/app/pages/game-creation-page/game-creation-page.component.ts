@@ -14,6 +14,9 @@ export class GameCreationPageComponent implements OnInit {
     showCreateCharacterForm: boolean = false;
     avatarLoaded: boolean = false;
 
+    dices: string[] = ['d4', 'd6'];
+    bonusOptions: string[] = ['vie', 'rapidite'];
+
     characterForm: FormGroup = new FormGroup({
         name: new FormControl(''),
     });
@@ -46,8 +49,8 @@ export class GameCreationPageComponent implements OnInit {
             const character = {
                 name: formData.name,
                 avatar: formData.avatar,
-                vie: formData.bonusBase === 'vie' ? 8 : 6,
-                rapidite: formData.bonusBase === 'rapidite' ? 8 : 6,
+                vie: formData.bonusBase === this.bonusOptions[0] ? 8 : 6,
+                rapidite: formData.bonusBase === this.bonusOptions[1] ? 8 : 6,
                 attaque: {
                     base: 4,
                     dice: formData.attaqueDice
@@ -76,13 +79,13 @@ export class GameCreationPageComponent implements OnInit {
         'Demeter'
     ];
 
+
     generateRandomCharacter(): void {
         const randomName = this.randomNames[Math.floor(Math.random() * this.randomNames.length)];
         const randomAvatar = this.avatars[Math.floor(Math.random() * this.avatars.length)];
-        const randomBonus = Math.random() < 0.5 ? 'vie' : 'rapidite';
-        const dices = ['d4', 'd6'];
-        const randomAttaqueDice = dices[Math.floor(Math.random() * 2)];
-        const randomDefenseDice = randomAttaqueDice === 'd4' ? 'd6' : 'd4';
+        const randomBonus = Math.random() < 0.5 ? this.bonusOptions[0] : this.bonusOptions[1];
+        const randomAttaqueDice = this.dices[Math.floor(Math.random() * this.dices.length)];
+        const randomDefenseDice = randomAttaqueDice === this.dices[0] ? this.dices[1] : this.dices[0];
 
         this.characterForm.patchValue({
             name: randomName,
@@ -104,8 +107,11 @@ export class GameCreationPageComponent implements OnInit {
 
     ngOnInit(): void {
         // Écouter les changements pour mettre à jour l'aperçu
-        this.characterForm.valueChanges.subscribe(() => {
-            this.updateDiceOptions();
+        this.characterForm.get('attaqueDice')?.valueChanges.subscribe(() => {
+            this.updateAttackDice();
+        });
+        this.characterForm.get('defenseDice')?.valueChanges.subscribe(() => {
+            this.updateDefenseDice();
         });
 
     }
@@ -126,17 +132,24 @@ export class GameCreationPageComponent implements OnInit {
     /**
      * Met à jour automatiquement le dé de défense si le même dé est sélectionné
      */
-    updateDiceOptions(): void {
+    updateAttackDice(): void {
         const attaqueDice = this.characterForm.get('attaqueDice')?.value;
         const defenseDice = this.characterForm.get('defenseDice')?.value;
 
-        // Si les deux dés sont identiques, changer automatiquement le dé de défense
-        if (attaqueDice && defenseDice && attaqueDice === defenseDice) {
-            const newDefenseDice = attaqueDice === 'd4' ? 'd6' : 'd4';
+        if (attaqueDice === defenseDice) {
+            const newDefenseDice = attaqueDice === this.dices[0] ? this.dices[1] : this.dices[0];
             this.characterForm.patchValue({ defenseDice: newDefenseDice }, { emitEvent: false });
         }
     }
+    updateDefenseDice(): void {
+        const defenseDice = this.characterForm.get('defenseDice')?.value;
+        const attaqueDice = this.characterForm.get('attaqueDice')?.value;
 
+        if (defenseDice === attaqueDice) {
+            const newAttaqueDice = attaqueDice === this.dices[0] ? this.dices[1] : this.dices[0];
+            this.characterForm.patchValue({ attaqueDice: newAttaqueDice }, { emitEvent: false });
+        }
+    }
     /**
      * Calcule la valeur de Vie
      */
@@ -170,9 +183,9 @@ export class GameCreationPageComponent implements OnInit {
         const base = 4;
         const attaqueDice = this.characterForm.get('attaqueDice')?.value;
 
-        if (attaqueDice === 'd4') {
+        if (attaqueDice === this.dices[0]) {
             return `${base} + D4 (${base}-${base + 4})`;
-        } else if (attaqueDice === 'd6') {
+        } else if (attaqueDice === this.dices[1]) {
             return `${base} + D6 (${base}-${base + 6})`;
         }
 
@@ -186,9 +199,9 @@ export class GameCreationPageComponent implements OnInit {
         const base = 4;
         const defenseDice = this.characterForm.get('defenseDice')?.value;
 
-        if (defenseDice === 'd4') {
+        if (defenseDice === this.dices[0]) {
             return `${base} + D4 (${base}-${base + 4})`;
-        } else if (defenseDice === 'd6') {
+        } else if (defenseDice === this.dices[1]) {
             return `${base} + D6 (${base}-${base + 6})`;
         }
 

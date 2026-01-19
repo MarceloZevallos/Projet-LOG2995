@@ -17,7 +17,7 @@
                     required
                 />
                 <label [for]="'avatar-' + i">
-                    <img *ngIf="avatarLoaded" [src]="avatar" [alt]="'Avatar ' + (i + 1)" (load)="onAvatarLoad()"/>
+                    <img [src]="avatar" [alt]="'Avatar ' + (i + 1)" (load)="onAvatarLoad()"/>
                 </label>
             </div>
         </div>
@@ -29,7 +29,6 @@
                 <input 
                     type="radio" 
                     id="bonus-vie" 
-                    name="bonus-base" 
                     value="vie"
                     formControlName="bonusBase"
                     required
@@ -40,7 +39,6 @@
                 <input 
                     type="radio" 
                     id="bonus-rapidite" 
-                    name="bonus-base" 
                     value="rapidite"
                     formControlName="bonusBase"
                     required
