@@ -17,7 +17,7 @@ const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
     { path: 'game', component: GamePageComponent },
-    { path: 'creator', component: MaterialPageComponent },
+    { path: 'game-creation', component: MaterialPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
 
