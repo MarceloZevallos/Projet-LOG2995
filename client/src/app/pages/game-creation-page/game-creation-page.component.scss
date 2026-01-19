@@ -4,7 +4,7 @@
 
 .avatar-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(100px, 1fr));
+    grid-template-columns: repeat(4, minmax(25px, 15%));
     gap: 10px;
     margin-top: 10px;
 }
@@ -18,4 +18,22 @@
 
 .avatar-grid img:hover {
     transform: scale(1.1);
+    background-color: rgba($color: rgb(229, 191, 77), $alpha: .2);
 }
+
+.avatar-option input[type="radio"]{
+    opacity: 0;
+}
+
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+// .avatar-grid:has(input[type="radio"]){
+//   animation-name: pulse;
+//   animation-duration: 2s;
+//   animation-iteration-count: infinite;
+// }
