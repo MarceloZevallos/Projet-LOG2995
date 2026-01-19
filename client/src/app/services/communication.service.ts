@@ -24,4 +24,8 @@ export class CommunicationService {
     private handleError<T>(request: string, result?: T): (error: Error) => Observable<T> {
         return () => of(result as T);
     }
+
+    saveToDatabase(payload: unknown): Observable<HttpResponse<void>> {
+        return this.http.post<void>(`${this.baseUrl}/games`, payload, { observe: 'response' });
+    }
 }

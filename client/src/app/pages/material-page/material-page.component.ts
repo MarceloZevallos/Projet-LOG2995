@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, inject, TemplateRef, ViewChild } from '@angular/core';
+import { Component, inject, signal, TemplateRef, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -43,10 +43,16 @@ export class MaterialPageComponent {
 
     private readonly router = inject(Router);
 
+    saveStatus = signal<string>('');
+
     constructor(private readonly matDialog: MatDialog) {}
 
     onLikeTheme(): void {
         this.matDialog.open(this.merciDialogContentRef);
+    }
+
+    onSave(): void {
+        this.saveStatus.set('Enregistrement en cours...');
     }
 
     onBack() {
