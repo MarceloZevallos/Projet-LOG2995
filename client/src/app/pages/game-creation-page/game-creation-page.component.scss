@@ -9,11 +9,12 @@
     margin-top: 10px;
 }
 .avatar-grid img {
-    width: 100%;
+    width: 80%;
     height: auto;
     cursor: pointer;
     border-radius: 8px;
     transition: transform 0.3s ease;
+    padding: 20px;
 }
 
 .avatar-grid img:hover {
@@ -28,12 +29,13 @@
 
 @keyframes pulse {
   0% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+  20% { transform: scale(1.1); }
   100% { transform: scale(1); }
 }
 
-// .avatar-grid:has(input[type="radio"]){
-//   animation-name: pulse;
-//   animation-duration: 2s;
-//   animation-iteration-count: infinite;
-// }
+.avatar-option:has(input[type="radio"]:checked) img{
+    background-color: rgba($color: rgb(229, 191, 77), $alpha: .4);
+    animation-name: pulse;
+    animation-duration: 2s;
+    animation-iteration-count: infinite;
+}

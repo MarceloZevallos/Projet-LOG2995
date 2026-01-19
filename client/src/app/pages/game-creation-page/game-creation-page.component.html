@@ -15,6 +15,7 @@
                     [value]="avatar"
                     formControlName="avatar"
                     required
+                    
                 />
                 <label [for]="'avatar-' + i">
                     <img [src]="avatar" [alt]="'Avatar ' + (i + 1)" (load)="onAvatarLoad()"/>
