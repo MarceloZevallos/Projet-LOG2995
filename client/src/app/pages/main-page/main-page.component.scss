@@ -1,6 +1,7 @@
 .container {
     min-height: 100vh;
     height: auto;
+    background-color: rgb(224,221,213);
 }
 
 .justified {
@@ -14,7 +15,8 @@
     margin-top: 10px;
     text-align: center;
     border: none;
-    background-color: rgba(205, 154, 67, 0.9);
+    // background-color: rgba(205, 154, 67, 0.9);
+    background-color: 	rgb(198,147,75);
     border-radius: 10px;
     padding:5px;
     width: 300px;
@@ -22,10 +24,19 @@
     font-weight: bold;
 }
 
+.button:hover {
+    background-color: 	rgb(186, 134, 63);
+}
+
+.button:focus {
+    background-color: 	rgb(172, 122, 52);
+    
+}
 .team-name {
     margin-top: 0.25em;
     margin-bottom: 0.25em;
-    color: green;
+    font-weight: bold;
+    color: rgb(198,147,75);
 }
 
 .header-item {
@@ -35,13 +46,14 @@
 
 .footer-item {
     text-align: center;
+    font-weight: bold;
 }
 
 .footer-item p :nth-child(even) {
-    color: orange;
+    color: rgb(46,53,70);
 }
 .footer-item p :nth-child(odd) {
-    color: blue;
+    color: rgb(112,53,41);
 }
 
 .server-message {
