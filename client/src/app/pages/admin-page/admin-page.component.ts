@@ -17,11 +17,11 @@ export class AdminPageComponent implements OnInit {
 
 
     constructor(private readonly gameService: GameService, private router: Router) {}
-    //gameList: Game[] = [];
+    gameList: Game[] = [];
     length: number = 0;
 
     //test
-    gameList: Game[] = [
+    /*gameList: Game[] = [
         {
             _id: '1',
             name: 'Jeu de test 1',
@@ -44,7 +44,7 @@ export class AdminPageComponent implements OnInit {
             isHidden: true,
             lastModified: new Date('2026-01-10'),
         },
-    ];
+    ];*/
     //test
 
     newGame: Game = {
@@ -60,7 +60,7 @@ export class AdminPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadGames();
-        this.createGrid(this.gameList[0]);
+        //this.createGrid(this.gameList[0]);
     }
 
     loadGames(): void {
@@ -95,6 +95,7 @@ export class AdminPageComponent implements OnInit {
         this.gameService.changeVisibility(game).subscribe({
             next: (updatedGame) => {
                 if (updatedGame) {
+                    console.log('game is hidden is now: ', updatedGame.isHidden);
                     game.isHidden = updatedGame.isHidden;
                 }
             },

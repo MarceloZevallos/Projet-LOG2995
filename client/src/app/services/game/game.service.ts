@@ -21,7 +21,7 @@ export class GameService {
 
     changeVisibility(game: Game): Observable<Game> {
         return this.http.patch<Game>(`${this.baseUrl}/games/${game._id}/visibility`,
-            { isHidden: game.isHidden }
+            { isHidden: !game.isHidden }
         );
     }
 
