@@ -1,0 +1,33 @@
+<div class="main-container">
+    <header>
+        <div>Logo</div>
+        <h2 class="page-name">Vue d'edition</h2>
+    </header>
+    <div class="editor-container">
+        <div class="input-container">
+            <h3>Informations de la partie</h3>
+            <div class="name-container">
+                <label for="name">Nom : </label>
+                <input class="name-input" id="name" placeholder="Entrer...">
+            </div>
+            <div class="description-container">
+                <label for="description">Description : </label>
+                <textarea class="description-input" id="description" name="name" placeholder="Entrer..."></textarea>
+            </div>
+            <button type="submit" class="save-button">Sauvegarder</button>
+            <button type="reset" class="reset-button">Reinitialiser</button>
+        </div>
+        <div class="selector tile">
+            <h3>Selecteur de tuile</h3>
+            <div class="selector-items">
+                @for (item of items; track item.name) {
+                    <app-editor-selector-item [item]="item" (itemClicked)="onItemClick($event)"></app-editor-selector-item>
+                }
+            </div>
+        </div>
+        <app-editor-grid [grid]="grid"></app-editor-grid>
+        <div class="selector tool">
+            <h3>Selecteur d'objet</h3>
+        </div>
+    </div>
+</div>

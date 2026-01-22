@@ -1,0 +1,11 @@
+<div class="container">
+    <div class="grid" [attr.size]="grid.size">
+        @for (row of grid.cells; track $index) {
+            <div class="row" [attr.size]="grid.size">
+                @for (cell of row; track cell.id) {
+                    <div class="cell">{{cell.texture[0]}}</div>
+                }
+            </div>
+        }
+    </div>
+</div>
