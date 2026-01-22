@@ -7,7 +7,6 @@ import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiT
 import { Response } from 'express';
 import { validateTerrainCoverage, validateTerrainAccessibility } from './grid.verifier';
 
-
 @ApiTags('Games')
 @Controller('games')
 export class GameController {
@@ -18,11 +17,9 @@ export class GameController {
         type: Game,
         isArray: true,
     })
-
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
-
     @Get('/')
     async allGames(@Res() response: Response) {
         try {
@@ -42,9 +39,7 @@ export class GameController {
         description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
     @Get('/:id')
-    async subjectCode(
-        @Param('id') id: string,
-        @Res() response: Response) {
+    async subjectCode(@Param('id') id: string, @Res() response: Response) {
         try {
             const game = await this.gamesService.getGame(id);
             response.status(HttpStatus.OK).json(game);
@@ -60,12 +55,8 @@ export class GameController {
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
-
     @Put('/:id')
-    async modifyGame(
-        @Param('id') id: string,
-        @Body() gameDto: UpdateGameDto,
-        @Res() response: Response) {
+    async modifyGame(@Param('id') id: string, @Body() gameDto: UpdateGameDto, @Res() response: Response) {
         try {
             const reasons: { code: string; details?: string }[] = [];
 
@@ -100,9 +91,7 @@ export class GameController {
         description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
     @Post('/')
-    async addGame(
-        @Body() gameDto: CreateGameDto,
-        @Res() response: Response) {
+    async addGame(@Body() gameDto: CreateGameDto, @Res() response: Response) {
         try {
             const reasons: { code: string; details?: string }[] = [];
 
@@ -123,10 +112,9 @@ export class GameController {
                     reasons.push({
                         code: 'INACCESSIBLE_TERRAIN',
                         details: `${access.unreachableCount} tuiles terrain inaccessibles 
-                        (ex: ${access.sample?.map(s => `(${s.r},${s.c})`).join(', ') ?? 'n/a'})`,
+                        (ex: ${access.sample?.map((s) => `(${s.r},${s.c})`).join(', ') ?? 'n/a'})`,
                     });
                 }
-
             }
 
             if (reasons.length > 0) {
@@ -145,17 +133,11 @@ export class GameController {
         description: 'Modify a game',
         type: Game,
     })
-
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
-
     @Patch('/:id/visibility')
-    async modifyVisibility(
-        @Param('id') id: string,
-        @Body() visibilityDto: UpdateVisibilityDto,
-        @Res() response: Response) {
-
+    async modifyVisibility(@Param('id') id: string, @Body() visibilityDto: UpdateVisibilityDto, @Res() response: Response) {
         try {
             const game = await this.gamesService.setVisibility(id, visibilityDto.isHidden);
             response.status(HttpStatus.OK).json(game);
@@ -171,11 +153,8 @@ export class GameController {
     @ApiInternalServerErrorResponse({
         description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
-
     @Delete('/:id')
-    async deleteGame(
-        @Param('id') id: string,
-        @Res() response: Response) {
+    async deleteGame(@Param('id') id: string, @Res() response: Response) {
         try {
             await this.gamesService.deleteGame(id);
             response.status(HttpStatus.OK).send();
@@ -184,5 +163,4 @@ export class GameController {
             return response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(String(error));
         }
     }
-
 }

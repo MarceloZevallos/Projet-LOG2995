@@ -16,9 +16,26 @@
     </mat-toolbar>
 
     @if (saveStatus(); as s) {
-        <div class="save-status">
-            {{s}}
-        </div>
+    <div class="save-status">
+        {{s}}
+    </div>
+    }
+
+    @if (invalidReasons.length>0) {
+    <mat-card class="mat-elevation-z2">
+        <mat-card-title>Raisons d'invalidité</mat-card-title>
+        <mat-card-content>
+            <ul>
+                @for(r of invalidReasons(); track $index){
+                <li>
+                    <strong>{{r.code}}</strong>
+                    @if (r.details) { : {{r.details}} }
+                </li>
+                }
+            </ul>
+        </mat-card-content>
+    </mat-card>
+
     }
 
     <div class="container">

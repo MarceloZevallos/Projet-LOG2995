@@ -36,5 +36,4 @@ export class UpdateVisibilityDto {
     @ApiProperty({ example: true })
     @IsBoolean()
     isHidden: boolean;
-
 }

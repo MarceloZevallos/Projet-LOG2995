@@ -10,8 +10,8 @@ enum TileType {
 }
 
 type Coord = {
-    r: number,
-    c: number
+    r: number;
+    c: number;
 };
 
 type BfsContext = {
@@ -64,9 +64,7 @@ export function validateTerrainCoverage(grid: number[][]): { ok: boolean; covera
     return { ok: coverage > half, coverage };
 }
 
-export function validateTerrainAccessibility(
-    grid: number[][],
-): { ok: boolean; unreachableCount: number; sample?: Coord[] } {
+export function validateTerrainAccessibility(grid: number[][]): { ok: boolean; unreachableCount: number; sample?: Coord[] } {
     const rows = grid.length;
     const cols = rows > 0 ? grid[0].length : 0;
 
@@ -91,7 +89,12 @@ export function validateTerrainAccessibility(
 
     visited[start.r][start.c] = true;
 
-    const directions: Coord[] = [{ r: -1, c: 0 }, { r: 1, c: 0 }, { r: 0, c: -1 }, { r: 0, c: 1 }];
+    const directions: Coord[] = [
+        { r: -1, c: 0 },
+        { r: 1, c: 0 },
+        { r: 0, c: -1 },
+        { r: 0, c: 1 },
+    ];
 
     visitPath({ grid, visited, queue, rows, cols }, directions);
 

@@ -35,7 +35,10 @@ export class GameService {
                 description: 'this is a sample game',
                 size: 10,
                 mode: 1,
-                grid: [[1, 1], [1, 1]],
+                grid: [
+                    [1, 1],
+                    [1, 1],
+                ],
             },
         ];
 
@@ -59,30 +62,36 @@ export class GameService {
             const obj = e as Record<string, unknown>;
             return typeof obj.code === 'number';
         }
-        const errorGame = 11000;
+
+        const DUPLICATE_KEY = 11000;
+
         if (!this.validateGame(game)) throw new BadRequestException('Invalid game');
 
-        const last = await this.gameModel
-            .findOne({ deletedAt: { $exists: false } })
-            .sort({ listIndex: -1 })
-            .select({ listIndex: 1 })
-            .lean();
-
-        const nextIndex = (last?.listIndex ?? -1) + 1;
+        const listIndex = await this.nextListIndex();
 
         try {
-            return await this.gameModel.create({ ...game, listIndex: nextIndex, isHidden: true });
+            const created = await this.gameModel.create({
+                ...game,
+                isHidden: true,
+                listIndex,
+            });
+
+            return created;
         } catch (error: unknown) {
-            if (hasMongoErrorCode(error) && error.code === errorGame) throw new ConflictException('Game name already exists');
-            throw new InternalServerErrorException(`Failed to insert game: ${error}`);
+            if (hasMongoErrorCode(error) && error.code === DUPLICATE_KEY) {
+                throw new ConflictException('Game name already exists');
+            }
+            throw new InternalServerErrorException(`Failed to insert game: ${String(error)}`);
         }
     }
 
     async deleteGame(id: string): Promise<void> {
         try {
-            const updated = await this.gameModel.findByIdAndUpdate({ _id: id, deletedAt: { $exists: false } },
+            const updated = await this.gameModel.findByIdAndUpdate(
+                { _id: id, deletedAt: { $exists: false } },
                 { deletedAt: new Date() },
-                { new: true });
+                { new: true },
+            );
             if (!updated) {
                 const exists = await this.gameModel.exists({ _id: id });
                 if (exists) throw new ConflictException('Game already deleted');
@@ -95,12 +104,23 @@ export class GameService {
     }
 
     async modifyGame(id: string, dto: UpdateGameDto): Promise<Game> {
-        const update = await this.gameModel.findByIdAndUpdate({ _id: id, deletedAt: { $exists: false } },
-            { ...dto, isHidden: false },
-            { new: true },
+        const existing = await this.gameModel.findOne({ _id: id, deletedAt: { $exists: false } });
+        if (!existing) throw new NotFoundException('Game not found');
+
+        const listIndex = existing.listIndex;
+
+        const update = await this.gameModel.findByIdAndUpdate(
+            id,
+            {
+                ...dto,
+                isHidden: true,
+                listIndex,
+            },
+            { new: true, runValidator: true },
         );
+
         if (!update) throw new NotFoundException('Game not found');
-        return update;
+        return update as Game;
     }
 
     async getGameName(id: string): Promise<string> {
@@ -121,14 +141,21 @@ export class GameService {
         return dto.name?.trim().length > 0 && dto.description?.trim().length > 0 && dto.size > 0;
     }
 
-    async setVisibility(id: string, isHidden: boolean): Promise<Game> {
-        const updated = await this.gameModel.findByIdAndUpdate(
-            id,
-            { isHidden },
-            { new: true },
-        );
+    private async setVisibility(id: string, isHidden: boolean): Promise<Game> {
+        const updated = await this.gameModel.findByIdAndUpdate(id, { isHidden }, { new: true });
 
         if (!updated) throw new NotFoundException('Game not found');
         return updated;
+    }
+
+    private async nextListIndex(): Promise<number> {
+        const last = await this.gameModel
+            .findOne({ deletedAt: { $exists: false } })
+            .sort({ listIndex: -1 })
+            .select({ listIndex: 1 })
+            .lean();
+
+        const max = typeof last?.listIndex === 'number' ? last.listIndex : -1;
+        return max;
     }
 }

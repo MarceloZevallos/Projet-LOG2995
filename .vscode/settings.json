@@ -16,4 +16,7 @@
     },
     "html.format.indentInnerHtml": true,
     "typescript.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": false,
+    "[html]": {
+        "editor.defaultFormatter": "vscode.html-language-features"
+    },
 }

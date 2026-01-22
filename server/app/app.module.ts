@@ -27,7 +27,8 @@ import { MongooseModule } from '@nestjs/mongoose';
         }),
         MongooseModule.forFeature([
             { name: Course.name, schema: courseSchema },
-            { name: Game.name, schema: GAME_SCHEMA }]),
+            { name: Game.name, schema: GAME_SCHEMA },
+        ]),
     ],
     controllers: [CourseController, DateController, ExampleController, GameController],
     providers: [ChatGateway, CourseService, DateService, ExampleService, GameService, Logger],

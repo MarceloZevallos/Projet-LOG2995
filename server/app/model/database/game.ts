@@ -33,7 +33,7 @@ export class Game {
     /* future objects (drapeau, personage, choses, etc);*/
 
     @ApiProperty()
-    @Prop({ required: false })
+    @Prop({ required: false, index: true })
     listIndex: number;
 
     @ApiProperty()
