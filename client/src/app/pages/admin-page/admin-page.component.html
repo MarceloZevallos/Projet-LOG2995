@@ -15,7 +15,7 @@
             <h3>{{ game.name }}</h3>
             <p>{{ game.description }}</p>
             <p>Taille: {{ game.size }}</p>
-            <p>Mode: {{ game.mode }}</p>
+            <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
             <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
             <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
             
@@ -62,17 +62,17 @@
             <div class="create-game-form-group">
                 <label for="size">Taille:</label>
                 <select id="size" [(ngModel)]="newGame.size" name="size" required>
-                    <option value="10">10x10</option>
-                    <option value="15">15x15</option>
-                    <option value="20">20x20</option>
+                    <option [ngValue]="10">10x10</option>
+                    <option [ngValue]="15">15x15</option>
+                    <option [ngValue]="20">20x20</option>
                 </select>
             </div>
 
             <div class="create-game-form-group">
                 <label for="mode">Mode:</label>
                 <select id="mode" [(ngModel)]="newGame.mode" name="mode" required>
-                    <option value="1">Classique</option>
-                    <option value="2">CTF</option>
+                    <option [ngValue]="1">Classique</option>
+                    <option [ngValue]="2">CTF</option>
                 </select>
             </div>
 
