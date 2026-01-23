@@ -13,6 +13,12 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
+function hasMongoErrorCode(e: unknown): e is { code: number } {
+    if (typeof e !== 'object' || e === null) return false;
+    const obj = e as Record<string, unknown>;
+    return typeof obj.code === 'number';
+}
+
 @Injectable()
 export class GameService {
     constructor(
@@ -57,11 +63,7 @@ export class GameService {
     }
 
     async addGame(game: CreateGameDto): Promise<Game> {
-        function hasMongoErrorCode(e: unknown): e is { code: number } {
-            if (typeof e !== 'object' || e === null) return false;
-            const obj = e as Record<string, unknown>;
-            return typeof obj.code === 'number';
-        }
+
 
         const DUPLICATE_KEY = 11000;
 
@@ -141,7 +143,7 @@ export class GameService {
         return dto.name?.trim().length > 0 && dto.description?.trim().length > 0 && dto.size > 0;
     }
 
-    private async setVisibility(id: string, isHidden: boolean): Promise<Game> {
+    async setVisibility(id: string, isHidden: boolean): Promise<Game> {
         const updated = await this.gameModel.findByIdAndUpdate(id, { isHidden }, { new: true });
 
         if (!updated) throw new NotFoundException('Game not found');
@@ -156,6 +158,6 @@ export class GameService {
             .lean();
 
         const max = typeof last?.listIndex === 'number' ? last.listIndex : -1;
-        return max;
+        return max + 1;
     }
 }
