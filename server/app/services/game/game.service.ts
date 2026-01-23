@@ -45,6 +45,7 @@ export class GameService {
                     [1, 1],
                     [1, 1],
                 ],
+                isDeleted: false,
             },
         ];
 
@@ -99,6 +100,10 @@ export class GameService {
                 if (exists) throw new ConflictException('Game already deleted');
                 throw new NotFoundException('Could not find game');
             }
+            if (updated.isDeleted) throw new ConflictException('Game already deleted');
+
+            updated.isDeleted = true;
+            await updated.save();
         } catch (error) {
             if (error instanceof HttpException) throw error;
             throw new InternalServerErrorException(`Failed to delete game: ${String(error)}`);

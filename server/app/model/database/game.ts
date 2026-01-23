@@ -46,6 +46,9 @@ export class Game {
 
     @ApiProperty()
     _id?: string;
+
+    @Prop({ default: false })
+    isDeleted: boolean;
 }
 
 export const GAME_SCHEMA = SchemaFactory.createForClass(Game);

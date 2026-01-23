@@ -29,4 +29,7 @@ export class CreateGameDto {
     @ApiProperty()
     @IsArray()
     grid: number[][];
+
+    @ApiProperty()
+    isDeleted: boolean;
 }

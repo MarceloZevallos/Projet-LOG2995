@@ -30,6 +30,9 @@ export class UpdateGameDto {
     @IsOptional()
     @IsArray()
     grid: number[][];
+
+    @ApiProperty()
+    isDeleted: boolean;
 }
 
 export class UpdateVisibilityDto {

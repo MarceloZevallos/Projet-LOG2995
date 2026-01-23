@@ -27,4 +27,8 @@ export class GameService {
     updateGame(id: string, payload: GameSaveRequest): Observable<HttpResponse<unknown>> {
         return this.http.put<unknown>(`${this.baseUrl}/${id}`, payload, { observe: 'response' });
     }
+
+    setVisibility(id: string, isHidden: boolean): Observable<HttpResponse<unknown>> {
+        return this.http.patch<unknown>(`${this.baseUrl}/${id}/visibility`, { isHidden }, { observe: 'response' });
+    }
 }

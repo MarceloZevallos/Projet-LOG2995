@@ -1,12 +1,26 @@
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { Connection, Model } from 'mongoose';
+import { Connection, Model, Types } from 'mongoose';
 import { GameService } from './game.service';
 
 import { Game, GAME_SCHEMA, GameDocument } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
+import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
+
+const makeUpdateGameDto = (o: Partial<UpdateGameDto> = {}): UpdateGameDto => ({
+    name: 'Updated game',
+    size: 2,
+    mode: 0,
+    grid: [
+        [0, 0],
+        [0, 0],
+    ],
+    isDeleted: false,
+    ...o,
+});
+
 
 describe('GameService', () => {
     let service: GameService;
@@ -143,20 +157,20 @@ describe('GameServiceEndToEnd', () => {
     it('modifyGame() should modify the game', async () => {
         const created = await gameModel.create(getFakeGame());
 
-        await service.modifyGame(created._id.toString(), { name: 'Modified Name' } as unknown);
+        await service.modifyGame(created._id.toString(), makeUpdateGameDto({ name: 'Modified Name' }));
         const gameFromDB = await gameModel.findById(created._id);
         expect(gameFromDB.name).toEqual('Modified Name');
     });
 
     it('modifyGame() should fail if game does not exist', async () => {
         const fakeId = '000000000000000000000000';
-        await expect(service.modifyGame(fakeId, { name: 'X' } as unknown)).rejects.toMatchObject({ status: 404 });
+        await expect(service.modifyGame(fakeId, makeUpdateGameDto({ name: 'X' }))).rejects.toMatchObject({ status: 404 });
     });
 
     it('modifyGame() should fail if mongo query failed', async () => {
         const created = await gameModel.create(getFakeGame());
         jest.spyOn(gameModel, 'findByIdAndUpdate').mockRejectedValueOnce(new Error('boom') as unknown);
-        await expect(service.modifyGame(created._id.toString(), { name: 'X' } as unknown)).rejects.toBeTruthy();
+        await expect(service.modifyGame(created._id.toString(), makeUpdateGameDto({ name: 'X' }))).rejects.toBeTruthy();
     });
 
     it('getGamesByTeacher() return game with the specified name', async () => {
@@ -181,8 +195,8 @@ describe('GameServiceEndToEnd', () => {
     });
 
     it('deleteGame() should fail if the game does not exist', async () => {
-        const created = await gameModel.create(getFakeGame());
-        await expect(service.deleteGame(created._id)).rejects.toBeTruthy();
+        const fakeId = new Types.ObjectId().toString();
+        await expect(service.deleteGame(fakeId)).rejects.toMatchObject({ status: 404 });
     });
 
     it('deleteGame() should fail if mongo query failed', async () => {
@@ -233,6 +247,7 @@ const getFakeGame = (): Omit<Game, '_id'> => ({
     grid: makeGrid(TEN, 0),
     listIndex: 0,
     isHidden: true,
+    isDeleted: false,
 });
 
 const getFakeCreatedGameDto = (): CreateGameDto => ({
@@ -241,6 +256,7 @@ const getFakeCreatedGameDto = (): CreateGameDto => ({
     size: 10,
     mode: 0,
     grid: makeGrid(TEN, 0),
+    isDeleted: false,
 });
 
 const getRandomString = (): string => (Math.random() + 1).toString(THIRDY_SIX).substring(2);
