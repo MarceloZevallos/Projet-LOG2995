@@ -42,8 +42,8 @@ describe('MainPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it("should have as title 'LOG2995'", () => {
-        expect(component.title).toEqual('LOG2995');
+    it("should have as title 'Glory of the Mystics'", () => {
+        expect(component.title).toEqual('Glory of the Mystics');
     });
 
     it('should call basicGet when calling getMessagesFromServer', () => {
