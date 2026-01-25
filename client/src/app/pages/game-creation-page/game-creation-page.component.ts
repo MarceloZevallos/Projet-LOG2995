@@ -1,19 +1,59 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { GameService } from '@app/services/game/game.service';
+import { Game } from '@common/game';
 
 @Component({
     selector: 'app-game-creation-page',
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, RouterLink],
 })
 export class GameCreationPageComponent implements OnInit {
 
     showCreateCharacterForm: boolean = false;
+    showGameList: boolean = true;
     avatarLoaded: boolean = false;
 
+
+    gameList: Game[] = [];
+    length: number = 0;
+
+
+    newGame: Game = {
+        name: '',
+        description: '',
+        size: 10,
+        mode: 1,
+        grid: [[]],
+        isHidden: false,
+        lastModified: new Date(0),
+        listIndex: 0,
+    };
+    loadGames(): void {
+        this.gameService.getAllGames().subscribe({
+            next: (games) => {
+                if (games) {
+                    this.gameList = games;
+                    this.length = games.length;
+                }
+            },
+            error: () => {
+                return;
+            },
+        });
+    }
+    createGrid(game: Game): number[] {
+        const taille = game.size;
+        const gridArray = [];
+        for (let i = 0; i < taille * taille; i++) {
+            gridArray.push(i);
+        }
+        return gridArray;
+    }
     dices: string[] = ['d4', 'd6'];
     bonusOptions: string[] = ['vie', 'rapidite'];
 
@@ -95,7 +135,7 @@ export class GameCreationPageComponent implements OnInit {
             defenseDice: randomDefenseDice
         });
     }
-    constructor(private fb: FormBuilder) {
+    constructor(private fb: FormBuilder, private readonly gameService: GameService) {
         this.characterForm = this.fb.group({
             name: ['', Validators.required],
             avatar: ['', Validators.required],
@@ -103,6 +143,14 @@ export class GameCreationPageComponent implements OnInit {
             attaqueDice: ['', Validators.required],
             defenseDice: ['', Validators.required]
         }, { validators: this.diceValidator });
+    }
+    createGameCreationForm(): void {
+        this.showCreateCharacterForm = true;
+        this.showGameList = false;
+    }
+    closeGameCreationForm(): void {
+        this.showCreateCharacterForm = false;
+        this.showGameList = true;
     }
 
     ngOnInit(): void {
@@ -113,6 +161,7 @@ export class GameCreationPageComponent implements OnInit {
         this.characterForm.get('defenseDice')?.valueChanges.subscribe(() => {
             this.updateDefenseDice();
         });
+        this.loadGames();
 
     }
 

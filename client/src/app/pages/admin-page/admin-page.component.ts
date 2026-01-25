@@ -59,7 +59,7 @@ export class AdminPageComponent implements OnInit {
         return gridArray;
     }
 
-    enterEditionMode(): void {
+    enterEditionMode(game: Game): void {
         //this.router.navigate([`editor/${game.name}`]);
         this.router.navigate([`editor/`]);
     }
