@@ -29,7 +29,7 @@ export class AdminPageComponent implements OnInit {
         grid: [[]],
         isHidden: false,
         lastModified: new Date(0),
-        listIndex: this.gameList.length + 1,
+        listIndex: 0,
     };
 
     ngOnInit(): void {
@@ -45,12 +45,12 @@ export class AdminPageComponent implements OnInit {
                 }
             },
             error: (error) => {
-                console.error('Erreur:', error);
-            }
+
+            },
         });
     }
 
-    createGrid(game: Game): any[] {
+    createGrid(game: Game): number[] {
         const taille = game.size;
         const gridArray = [];
         for (let i = 0; i < taille * taille; i++) {
@@ -59,7 +59,7 @@ export class AdminPageComponent implements OnInit {
         return gridArray;
     }
 
-    enterEditionMode(game: Game): void {
+    enterEditionMode(): void {
         //this.router.navigate([`editor/${game.name}`]);
         this.router.navigate([`editor/`]);
     }
@@ -69,33 +69,30 @@ export class AdminPageComponent implements OnInit {
         this.gameService.changeVisibility(game).subscribe({
             next: (updatedGame) => {
                 if (updatedGame) {
-                    console.log('game is hidden is now: ', updatedGame.isHidden);
                     game.isHidden = updatedGame.isHidden;
                 }
             },
             error: (error) => {
-                console.error('Erreur:', error);
-            }
+
+            },
         });
     }
 
     deleteGame(game: Game): void {
         const confirmation = confirm(`Êtes-vous sûr de vouloir supprimer le jeu "${game.name}" ?`);
         if (confirmation) {
-            console.log(this.gameList);
 
             this.gameService.deleteGame(game).subscribe({
 
                 next: () => {
-                    console.log("Game delete");
                     this.gameList = this.gameList.filter(g => g._id !== game._id);
                     this.length = this.gameList.length;
                 },
                 error: (error) => {
-                    console.error('Erreur:', error);
-                }
 
-            })
+                },
+
+            });
 
         }
     }
@@ -113,13 +110,14 @@ export class AdminPageComponent implements OnInit {
         this.gameService.createGame(this.newGame).subscribe({
             next: (createdGame) => {
                 createdGame.lastModified = new Date();
+                createdGame.listIndex = this.gameList.length + 1;
                 this.gameList.push(createdGame);
                 this.closeCreateGameForm();
             },
             error: (error) => {
-                console.error('Erreur:', error);
+
                 this.closeCreateGameForm();
-            }
+            },
         });
     }
 }
