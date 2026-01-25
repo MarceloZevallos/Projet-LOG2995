@@ -1,0 +1,263 @@
+import { Game } from '@app/model/database/game';
+import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
+import { GameService } from '@app/services/game/game.service';
+import { HttpException, HttpStatus } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Response } from 'express';
+import { createStubInstance, SinonStubbedInstance } from 'sinon';
+import { GameController } from './game.controller';
+import * as gridVerifier from './grid.verifier';
+
+const makeCreateGameDto = (o: Partial<CreateGameDto> = {}): CreateGameDto => ({
+    name: 'Test game',
+    description: 'Test description',
+    size: 2,
+    mode: 0,
+    grid: [
+        [0, 0],
+        [0, 0],
+    ],
+    isDeleted: false,
+    ...o,
+});
+
+describe('GameController', () => {
+    let controller: GameController;
+    let gameService: SinonStubbedInstance<GameService>;
+
+    beforeEach(async () => {
+        gameService = createStubInstance(GameService);
+        const module: TestingModule = await Test.createTestingModule({
+            controllers: [GameController],
+            providers: [
+                {
+                    provide: GameService,
+                    useValue: gameService,
+                },
+            ],
+        }).compile();
+
+        controller = module.get<GameController>(GameController);
+
+        jest.spyOn(gridVerifier, 'validateTerrainCoverage').mockImplementation(() => ({
+            ok: true,
+            coverage: 1,
+        }));
+        jest.spyOn(gridVerifier, 'validateTerrainAccessibility').mockImplementation(() => ({
+            ok: true,
+            unreachableCount: 0,
+            sample: [],
+        }));
+    });
+
+    it('should be defined', () => {
+        expect(controller).toBeDefined();
+    });
+
+    it('allGames() should return all games', async () => {
+        const fakeGames = [new Game(), new Game()];
+        gameService.getAllGames.resolves(fakeGames);
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.OK);
+            return res;
+        };
+        res.json = (games) => {
+            expect(games).toEqual(fakeGames);
+            return res;
+        };
+
+        await controller.allGames(res);
+    });
+
+    it('allGames() should return NOT_FOUND when service unable to fetch games', async () => {
+        gameService.getAllGames.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.NOT_FOUND);
+            return res;
+        };
+        res.send = () => res;
+
+        await controller.allGames(res);
+    });
+
+    it('subjectCode() should return the subject code', async () => {
+        const fakeGame = new Game();
+        gameService.getGame.resolves(fakeGame);
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.OK);
+            return res;
+        };
+        res.json = (games) => {
+            expect(games).toEqual(fakeGame);
+            return res;
+        };
+
+        await controller.subjectCode('', res);
+    });
+
+    it('subjectCode() should return NOT_FOUND when service unable to fetch the game', async () => {
+        gameService.getGame.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.NOT_FOUND);
+            return res;
+        };
+        res.send = () => res;
+
+        await controller.subjectCode('id', res);
+    });
+
+    it('addGame() should succeed if service able to add the game', async () => {
+        const created = new Game();
+        gameService.addGame.resolves(created);
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.CREATED);
+            return res;
+        };
+        res.json = (body) => {
+            expect(body).toBe(created);
+            return res;
+        };
+
+        await controller.addGame(makeCreateGameDto(), res);
+    });
+
+    it('addGame() should return NOT_FOUND when service add the game', async () => {
+        gameService.addGame.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.NOT_FOUND);
+            return res;
+        };
+        res.send = () => res;
+
+        await controller.addGame(makeCreateGameDto(), res);
+    });
+
+    it('modifyGame() should succeed if service able to modify the game', async () => {
+        jest.spyOn(gridVerifier, 'validateTerrainCoverage').mockImplementation(() => ({ ok: true, coverage: 1 }));
+
+        const updated = new Game();
+        gameService.modifyGame.resolves(updated);
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.OK);
+            return res;
+        };
+        res.json = (body) => {
+            expect(body).toBe(updated);
+            return res;
+        };
+
+        await controller.modifyGame('id123', makeCreateGameDto(), res);
+    });
+
+    it('modifyGame() should return NOT_FOUND when service cannot modify the game', async () => {
+        gameService.modifyGame.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.NOT_FOUND);
+            return res;
+        };
+        res.send = () => res;
+
+        await controller.modifyGame('id123', makeCreateGameDto(), res);
+    });
+
+    it('deleteGame() should succeed if service able to delete the game', async () => {
+        gameService.deleteGame.resolves();
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.OK);
+            return res;
+        };
+        res.send = () => res;
+
+        await controller.deleteGame('id123', res);
+    });
+
+    it('deleteGame() should return NOT_FOUND when service cannot delete the game', async () => {
+        gameService.deleteGame.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.NOT_FOUND);
+            return res;
+        };
+        res.send = () => res;
+
+        await controller.deleteGame('', res);
+    });
+
+    it('allGames() should return all games name', async () => {
+        const fakeGames: Game[] = [new Game(), new Game()];
+        gameService.getAllGames.resolves(fakeGames);
+
+        const res = {} as Response;
+        res.status = (code) => {
+            expect(code).toBe(HttpStatus.OK); return res;
+        };
+        res.json = (games) => {
+            expect(games).toEqual(fakeGames); return res;
+        };
+
+        await controller.allGames(res);
+    });
+
+    it('addGame() should return 400 when terrain coverage is insufficient', async () => {
+        jest.spyOn(gridVerifier, 'validateTerrainCoverage').mockImplementation(() => ({ ok: false, coverage: 0.12 }));
+
+        const res = {} as unknown as Response;
+
+        res.status = (code) => {
+            expect(code).toBe(HttpStatus.BAD_REQUEST);
+            return res;
+        };
+
+        res.send = (payload) => {
+            expect(String(payload)).toContain('GAME_INVALID');
+            //expect(String(payload)).toContain('TERRAIN_COVERAGE_INSUFFICIENT');
+            return res;
+        };
+
+        await controller.addGame(makeCreateGameDto(), res);
+    });
+
+    it('addGame() should return 400 when terrain is inaccessible', async () => {
+        jest.spyOn(gridVerifier, 'validateTerrainCoverage').mockImplementation(() => ({
+            ok: true,
+            coverage: 0.8,
+        }));
+
+        jest.spyOn(gridVerifier, 'validateTerrainAccessibility').mockImplementation(() => ({
+            ok: false,
+            unreachableCount: 3,
+            sample: [{ r: 1, c: 2 }],
+        }));
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toBe(HttpStatus.BAD_REQUEST);
+            return res;
+        };
+        res.json = (body) => {
+            expect(body.message).toBe('GAME_INVALID');
+            expect(body.reasons[0].code).toBe('INACCESSIBLE_TERRAIN');
+            return res;
+        };
+        await controller.addGame(makeCreateGameDto(), res);
+    });
+});
