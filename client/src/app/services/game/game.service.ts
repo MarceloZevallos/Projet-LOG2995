@@ -1,34 +1,35 @@
-import { HttpClient, HttpResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Game } from '@common/game';
 import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
-export type InvalidReason = { code: string; detail?: string };
-export type GameInvalidResponse = { message: string; reasons: InvalidReason[] };
 
-export type GameSaveRequest = {
-    id?: string;
-    name: string;
-    description: string;
-    grid: number[][];
-    walls: { row: number; col: number }[];
-    startPoints: unknown[];
-};
+@Injectable({
+    providedIn: 'root',
+})
 
-@Injectable({ providedIn: 'root' })
 export class GameService {
-    private readonly baseUrl = '/api/games';
+    private readonly baseUrl: string = environment.serverUrl;
 
     constructor(private readonly http: HttpClient) {}
 
-    createGame(payload: GameSaveRequest): Observable<HttpResponse<unknown>> {
-        return this.http.post<unknown>(this.baseUrl, payload, { observe: 'response' });
+    // le prof utilise pipe ? cest quoi ?
+    getAllGames(): Observable<Game[]> {
+        return this.http.get<Game[]>(`${this.baseUrl}/games`);
     }
 
-    updateGame(id: string, payload: GameSaveRequest): Observable<HttpResponse<unknown>> {
-        return this.http.put<unknown>(`${this.baseUrl}/${id}`, payload, { observe: 'response' });
+    changeVisibility(game: Game): Observable<Game> {
+        return this.http.patch<Game>(`${this.baseUrl}/games/${game._id}/visibility`,
+            { isHidden: !game.isHidden },
+        );
     }
 
-    setVisibility(id: string, isHidden: boolean): Observable<HttpResponse<unknown>> {
-        return this.http.patch<unknown>(`${this.baseUrl}/${id}/visibility`, { isHidden }, { observe: 'response' });
+    deleteGame(game: Game): Observable<void> {
+        return this.http.delete<void>(`${this.baseUrl}/games/${game._id}`);
+    }
+
+    createGame(gameData: Partial<Game>): Observable<Game> {
+        return this.http.post<Game>(`${this.baseUrl}/games`, gameData);
     }
 }
