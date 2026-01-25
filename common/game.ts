@@ -8,4 +8,5 @@ export interface Game {
     deletedAt?: Date;
     isHidden: boolean;
     _id?: string;
+    lastModified: Date;
 }

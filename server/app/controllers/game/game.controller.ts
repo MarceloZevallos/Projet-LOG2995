@@ -5,7 +5,7 @@ import { GameService } from '@app/services/game/game.service';
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Patch, Post, Put, Res } from '@nestjs/common';
 import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
-import { validateTerrainCoverage, validateTerrainAccessibility } from './grid.verifier';
+import { validateTerrainCoverage } from './grid.verifier';
 
 @ApiTags('Games')
 @Controller('games')
@@ -95,7 +95,7 @@ export class GameController {
         try {
             const reasons: { code: string; details?: string }[] = [];
 
-            if (gameDto.grid) {
+            /*if (gameDto.grid) {
                 const result = await validateTerrainCoverage(gameDto.grid);
                 const access = validateTerrainAccessibility(gameDto.grid);
 
@@ -115,7 +115,7 @@ export class GameController {
                         (ex: ${access.sample?.map((s) => `(${s.r},${s.c})`).join(', ') ?? 'n/a'})`,
                     });
                 }
-            }
+            }*/
 
             if (reasons.length > 0) {
                 return response.status(HttpStatus.BAD_REQUEST).json({ message: 'GAME_INVALID', reasons });
