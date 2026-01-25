@@ -44,8 +44,8 @@ export class AdminPageComponent implements OnInit {
                     this.length = games.length;
                 }
             },
-            error: (error) => {
-
+            error: () => {
+                return;
             },
         });
     }
@@ -72,8 +72,8 @@ export class AdminPageComponent implements OnInit {
                     game.isHidden = updatedGame.isHidden;
                 }
             },
-            error: (error) => {
-
+            error: () => {
+                return;
             },
         });
     }
@@ -88,8 +88,8 @@ export class AdminPageComponent implements OnInit {
                     this.gameList = this.gameList.filter(g => g._id !== game._id);
                     this.length = this.gameList.length;
                 },
-                error: (error) => {
-
+                error: () => {
+                    return;
                 },
 
             });
@@ -114,9 +114,9 @@ export class AdminPageComponent implements OnInit {
                 this.gameList.push(createdGame);
                 this.closeCreateGameForm();
             },
-            error: (error) => {
-
+            error: () => {
                 this.closeCreateGameForm();
+                return;
             },
         });
     }
