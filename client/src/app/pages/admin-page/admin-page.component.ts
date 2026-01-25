@@ -20,32 +20,6 @@ export class AdminPageComponent implements OnInit {
     gameList: Game[] = [];
     length: number = 0;
 
-    //test
-    /*gameList: Game[] = [
-        {
-            _id: '1',
-            name: 'Jeu de test 1',
-            description: 'Description 1',
-            size: 10,
-            mode: 1,
-            grid: [[10, 10]],
-            listIndex: 0,
-            isHidden: false,
-            lastModified: new Date('2026-01-11'),
-        },
-        {
-            _id: '2',
-            name: 'Jeu de test 2',
-            description: 'Description 2',
-            size: 15,
-            mode: 2,
-            grid: [[15, 15]],
-            listIndex: 1,
-            isHidden: true,
-            lastModified: new Date('2026-01-10'),
-        },
-    ];*/
-    //test
 
     newGame: Game = {
         name: '',
@@ -60,7 +34,6 @@ export class AdminPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadGames();
-        //this.createGrid(this.gameList[0]);
     }
 
     loadGames(): void {
@@ -87,7 +60,8 @@ export class AdminPageComponent implements OnInit {
     }
 
     enterEditionMode(game: Game): void {
-        this.router.navigate([`editor/${game.name}`]);
+        //this.router.navigate([`editor/${game.name}`]);
+        this.router.navigate([`editor/`]);
     }
 
     changeVisibility(game: Game): void {
@@ -106,7 +80,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     deleteGame(game: Game): void {
-        const confirmation = confirm(`Êtes-vous sûr de vouloir supprimer la partie "${game.name}" ?`);
+        const confirmation = confirm(`Êtes-vous sûr de vouloir supprimer le jeu "${game.name}" ?`);
         if (confirmation) {
             console.log(this.gameList);
 
@@ -135,6 +109,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     createGame(): void {
+
         this.gameService.createGame(this.newGame).subscribe({
             next: (createdGame) => {
                 createdGame.lastModified = new Date();
