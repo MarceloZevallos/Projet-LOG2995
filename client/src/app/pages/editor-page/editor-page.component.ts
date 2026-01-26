@@ -19,7 +19,7 @@ export class EditorPageComponent {
   gridService = inject(GridService);
   selectorService = inject(SelectorService);
 
-  grid: Grid = new Grid("small");
+  grid: Grid;
   tiles: SelectorTile[];
   objects: SelectorObject[];
 
@@ -28,15 +28,30 @@ export class EditorPageComponent {
     item.isActive = true;
   }
 
-  onCellClick(cell: Cell) {
+  onCellClick(data: { cell: Cell, event: MouseEvent }) {
+    const { cell, event } = data;
+    event.preventDefault();
+
     let activeItem = this.selectorService.getActiveItem();
-    if (activeItem !== null) {
-      activeItem.apply(cell);
+    if (event.button === 0) {
+      if (activeItem !== null) {
+        activeItem.apply(cell);
+      }
+    }
+    else if (event.button === 2) {
+      if (!event.shiftKey)
+        cell.resetTile();
+      else
+        cell.resetObject();
     }
   }
 
+  resetBoard() {
+    this.grid = this.gridService.createGrid();
+  }
+
   ngOnInit() {
-    this.grid = this.gridService.createGrid("small");
+    this.grid = this.gridService.createGrid();
     this.selectorService.initItems(this.grid.size);
     this.tiles = this.selectorService.tiles;
     this.objects = this.selectorService.objects;

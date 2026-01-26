@@ -12,7 +12,7 @@ export interface GameSize {
     cells: number;
 }
 
-export const GAME_SIZES: Record<'small' | 'medium' | 'large', GameSize> = {
+export const GAME_SIZES: Record<string, GameSize> = {
     small: {
         name: 'Petit',
         gridSize: 10,

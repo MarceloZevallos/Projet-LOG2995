@@ -4,7 +4,7 @@ export class Cell {
     texture: string;
     id: number;
     path: string;
-    object: string;
+    object: string | null;
     objectPath: string | null = null;
 
     constructor() {
@@ -21,5 +21,15 @@ export class Cell {
     updateObject(objectName: string) {
         this.object = objectName;
         this.objectPath = `/assets/objects/${objectName}.png`;
+    }
+
+    
+    resetObject() {
+        this.object = null;
+        this.objectPath = null;
+    }
+
+    resetTile() {
+      this.updateTexture("terrain");
     }
 }

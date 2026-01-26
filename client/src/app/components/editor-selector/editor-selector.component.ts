@@ -3,6 +3,7 @@ import { SelectorItem } from '@app/interfaces/selector-item';
 import { SelectorObjectComponent } from '../selector-object/selector-object.component';
 import { SelectorTileComponent } from '../selector-tile/selector-tile.component';
 import { SelectorObject } from '@app/classes/selector-object';
+import { SelectorTile } from '@app/classes/selector-tile';
 
 @Component({
   selector: 'app-editor-selector',
@@ -17,5 +18,9 @@ export class EditorSelectorComponent {
 
   isObject(item: SelectorItem): item is SelectorObject {
     return item instanceof SelectorObject;
-  } 
+  }
+
+  isTile(item: SelectorItem): item is SelectorTile {
+    return item instanceof SelectorTile;
+  }
 }

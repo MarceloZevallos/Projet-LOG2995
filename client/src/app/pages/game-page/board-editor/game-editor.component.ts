@@ -1,13 +1,13 @@
-import { Component, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
-import { GameGridService } from '@app/services/game-grid.service';
-import { GameCreationService } from '@app/services/game-creation.service';
-import { GameState } from '@app/interfaces/game-state';
 import { GAME_SIZES } from '@app/interfaces/game-config';
+import { GameState } from '@app/interfaces/game-state';
+import { BoardCreationService } from '@app/services/board-creation.service';
+import { GameGridService } from '@app/services/game-grid.service';
 
 @Component({
     selector: 'app-game-editor',
@@ -24,13 +24,13 @@ export class GameEditorComponent implements OnInit {
 
     constructor(
         private gameGridService: GameGridService,
-        private gameCreationService: GameCreationService,
+        private BoardCreationService: BoardCreationService,
         private router: Router,
     ) {}
 
     ngOnInit(): void {
-        const existingState = this.gameCreationService.consumeExistingGameState();
-        const newGameConfiguration = this.gameCreationService.consumeNewGameConfig();
+        const existingState = this.BoardCreationService.consumeExistingGameState();
+        const newGameConfiguration = this.BoardCreationService.consumeNewGameConfig();
 
         if (existingState) {
             this.gameGridService.loadState(existingState);

@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { GameConfig, GAME_SIZES } from '@app/interfaces/game-config';
+import { GAME_SIZES, GameConfig } from '@app/interfaces/game-config';
 import { GameState } from '@app/interfaces/game-state';
 
 @Injectable({ providedIn: 'root' })
-export class GameCreationService {
+export class BoardCreationService {
     private newGameConfig: GameConfig | null = null;
     private existingGameState: GameState | null = null;
 

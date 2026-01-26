@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Cell } from '@app/classes/cell';
 import { Grid } from '@app/classes/grid';
 import { GridCellComponent } from '../grid-cell/grid-cell.component';
-import { Cell } from '@app/classes/cell';
 
 @Component({
   selector: 'app-editor-grid',
@@ -11,9 +11,9 @@ import { Cell } from '@app/classes/cell';
 })
 export class EditorGridComponent {
   @Input({ required: true }) grid!: Grid;
-  @Output() cellClicked = new EventEmitter<Cell>();
+  @Output() cellClicked = new EventEmitter<{ cell: Cell, event: MouseEvent }>();
 
-  onCellClick(cell: Cell) {
-    this.cellClicked.emit(cell);
+  onCellClick(cell: Cell, event: MouseEvent) {
+    this.cellClicked.emit({ cell, event });
   }
 }

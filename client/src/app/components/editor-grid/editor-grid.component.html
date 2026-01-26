@@ -3,7 +3,7 @@
         @for (row of grid.cells; track $index) {
             <div class="row" [attr.size]="grid.size">
                 @for (cell of row; track cell.id) {
-                    <app-grid-cell [cell]="cell" (click)="onCellClick(cell)"></app-grid-cell>
+                    <app-grid-cell [cell]="cell" (click)="onCellClick(cell, $event)" (contextmenu)="onCellClick(cell, $event)"></app-grid-cell>
                 }
             </div>
         }

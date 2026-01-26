@@ -5,7 +5,7 @@
             @if (isObject(item)) {
                 <app-selector-object (itemClicked)="itemClicked.emit($event)" [item]="item"></app-selector-object>
             }
-            @else {
+            @if (isTile(item)) {
                 <app-selector-tile (itemClicked)="itemClicked.emit($event)" [item]="item"></app-selector-tile>
             }
         }

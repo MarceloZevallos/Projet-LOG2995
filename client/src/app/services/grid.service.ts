@@ -5,7 +5,15 @@ import { Grid } from "@app/classes/grid";
     providedIn: 'root',
 })
 export class GridService {
-    createGrid(size: string): Grid {
-        return new Grid(size);
+    mode: string;
+    size: string;
+
+    createGrid(): Grid {
+        return new Grid(this.size);
     }
+
+    setConfig(mode: string, size: string) {
+        this.mode = mode;
+        this.size = size;
+    };
 }

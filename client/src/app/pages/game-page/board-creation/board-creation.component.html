@@ -1,4 +1,4 @@
-<div class="game-creation">
+<div class="board-creation">
     <h1>Créer un nouveau jeu</h1>
 
     <div class="creation-section">
@@ -19,9 +19,14 @@
         <div class="size-selection">
             <h2>Sélectionner la taille de la carte</h2>
             <mat-radio-group [(ngModel)]="selectedSize" class="radio-group">
-                <mat-radio-button *ngFor="let size of sizeKeys" [value]="size" class="size-option">
+                @for (size of sizeKeys; track size) {
+                    <mat-radio-button [value]="size" class="size-option">
+                        {{ gameSizes[size].name }} ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }}, {{ gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs, {{ gameSizes[size].cells }} cases)
+                    </mat-radio-button>
+                }
+                <!-- <mat-radio-button @for="let size of sizeKeys" [value]="size" class="size-option">
                     {{ gameSizes[size].name }} ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }}, {{ gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs, {{ gameSizes[size].cells }} cases)
-                </mat-radio-button>
+                </mat-radio-button> -->
             </mat-radio-group>
         </div>
 

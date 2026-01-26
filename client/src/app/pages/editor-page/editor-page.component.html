@@ -15,7 +15,7 @@
                 <textarea class="description-input" id="description" name="name" placeholder="Entrer..."></textarea>
             </div>
             <button type="submit" class="save-button">Sauvegarder</button>
-            <button type="reset" class="reset-button">Reinitialiser</button>
+            <button type="reset" class="reset-button" (click)="resetBoard()">Reinitialiser</button>
         </div>
         <app-editor-selector (itemClicked)="onItemClick($event)" [items]="tiles" [title]="'Selecteur de tuile'"></app-editor-selector>
         <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid"></app-editor-grid>
