@@ -25,6 +25,7 @@ export class GameCreationPageComponent implements OnInit {
     showCreateCharacterForm: boolean = false;
     showGameList: boolean = true;
     avatarLoaded: boolean = false;
+    createdCharacter: object | null = null;
 
 
     gameList: Game[] = [];
@@ -94,7 +95,7 @@ export class GameCreationPageComponent implements OnInit {
             const formData = this.characterForm.value;
 
             // Créer l'objet personnage avec les attributs finaux
-            const _character = {
+            const character = {
                 name: formData.name,
                 avatar: formData.avatar,
                 vie: formData.bonusBase === this.bonusOptions[0] ? BONUS_VIE : BONUS_RAPIDITE,
@@ -108,6 +109,7 @@ export class GameCreationPageComponent implements OnInit {
                     dice: formData.defenseDice,
                 },
             };
+            this.createdCharacter = character;
         }
 
     };
