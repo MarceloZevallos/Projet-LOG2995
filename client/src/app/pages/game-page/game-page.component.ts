@@ -6,8 +6,8 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 
 @Component({
     selector: 'app-game-page',
-    templateUrl: './game-page.component.html',
-    styleUrls: ['./game-page.component.scss'],
+    templateUrl: './board-page.component.html',
+    styleUrls: ['./board-page.component.scss'],
     imports: [SidebarComponent, PlayAreaComponent],
 })
 export class GamePageComponent {};
