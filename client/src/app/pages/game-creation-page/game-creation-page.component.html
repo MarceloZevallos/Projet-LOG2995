@@ -19,11 +19,13 @@
                 <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
                 <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
                 <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
-                <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
-            </div>
+                <div class="buttons">
+                    <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
+                    <div class="game create-game-button" *ngIf="game.name === gameList[gameList.length - 1].name">
+                        <button type="button" routerLink="/home">Retour</button>
+                    </div>
+                </div>
 
-            <div class="game create-game-button">
-                <button type="button" routerLink="/home">Retour</button>
             </div>
         </div>
     </div>
