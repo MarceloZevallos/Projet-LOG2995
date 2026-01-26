@@ -46,6 +46,9 @@ export class GameService {
                     [1, 1],
                 ],
                 isDeleted: false,
+                lastModified: new Date(),
+                listIndex: 999,
+                isHidden: false,
             },
         ];
 
@@ -77,6 +80,7 @@ export class GameService {
                 ...game,
                 isHidden: true,
                 listIndex,
+                lastModified: new Date(),
             });
 
             return created;
@@ -122,6 +126,7 @@ export class GameService {
                 ...dto,
                 isHidden: true,
                 listIndex,
+                lastModified: new Date(),
             },
             { new: true, runValidator: true },
         );

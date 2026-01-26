@@ -2,6 +2,7 @@
  * Ce fichier sert à sauvegarder le jeu dans la DB.
  * Fait par Marcelo Zevallos
  */
+import { Game as GameInterface } from '@common/game';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document } from 'mongoose';
@@ -9,7 +10,7 @@ import { Document } from 'mongoose';
 export type GameDocument = Game & Document
 
 @Schema()
-export class Game {
+export class Game implements GameInterface {
     @ApiProperty()
     @Prop({ required: true, unique: true, index: true })
     name: string;
@@ -49,6 +50,10 @@ export class Game {
 
     @Prop({ default: false })
     isDeleted: boolean;
+
+    @ApiProperty()
+    @Prop()
+    lastModified: Date;
 }
 
 export const GAME_SCHEMA = SchemaFactory.createForClass(Game);
