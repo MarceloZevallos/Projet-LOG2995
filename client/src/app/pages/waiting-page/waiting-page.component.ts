@@ -6,6 +6,6 @@ import { RouterLink } from '@angular/router';
     templateUrl: './waiting-page.component.html',
     styleUrls: ['./waiting-page.component.scss'],
     standalone: true,
-    imports: [RouterLink]
+    imports: [RouterLink],
 })
 export class WaitingPageComponent {} 

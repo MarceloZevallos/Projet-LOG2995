@@ -5,6 +5,14 @@ import { RouterLink } from '@angular/router';
 import { GameService } from '@app/services/game/game.service';
 import { Game } from '@common/game';
 
+const BONUS_VIE = 8;
+const BONUS_RAPIDITE = 6;
+const RANDOM_THRESHOLD = 0.5;
+const BASE_ATTACK = 4;
+const BASE_DEFENSE = 4;
+const DICE_D4 = 4;
+const DICE_D6 = 6;
+
 @Component({
     selector: 'app-game-creation-page',
     templateUrl: './game-creation-page.component.html',
@@ -73,14 +81,14 @@ export class GameCreationPageComponent implements OnInit {
         'assets/avatars/Hermes.png',
         'assets/avatars/Dionysus.png',
         'assets/avatars/Hephaestus.png',
-        'assets/avatars/Demeter.png'
+        'assets/avatars/Demeter.png',
     ];
 
     onAvatarLoad(): void {
         this.avatarLoaded = true;
     }
 
-    createCharacter(event: Event): void {
+    createCharacter(): void {
 
         if (this.characterForm.valid) {
             const formData = this.characterForm.value;
@@ -89,16 +97,16 @@ export class GameCreationPageComponent implements OnInit {
             const character = {
                 name: formData.name,
                 avatar: formData.avatar,
-                vie: formData.bonusBase === this.bonusOptions[0] ? 8 : 6,
-                rapidite: formData.bonusBase === this.bonusOptions[1] ? 8 : 6,
+                vie: formData.bonusBase === this.bonusOptions[0] ? BONUS_VIE : BONUS_RAPIDITE,
+                rapidite: formData.bonusBase === this.bonusOptions[1] ? BONUS_VIE : BONUS_RAPIDITE,
                 attaque: {
-                    base: 4,
-                    dice: formData.attaqueDice
+                    base: BASE_ATTACK,
+                    dice: formData.attaqueDice,
                 },
                 defense: {
-                    base: 4,
-                    dice: formData.defenseDice
-                }
+                    base: BASE_DEFENSE,
+                    dice: formData.defenseDice,
+                },
             };
             console.log('Personnage créé:', character);
         }
@@ -116,14 +124,14 @@ export class GameCreationPageComponent implements OnInit {
         'Hermes',
         'Dionysus',
         'Hephaestus',
-        'Demeter'
+        'Demeter',
     ];
 
 
     generateRandomCharacter(): void {
         const randomName = this.randomNames[Math.floor(Math.random() * this.randomNames.length)];
         const randomAvatar = this.avatars[Math.floor(Math.random() * this.avatars.length)];
-        const randomBonus = Math.random() < 0.5 ? this.bonusOptions[0] : this.bonusOptions[1];
+        const randomBonus = Math.random() < RANDOM_THRESHOLD ? this.bonusOptions[0] : this.bonusOptions[1];
         const randomAttaqueDice = this.dices[Math.floor(Math.random() * this.dices.length)];
         const randomDefenseDice = randomAttaqueDice === this.dices[0] ? this.dices[1] : this.dices[0];
 
@@ -132,7 +140,7 @@ export class GameCreationPageComponent implements OnInit {
             avatar: randomAvatar,
             bonusBase: randomBonus,
             attaqueDice: randomAttaqueDice,
-            defenseDice: randomDefenseDice
+            defenseDice: randomDefenseDice,
         });
     }
     constructor(private fb: FormBuilder, private readonly gameService: GameService) {
@@ -141,7 +149,7 @@ export class GameCreationPageComponent implements OnInit {
             avatar: ['', Validators.required],
             bonusBase: ['', Validators.required],
             attaqueDice: ['', Validators.required],
-            defenseDice: ['', Validators.required]
+            defenseDice: ['', Validators.required],
         }, { validators: this.diceValidator });
     }
     createGameCreationForm(): void {
@@ -168,7 +176,7 @@ export class GameCreationPageComponent implements OnInit {
     /*
      Validateur personnalisé pour s'assurer que les dés sont différents
      */
-    diceValidator(group: FormGroup): { [key: string]: any } | null {
+    diceValidator(group: FormGroup): { [key: string]: boolean } | null {
         const attaqueDice = group.get('attaqueDice')?.value;
         const defenseDice = group.get('defenseDice')?.value;
 
@@ -229,13 +237,13 @@ export class GameCreationPageComponent implements OnInit {
      * Calcule la valeur d'Attaque
      */
     calculateAttaque(): string {
-        const base = 4;
+        const base = BASE_ATTACK;
         const attaqueDice = this.characterForm.get('attaqueDice')?.value;
 
         if (attaqueDice === this.dices[0]) {
-            return `${base} + D4 (${base}-${base + 4})`;
+            return `${base} + D4 (${base}-${base + DICE_D4})`;
         } else if (attaqueDice === this.dices[1]) {
-            return `${base} + D6 (${base}-${base + 6})`;
+            return `${base} + D6 (${base}-${base + DICE_D6})`;
         }
 
         return base.toString();
@@ -245,13 +253,13 @@ export class GameCreationPageComponent implements OnInit {
      * Calcule la valeur de Défense
      */
     calculateDefense(): string {
-        const base = 4;
+        const base = BASE_DEFENSE;
         const defenseDice = this.characterForm.get('defenseDice')?.value;
 
         if (defenseDice === this.dices[0]) {
-            return `${base} + D4 (${base}-${base + 4})`;
+            return `${base} + D4 (${base}-${base + DICE_D4})`;
         } else if (defenseDice === this.dices[1]) {
-            return `${base} + D6 (${base}-${base + 6})`;
+            return `${base} + D6 (${base}-${base + DICE_D6})`;
         }
 
         return base.toString();
