@@ -20,11 +20,10 @@
                 <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
                 <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
                 <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
-                <button type="button" routerLink="/home">Retour</button>
             </div>
 
             <div class="game create-game-button">
-
+                <button type="button" routerLink="/home">Retour</button>
             </div>
         </div>
     </div>
