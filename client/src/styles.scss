@@ -79,3 +79,96 @@ body {
     margin: 0;
     font-family: Roboto, 'Helvetica Neue', sans-serif;
 }
+
+button, button:hover:disabled{
+    margin-top: 10px;
+    text-align: center;
+    border: 2px solid #474545;
+    background-color: 	rgb(198,147,75);
+    border-radius: 10px;
+    padding:5px;
+    width: 200px;
+    height: 40px;
+    font-weight: bold;
+    font-family: 'GFS Didot';
+    justify-self: center;
+}
+
+button:hover {
+    background-color: 	rgb(186, 134, 63);
+}
+
+button:focus {
+    background-color: 	rgb(172, 122, 52);
+    
+}
+
+*{
+    font-size: large;
+    background-color: rgb(224,221,213);
+    
+}
+
+h1 {
+    justify-content: center;
+    text-align: center;
+    font-size: xx-large;
+}
+
+.game-attributes{
+    justify-self: center;
+    width: 450px;
+    border: 2px solid #474545;
+    border-radius: 8px;
+    background-color: rgb(164, 157, 135);
+    margin: 10px;
+    padding: 0px;
+
+    
+}
+
+
+
+.game-attributes p{
+    background-color: rgb(164, 157, 135);
+    color: #3d3a3a;
+    font-weight: bold;
+    margin: 2px;
+    margin-left: 10px;
+}
+
+h3 {
+    justify-content: center;
+    text-align: center;
+    font-size: x-large;    
+    font-weight: bold;
+}
+
+.game-presentation{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    
+}
+
+.game-presentation .game-header{
+    grid-column-start: 2;
+}
+
+.game-grid{
+    min-width: 300px;
+}
+
+.game-description{
+    align-self: center;
+}
+
+@media screen and (max-width: 800px){
+    .game-presentation{
+        grid-template-columns: repeat(1, 1fr);
+
+    }
+
+    .game-presentation .game-header{
+        grid-column-start: 1;
+    }
+}

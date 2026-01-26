@@ -82,3 +82,20 @@
     justify-content: center;
     border: 1.5px solid black;
 }
+.button-container{
+    display: grid;
+    margin-top: 40px;
+    grid-template-columns: repeat(4, 1fr);
+    padding-left: 60px;
+    padding-right: 60px;
+}
+
+.create-game-button{
+    justify-self: center;
+}
+
+@media screen and (max-width: 900px){
+    .button-container{
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

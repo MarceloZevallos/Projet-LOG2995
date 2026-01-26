@@ -1,6 +1,12 @@
 .container {
     padding: 20px;
 }
+.header-actions p {
+    justify-content: center;
+    text-align: center;
+    font-size: x-large;    
+    font-weight: bold;
+}
 
 .avatar-grid {
     display: grid;
@@ -55,4 +61,13 @@
     align-items: center;
     justify-content: center;
     border: 1.5px solid black;
+}
+
+.game {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+}
+
+.game > *{
+    margin: 30px;
 }

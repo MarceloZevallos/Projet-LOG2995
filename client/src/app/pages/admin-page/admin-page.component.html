@@ -7,23 +7,40 @@
 
     <div class="games-list">
         <div class="game" *ngFor="let game of gameList">
-            <div class="game-header">
-                <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
-                    [title]="game.description">
-                    <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
+            <h3>{{ game.name }}</h3>
+
+            <div class="game-presentation">
+                <div class="game-header">
+                    <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
+                        [title]="game.description">
+                        <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
+                    </div>
+                </div>
+                <div class="game-description">
+
+                    <div class="game-attributes">
+                        <p>{{ game.description }}</p>
+                    </div>
+                    <div class="game-attributes">
+                        <p>Taille: {{ game.size }}</p>
+                    </div>
+                    <div class="game-attributes">
+                        <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
+                    </div>
+                    <div class="game-attributes">
+                        <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
+                    </div>
+                    <div class="game-attributes">
+                        <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
+                    </div>
                 </div>
             </div>
-            <h3>{{ game.name }}</h3>
-            <p>{{ game.description }}</p>
-            <p>Taille: {{ game.size }}</p>
-            <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
-            <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
-            <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
-
-            <button (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
-            <button (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
-            <button (click)="enterEditionMode()">Éditer la partie</button>
-            <button (click)="deleteGame(game)">Supprimer</button>
+            <div class="button-container">
+                <button (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
+                <button (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
+                <button (click)="enterEditionMode()">Éditer la partie</button>
+                <button (click)="deleteGame(game)">Supprimer</button>
+            </div>
         </div>
 
         <div class="game create-game-button">
