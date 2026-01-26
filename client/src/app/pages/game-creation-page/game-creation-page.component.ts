@@ -94,7 +94,7 @@ export class GameCreationPageComponent implements OnInit {
             const formData = this.characterForm.value;
 
             // Créer l'objet personnage avec les attributs finaux
-            const character = {
+            const _character = {
                 name: formData.name,
                 avatar: formData.avatar,
                 vie: formData.bonusBase === this.bonusOptions[0] ? BONUS_VIE : BONUS_RAPIDITE,
@@ -142,7 +142,7 @@ export class GameCreationPageComponent implements OnInit {
             defenseDice: randomDefenseDice,
         });
     }
-    constructor(private fb: FormBuilder, private readonly gameService: GameService) {
+    constructor(private fb: FormBuilder, private readonly gameService: GameService, private readonly characterService: CharacterService) {
         this.characterForm = this.fb.group({
             name: ['', Validators.required],
             avatar: ['', Validators.required],
