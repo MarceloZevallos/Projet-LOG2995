@@ -2,13 +2,16 @@ import { provideHttpClient } from '@angular/common/http';
 import { enableProdMode, enableProfiling, provideZoneChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
+import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
-// import { BoardPageComponent } from '@app/pages/game-page/board-page.component';
-import { MainPageComponent } from '@app/pages/main-page/main-page.component';
-import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
-// import { GameEditorComponent } from '@app/pages/board-page/game-editor/game-editor.component';
+
 import { BoardCreationComponent } from '@app/pages/game-page/board-creation/board-creation.component';
 import { EditorPageComponent } from '@app/pages/editor-page/editor-page.component';
+import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-creation-page.component';
+import { GamePageComponent } from '@app/pages/game-page/game-page.component';
+import { MainPageComponent } from '@app/pages/main-page/main-page.component';
+import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
+import { WaitingPageComponent } from '@app/pages/waiting-page/waiting-page.component';
 import { environment } from './environments/environment';
 
 if (environment.production) {
@@ -23,6 +26,9 @@ const routes: Routes = [
     // { path: 'game-editor', component: GameEditorComponent },
     { path: 'material', component: MaterialPageComponent },
     { path: 'editor', component: EditorPageComponent },
+    { path: 'game-creation', component: GameCreationPageComponent },
+    { path: 'administrator', component: AdminPageComponent },
+    { path: 'waiting', component: WaitingPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
 
