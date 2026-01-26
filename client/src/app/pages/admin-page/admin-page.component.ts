@@ -104,6 +104,10 @@ export class AdminPageComponent implements OnInit {
         this.showCreateGameForm = false;
     }
 
+    goToHome(): void {
+        this.router.navigate(['/home']);
+    }
+
     createGame(): void {
 
         this.gameService.createGame(this.newGame).subscribe({
