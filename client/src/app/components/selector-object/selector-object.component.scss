@@ -6,10 +6,8 @@ $selector-item-width: 10vw;
     align-items: center;
     background-color: grey;
     width: $selector-item-width;
-    padding-top: 1em;
     border-radius: 7.5px;
     position: relative;
-    cursor: pointer;
     margin-bottom: 2.5vh;
 }
 
@@ -28,11 +26,12 @@ $selector-item-width: 10vw;
     background-color: brown;
     position: absolute;
     top: 5vh;
-    left: 20vh;
+    left: -10.5vw;
     opacity: 0;
     visibility: hidden;
     display: flex;
     align-items: center;
+    justify-content: center;
 }
 
 .selector-item:hover .item-description {
@@ -41,13 +40,27 @@ $selector-item-width: 10vw;
     transition: opacity 0.5s ease-in-out;
 }
 
+.hover {
+    padding-top: 1em;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+}
+
+.hover:hover {
+    cursor: pointer;
+}
+
 .description-arrow {
     width: 1em;
     height: 1em;
     background-color: brown;
     position: absolute;
     top: 4vh;
-    left: -1vh;
+    left: 9.45vw;
     transform: rotate(45deg);
 }
 
@@ -57,6 +70,6 @@ $selector-item-width: 10vw;
 }
 
 .active-item {
-    background-color: #e0e0e0;
-    border: 2px solid #007bff;
+    outline: 2px solid red;
+    background-color: darkslategrey;
 }

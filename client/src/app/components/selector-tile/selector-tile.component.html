@@ -1,0 +1,10 @@
+<div class="selector-item" (click)="onClick()" [class.active-item]="item.isActive">
+    <div class="hover">
+        <img [src]="item.path" [alt]="item.textureDisplay">
+        <p>{{item.textureDisplay}}</p>
+    </div>
+    <div class="item-description">
+        <div class="description-arrow"></div>
+        <p>{{item.description}}</p>
+    </div>
+</div>

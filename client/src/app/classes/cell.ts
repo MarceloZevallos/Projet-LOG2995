@@ -3,9 +3,23 @@ export class Cell {
 
     texture: string;
     id: number;
-    
+    path: string;
+    object: string;
+    objectPath: string | null = null;
+
     constructor() {
         this.texture = "terrain";
         this.id = Cell.nextId++;
+        this.path = `/assets/tiles/${this.texture}.png`;
+    }
+
+    updateTexture(texture: string) {
+        this.texture = texture;
+        this.path = `/assets/tiles/${this.texture}.png`;
+    }
+
+    updateObject(objectName: string) {
+        this.object = objectName;
+        this.objectPath = `/assets/objects/${objectName}.png`;
     }
 }

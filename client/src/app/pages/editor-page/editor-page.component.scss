@@ -1,7 +1,5 @@
 $header-height: 5vh;
 
-$selector-width: 17.5vw;
-
 $input-container-width: 20vw;
 $input-container-padding: 1em;
 
@@ -40,11 +38,6 @@ header h2 {
     height: 100vh - $header-height;
 }
 
-.selector {
-    width:$selector-width;
-    background-color: orange;
-}
-
 .input-container {
     width: $input-container-width;
     display: flex;
@@ -54,7 +47,7 @@ header h2 {
 }
 
 .input-container label {
-    margin-bottom: 0.5em;
+    margin-bottom: 1vh;
 }
 
 label {
@@ -77,7 +70,7 @@ textarea {
 }
 
 .name-container, .description-container {
-    margin-top: 2em;
+    margin-top: 2vh;
 }
 
 .description-container {
@@ -86,28 +79,16 @@ textarea {
 }
 
 .save-button {
-    margin-top: 3em;
+    margin-top: 3vh;
     width: 100%;
     height: 6vh;
     margin-bottom: 5vh;
+    min-width: fit-content;
 }
 
 .reset-button {
     width: 50%;
     height: 3vh;
     margin: 0 auto;
-}
-
-.selector {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.selector h3 {
-    margin-top: 1em;
-}
-
-.selector-items {
-    margin: auto 0;
+    min-width: fit-content;
 }

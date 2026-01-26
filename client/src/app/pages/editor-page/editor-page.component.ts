@@ -1,32 +1,47 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Cell } from '@app/classes/cell';
 import { Grid } from '@app/classes/grid';
-import { SelectorItem, tiles } from '@app/classes/selector-item';
+import { SelectorObject } from '@app/classes/selector-object';
+import { SelectorTile } from '@app/classes/selector-tile';
 import { EditorGridComponent } from "@app/components/editor-grid/editor-grid.component";
-import { EditorSelectorItemComponent } from "@app/components/editor-selector-item/editor-selector-item.component";
+import { EditorSelectorComponent } from "@app/components/editor-selector/editor-selector.component";
+import { SelectorItem } from '@app/interfaces/selector-item';
+import { GridService } from '@app/services/grid.service';
+import { SelectorService } from '@app/services/selector.service';
 
 @Component({
   selector: 'app-editor-page',
-  imports: [EditorGridComponent, EditorSelectorItemComponent],
+  imports: [EditorGridComponent, EditorSelectorComponent],
   templateUrl: './editor-page.component.html',
   styleUrl: './editor-page.component.scss',
 })
 export class EditorPageComponent {
-  tiles: SelectorItem[] = tiles;
-  items: SelectorItem[] = tiles;
-  grid: Grid = new Grid("large");
+  gridService = inject(GridService);
+  selectorService = inject(SelectorService);
 
-  deactivateItems() {
-    for (let item of this.items) {
-      item.isActive = false
-    }
-  }
+  grid: Grid = new Grid("small");
+  tiles: SelectorTile[];
+  objects: SelectorObject[];
 
   onItemClick(item: SelectorItem) {
-    this.deactivateItems();
+    this.selectorService.deactivateItems();
     item.isActive = true;
   }
 
+  onCellClick(cell: Cell) {
+    let activeItem = this.selectorService.getActiveItem();
+    if (activeItem !== null) {
+      activeItem.apply(cell);
+    }
+  }
+
   ngOnInit() {
-    this.deactivateItems();
+    this.grid = this.gridService.createGrid("small");
+    this.selectorService.initItems(this.grid.size);
+    this.tiles = this.selectorService.tiles;
+    this.objects = this.selectorService.objects;
+
+    console.log(this.tiles);
+    console.log(this.objects);
   }
 }

@@ -1,5 +1,6 @@
 @use "../../pages/editor-page/editor-page.component.scss";
-$container-width: calc(100vw - 2 * #{editor-page.$selector-width} - #{editor-page.$input-container-width});
+@use "../editor-selector/editor-selector.component.scss";
+$container-width: calc(100vw - 2 * #{editor-selector.$selector-width} - #{editor-page.$input-container-width});
 
 $small-repeat: 10;
 $medium-repeat: 15;
@@ -14,6 +15,7 @@ $large-repeat: 20;
 .container {
     width: $container-width;
     height: 100vh - editor-page.$header-height;
+    aspect-ratio: 1 / 1;
     background-color: lightsalmon;
     display: flex;
     justify-content: center;
@@ -23,6 +25,7 @@ $large-repeat: 20;
 .grid {
     width: 100%;
     aspect-ratio: 1 / 1;
+    max-height: 100vh - editor-page.$header-height;
     outline: 1px solid black;
     display: grid;
 
@@ -59,12 +62,12 @@ $large-repeat: 20;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 100%;
     outline: 1px dotted black;
 }
 
 .cell:hover {
     background-color: green;
-    width: 100%;
-    height: 100%;
     cursor: pointer;
 }
