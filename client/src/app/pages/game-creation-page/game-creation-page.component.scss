@@ -1,0 +1,58 @@
+.container {
+    padding: 20px;
+}
+
+.avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(25px, 15%));
+    gap: 10px;
+    margin-top: 10px;
+}
+.avatar-grid img {
+    width: 80%;
+    height: auto;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+    padding: 20px;
+}
+
+.avatar-grid img:hover {
+    transform: scale(1.1);
+    background-color: rgba($color: rgb(229, 191, 77), $alpha: .2);
+}
+
+.avatar-option input[type="radio"]{
+    opacity: 0;
+}
+
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  20% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.avatar-option:has(input[type="radio"]:checked) img{
+    background-color: rgba($color: rgb(229, 191, 77), $alpha: .4);
+    animation-name: pulse;
+    animation-duration: 2s;
+    animation-iteration-count: infinite;
+}
+.game-grid {
+    display: grid;
+    background: rgb(0, 0, 0);
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 1;
+    border: 1.5px solid black;
+    margin: 0 auto;
+}
+
+.grid-square {
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid black;
+}

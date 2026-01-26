@@ -10,6 +10,4 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
     styleUrls: ['./game-page.component.scss'],
     imports: [SidebarComponent, PlayAreaComponent],
 })
-export class GamePageComponent {
-
-}
+export class GamePageComponent {};

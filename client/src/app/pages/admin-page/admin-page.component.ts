@@ -60,7 +60,6 @@ export class AdminPageComponent implements OnInit {
     }
 
     enterEditionMode(): void {
-        //this.router.navigate([`editor/${game.name}`]);
         this.router.navigate([`editor/`]);
     }
 
