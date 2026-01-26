@@ -7,25 +7,26 @@
 
         <div class="games-list">
             <div class="game" *ngFor="let game of gameList">
-                <div class="game-header">
-                    <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
-                        [title]="game.description">
-                        <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
+                <div *ngIf="game.isHidden == false">
+                    <div class="game-header">
+                        <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
+                            [title]="game.description">
+                            <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
+                        </div>
+                    </div>
+                    <h3>{{ game.name }}</h3>
+                    <p>{{ game.description }}</p>
+                    <p>Taille: {{ game.size }}</p>
+                    <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
+                    <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
+                    <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
+                    <div class="buttons">
+                        <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
                     </div>
                 </div>
-                <h3>{{ game.name }}</h3>
-                <p>{{ game.description }}</p>
-                <p>Taille: {{ game.size }}</p>
-                <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
-                <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
-                <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
-                <div class="buttons">
-                    <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
-                    <div class="game create-game-button" *ngIf="game.name === gameList[gameList.length - 1].name">
-                        <button type="button" routerLink="/home">Retour</button>
-                    </div>
+                <div class="game create-game-button" *ngIf="game.name === gameList[gameList.length - 1].name">
+                    <button type="button" routerLink="/home">Retour</button>
                 </div>
-
             </div>
         </div>
     </div>
