@@ -1,0 +1,45 @@
+import { Injectable } from '@angular/core';
+import { GameConfig, GAME_SIZES } from '@app/interfaces/game-config';
+import { GameState } from '@app/interfaces/game-state';
+
+@Injectable({ providedIn: 'root' })
+export class GameCreationService {
+    private newGameConfig: GameConfig | null = null;
+    private existingGameState: GameState | null = null;
+
+    setNewGameConfig(config: GameConfig): void {
+        this.newGameConfig = config;
+        this.existingGameState = null;
+    }
+
+    setExistingGameState(state: GameState): void {
+        this.existingGameState = state;
+        this.newGameConfig = null;
+    }
+
+    consumeNewGameConfig(): GameConfig | null {
+        const config = this.newGameConfig;
+        this.newGameConfig = null;
+        return config;
+    }
+
+    consumeExistingGameState(): GameState | null {
+        const state = this.existingGameState;
+        this.existingGameState = null;
+        return state;
+    }
+
+    createSampleExistingState(): GameState {
+        const size = GAME_SIZES.medium.gridSize;
+        const cells = Array(size)
+            .fill(null)
+            .map(() => Array(size).fill(null).map(() => ({ type: 'terrain' as const, object: undefined })));
+
+        return {
+            grid: { size, cells },
+            selectedTool: 'terrain',
+            spawnCount: 2,
+            maxSpawns: 2,
+        };
+    }
+}
