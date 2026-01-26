@@ -108,7 +108,6 @@ export class GameCreationPageComponent implements OnInit {
                     dice: formData.defenseDice,
                 },
             };
-            console.log('Personnage créé:', character);
         }
 
     };
