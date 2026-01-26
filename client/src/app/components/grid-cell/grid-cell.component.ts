@@ -8,5 +8,5 @@ import { Cell } from '@app/classes/cell';
   styleUrl: './grid-cell.component.scss',
 })
 export class GridCellComponent {
-  @Input({ required: true }) cell!: Cell;
+  @Input({ required: true }) cell: Cell;
 }

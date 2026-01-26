@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { Grid } from '@app/classes/grid';
 import { EditorGridComponent } from './editor-grid.component';
 
 describe('EditorGridComponent', () => {
@@ -10,10 +11,11 @@ describe('EditorGridComponent', () => {
     await TestBed.configureTestingModule({
       imports: [EditorGridComponent],
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(EditorGridComponent);
     component = fixture.componentInstance;
+    component.grid = new Grid('small');
     await fixture.whenStable();
   });
 

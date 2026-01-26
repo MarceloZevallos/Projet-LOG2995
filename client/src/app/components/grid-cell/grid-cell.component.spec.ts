@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { Cell } from '@app/classes/cell';
 import { GridCellComponent } from './grid-cell.component';
 
 describe('GridCellComponent', () => {
@@ -10,10 +11,11 @@ describe('GridCellComponent', () => {
     await TestBed.configureTestingModule({
       imports: [GridCellComponent],
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(GridCellComponent);
     component = fixture.componentInstance;
+    component.cell = new Cell();
     await fixture.whenStable();
   });
 

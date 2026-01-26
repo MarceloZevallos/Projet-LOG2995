@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorObjectComponent } from './selector-object.component';
 
 describe('SelectorObjectComponent', () => {
@@ -10,10 +11,11 @@ describe('SelectorObjectComponent', () => {
     await TestBed.configureTestingModule({
       imports: [SelectorObjectComponent],
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(SelectorObjectComponent);
     component = fixture.componentInstance;
+    component.item = new SelectorObject('/path', 'texture', 'display', 'desc', 'small');
     await fixture.whenStable();
   });
 

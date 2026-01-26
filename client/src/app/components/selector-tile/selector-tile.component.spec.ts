@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { SelectorTile } from '@app/classes/selector-tile';
 import { SelectorTileComponent } from './selector-tile.component';
 
 describe('SelectorTileComponent', () => {
@@ -14,6 +15,7 @@ describe('SelectorTileComponent', () => {
 
     fixture = TestBed.createComponent(SelectorTileComponent);
     component = fixture.componentInstance;
+    component.item = new SelectorTile('/path', 'texture', 'display', 'desc');
     await fixture.whenStable();
   });
 
