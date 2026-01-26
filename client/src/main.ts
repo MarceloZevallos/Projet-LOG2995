@@ -8,7 +8,7 @@ import { AppComponent } from '@app/pages/app/app.component';
 import { BoardCreationComponent } from '@app/pages/game-page/board-creation/board-creation.component';
 import { EditorPageComponent } from '@app/pages/editor-page/editor-page.component';
 import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-creation-page.component';
-import { GamePageComponent } from '@app/pages/game-page/game-page.component';
+// import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
 import { WaitingPageComponent } from '@app/pages/waiting-page/waiting-page.component';
