@@ -19,15 +19,15 @@
                 <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
                 <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
                 <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
+                <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
             </div>
 
             <div class="game create-game-button">
                 <button type="button" routerLink="/home">Retour</button>
-                <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
             </div>
         </div>
     </div>
-    <form [formGroup]="characterForm" (submit)="createCharacter($event)" *ngIf="showCreateCharacterForm">
+    <form [formGroup]="characterForm" (submit)="createCharacter()" *ngIf="showCreateCharacterForm">
         <!-- Nom -->
         <label for="name">Nom:</label>
         <input type="text" id="name" name="name" required formControlName="name" />

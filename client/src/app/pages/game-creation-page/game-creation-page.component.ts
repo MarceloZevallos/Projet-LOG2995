@@ -144,7 +144,7 @@ export class GameCreationPageComponent implements OnInit {
             defenseDice: randomDefenseDice,
         });
     }
-    constructor(private fb: FormBuilder, private readonly gameService: GameService, private readonly characterService: CharacterService) {
+    constructor(private fb: FormBuilder, private readonly gameService: GameService) {
         this.characterForm = this.fb.group({
             name: ['', Validators.required],
             avatar: ['', Validators.required],
