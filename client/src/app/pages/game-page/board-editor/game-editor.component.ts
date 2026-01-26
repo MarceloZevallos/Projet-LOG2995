@@ -24,13 +24,13 @@ export class GameEditorComponent implements OnInit {
 
     constructor(
         private gameGridService: GameGridService,
-        private BoardCreationService: BoardCreationService,
+        private boardCreationService: BoardCreationService,
         private router: Router,
     ) {}
 
     ngOnInit(): void {
-        const existingState = this.BoardCreationService.consumeExistingGameState();
-        const newGameConfiguration = this.BoardCreationService.consumeNewGameConfig();
+        const existingState = this.boardCreationService.consumeExistingGameState();
+        const newGameConfiguration = this.boardCreationService.consumeNewGameConfig();
 
         if (existingState) {
             this.gameGridService.loadState(existingState);
@@ -106,7 +106,6 @@ export class GameEditorComponent implements OnInit {
             alert(`Erreur de sauvegarde: ${validation.message}`);
             return;
         }
-        console.log('Saving game:', this.gameState);
         alert('Jeu sauvegardé avec succès!');
     }
 

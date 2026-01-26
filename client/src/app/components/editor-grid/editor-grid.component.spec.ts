@@ -8,7 +8,7 @@ describe('EditorGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditorGridComponent]
+      imports: [EditorGridComponent],
     })
     .compileComponents();
 

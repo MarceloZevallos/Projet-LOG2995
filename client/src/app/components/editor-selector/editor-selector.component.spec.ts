@@ -8,7 +8,7 @@ describe('EditorSelectorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditorSelectorComponent]
+      imports: [EditorSelectorComponent],
     })
     .compileComponents();
 

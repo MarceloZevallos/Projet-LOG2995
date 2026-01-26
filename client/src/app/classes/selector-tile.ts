@@ -1,5 +1,5 @@
-import { SelectorItem } from "@app/interfaces/selector-item";
-import { Cell } from "./cell";
+import { SelectorItem } from '@app/interfaces/selector-item';
+import { Cell } from './cell';
 
 export class SelectorTile implements SelectorItem {
     path: string;

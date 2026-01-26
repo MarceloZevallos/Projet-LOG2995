@@ -1,5 +1,5 @@
-import { SelectorItem } from "@app/interfaces/selector-item";
-import { Cell } from "./cell";
+import { SelectorItem } from '@app/interfaces/selector-item';
+import { Cell } from './cell';
 
 export class SelectorObject implements SelectorItem {
     path: string;
@@ -15,9 +15,9 @@ export class SelectorObject implements SelectorItem {
         this.textureDisplay = textureDisplay;
         this.description = description;
         this.isActive = false;
-        if (gridSize === "small")
+        if (gridSize === 'small')
             this.maxAmount = 2;
-        else if (gridSize === "medium")
+        else if (gridSize === 'medium')
             this.maxAmount = 4;
         else
             this.maxAmount = 6;

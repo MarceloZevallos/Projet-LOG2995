@@ -1,5 +1,5 @@
-import { Injectable } from "@angular/core";
-import { Grid } from "@app/classes/grid";
+import { Injectable } from '@angular/core';
+import { Grid } from '@app/classes/grid';
 
 @Injectable({
     providedIn: 'root',

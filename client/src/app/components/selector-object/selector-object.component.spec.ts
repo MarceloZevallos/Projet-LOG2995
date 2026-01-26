@@ -8,7 +8,7 @@ describe('SelectorObjectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SelectorObjectComponent]
+      imports: [SelectorObjectComponent],
     })
     .compileComponents();
 

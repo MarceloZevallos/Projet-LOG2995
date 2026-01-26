@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SelectorItem } from '@app/interfaces/selector-item';
-import { SelectorObjectComponent } from '../selector-object/selector-object.component';
-import { SelectorTileComponent } from '../selector-tile/selector-tile.component';
+import { SelectorObjectComponent } from '@app/components/selector-object/selector-object.component';
+import { SelectorTileComponent } from '@app/components/selector-tile/selector-tile.component';
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
 

@@ -1,4 +1,4 @@
-import { Cell } from "@app/classes/cell";
+import { Cell } from '@app/classes/cell';
 
 export interface SelectorItem {
     path: string;

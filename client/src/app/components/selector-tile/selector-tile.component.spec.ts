@@ -8,7 +8,7 @@ describe('SelectorTileComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SelectorTileComponent]
+      imports: [SelectorTileComponent],
     })
       .compileComponents();
 

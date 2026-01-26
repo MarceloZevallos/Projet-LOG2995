@@ -8,7 +8,7 @@ describe('GridCellComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GridCellComponent]
+      imports: [GridCellComponent],
     })
     .compileComponents();
 

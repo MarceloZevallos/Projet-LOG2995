@@ -8,7 +8,7 @@ export class Cell {
     objectPath: string | null = null;
 
     constructor() {
-        this.texture = "terrain";
+        this.texture = 'terrain';
         this.id = Cell.nextId++;
         this.path = `/assets/tiles/${this.texture}.png`;
     }
@@ -30,6 +30,6 @@ export class Cell {
     }
 
     resetTile() {
-      this.updateTexture("terrain");
+      this.updateTexture('terrain');
     }
 }
