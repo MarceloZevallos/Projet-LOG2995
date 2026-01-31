@@ -1,30 +1,63 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+
+import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
+import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
+
 import { Cell } from '@app/classes/cell';
 import { Grid } from '@app/classes/grid';
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
-import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
-import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
 import { SelectorItem } from '@app/interfaces/selector-item';
+
 import { GridService } from '@app/services/grid.service';
 import { SelectorService } from '@app/services/selector.service';
+
+import { GameService } from '@app/services/game/game.service';
+
+const MAX_LENGTH_NAME = 50;
+const MAX_LENGTH_DESCRIPTION = 500;
+
+type CreateGamePayload = {
+  name: string;
+  description: string;
+  size: number;
+  mode: number;
+  grid: number[][];
+  walls: { row: number; col: number }[];
+  startPoints: { row: number; col: number }[];
+};
+
+
+type InvalidReason = { code: string; detail?: string };
+
+type GameInvalidResponse = { message: string; reasons?: InvalidReason[] };
 
 @Component({
   selector: 'app-editor-page',
   standalone: true,
-  imports: [EditorGridComponent, EditorSelectorComponent, CommonModule],
+  imports: [EditorGridComponent, EditorSelectorComponent, CommonModule, ReactiveFormsModule],
   templateUrl: './editor-page.component.html',
   styleUrl: './editor-page.component.scss',
 })
 
 export class EditorPageComponent implements OnInit {
-  gridService = inject(GridService);
-  selectorService = inject(SelectorService);
+  private readonly gridService = inject(GridService);
+  private readonly selectorService = inject(SelectorService);
+  private readonly gameService = inject(GameService);
 
   grid!: Grid;
   tiles!: SelectorTile[];
   objects!: SelectorObject[];
+
+  isSaving = false;
+
+  metaForm = new FormGroup({
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_LENGTH_NAME)] }),
+    description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_LENGTH_DESCRIPTION)] }),
+  });
 
   onItemClick(item: SelectorItem) {
     this.selectorService.deactivateItems();
@@ -51,6 +84,9 @@ export class EditorPageComponent implements OnInit {
 
   resetBoard() {
     this.grid = this.gridService.createGrid();
+    this.selectorService.initItems(this.grid.size);
+    this.tiles = this.selectorService.tiles;
+    this.objects = this.selectorService.objects;
   }
 
   ngOnInit() {
@@ -58,5 +94,114 @@ export class EditorPageComponent implements OnInit {
     this.selectorService.initItems(this.grid.size);
     this.tiles = this.selectorService.tiles;
     this.objects = this.selectorService.objects;
+  }
+
+  saveGame(): void {
+    if (this.isSaving) return;
+    if (this.metaForm.invalid) {
+      this.metaForm.markAllAsTouched();
+      alert('Veuillez remplir un nom et une description valides.');
+      return;
+    }
+
+    const { name, description } = this.metaForm.getRawValue();
+    const payload = this.buildSaveRequest(name.trim(), description.trim());
+
+    const validation = this.validateSpawns(payload.startPoints.length);
+    if (!validation.isValid) {
+      alert(`Erreur de sauvegarde: ${validation.message}`);
+      return;
+    }
+
+
+    this.isSaving = true;
+    this.gameService.createGame(payload).subscribe({
+      next: () => {
+        this.isSaving = false;
+        alert('Jeu sauvegardé avec succès!');
+      },
+
+      error: (err: HttpErrorResponse) => {
+        this.isSaving = false;
+        const body = err.error as Partial<GameInvalidResponse> | undefined;
+        const msg = body?.message ?? (typeof err.error === 'string' ? err.error : null) ?? `Erreur HTTP ${err.status}`;
+        alert(`Erreur de sauvegarde: ${msg}`);
+      },
+    });
+  }
+
+  private validateSpawns(n: number): { isValid: boolean; message: string } {
+    const MIN_SPAWNS = 2;
+    const MAX_SPAWNS = 4;
+    if (n < MIN_SPAWNS) return { isValid: false, message: `Min ${MIN_SPAWNS} spawns requis (actuellement ${n}).` };
+    if (n > MAX_SPAWNS) return { isValid: false, message: `Max ${MAX_SPAWNS} spawns depasse.` };
+    return { isValid: true, message: '' };
+  }
+
+  private buildSaveRequest(name: string, description: string): CreateGamePayload {
+    const cells = this.grid.cells;
+    const grid: number[][] = [];
+    const walls: { row: number; col: number }[] = [];
+    const startPoints: { row: number; col: number }[] = [];
+
+    for (let row = 0; row < cells.length; row++) {
+      grid[row] = [];
+      for (let col = 0; col < cells[row].length; col++) {
+        const cell = cells[row][col];
+
+        const code = this.textureToServerCode(cell.texture);
+        grid[row][col] = code;
+
+        if (code === 2) walls.push({ row, col });
+        if (this.isSpawn(cell)) startPoints.push({ row, col });
+      }
+    }
+
+    const size = cells.length;
+    const mode = this.gridService.mode === 'ctf' ? 2 : 1;
+
+    return { name, description, grid, size, mode, walls, startPoints };
+  }
+
+  private textureToServerCode(texture: string): number {
+
+    switch (texture.toLowerCase()) {
+      case 'wall':
+        return 2;
+      case 'empty':
+      case 'none':
+        return 0;
+      case 'water':
+      case 'terrain':
+      default:
+        return 1;
+    }
+  }
+
+  private extractWalls(cells: Cell[][]): { row: number; col: number }[] {
+    const out: { row: number, col: number }[] = [];
+    for (let row = 0; row < cells.length; row++) {
+      for (let col = 0; col < cells[row].length; col++) {
+        if (this.isWall(cells[row][col])) out.push({ row, col });
+      }
+    }
+    return out;
+  }
+
+  private extractSpawns(cells: Cell[][]): unknown[] {
+    const out: { row: number; col: number }[] = [];
+    for (let row = 0; row < cells.length; row++) {
+      for (let col = 0; col < cells[row].length; col++) {
+        if (this.isSpawn(cells[row][col])) out.push({ row, col });
+      }
+    }
+    return out;
+  }
+
+  private isWall(cell: Cell): boolean {
+    return cell.texture === 'wall';
+  }
+  private isSpawn(cell: Cell): boolean {
+    return cell.object === 'spawn';
   }
 }
