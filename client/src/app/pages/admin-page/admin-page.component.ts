@@ -60,7 +60,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     enterEditionMode(): void {
-        this.router.navigate([`editor/`]);
+        this.router.navigate([`/editor`]);
     }
 
     changeVisibility(game: Game): void {

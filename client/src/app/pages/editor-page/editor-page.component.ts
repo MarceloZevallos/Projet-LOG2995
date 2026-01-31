@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { Cell } from '@app/classes/cell';
 import { Grid } from '@app/classes/grid';
@@ -11,17 +12,19 @@ import { SelectorService } from '@app/services/selector.service';
 
 @Component({
   selector: 'app-editor-page',
-  imports: [EditorGridComponent, EditorSelectorComponent],
+  standalone: true,
+  imports: [EditorGridComponent, EditorSelectorComponent, CommonModule],
   templateUrl: './editor-page.component.html',
   styleUrl: './editor-page.component.scss',
 })
+
 export class EditorPageComponent implements OnInit {
   gridService = inject(GridService);
   selectorService = inject(SelectorService);
 
-  grid: Grid;
-  tiles: SelectorTile[];
-  objects: SelectorObject[];
+  grid!: Grid;
+  tiles!: SelectorTile[];
+  objects!: SelectorObject[];
 
   onItemClick(item: SelectorItem) {
     this.selectorService.deactivateItems();
@@ -34,8 +37,9 @@ export class EditorPageComponent implements OnInit {
 
     const activeItem = this.selectorService.getActiveItem();
     const button = event.button;
+
     if (button === 0) {
-      if (activeItem !== null)
+      if (activeItem)
         activeItem.apply(cell);
     } else if (button === 2) {
       if (!event.shiftKey)

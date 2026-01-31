@@ -14,12 +14,8 @@
         <div class="game-grid-container">
             <div class="game-grid" [style.grid-template-columns]="'repeat(' + gridSize + ', ' + cellSize + 'px)'">
                 <ng-container *ngFor="let row of gameState.grid.cells; let y = index">
-                    <div
-                        *ngFor="let cell of row; let x = index"
-                        class="grid-cell"
-                        [ngClass]="cell.type"
-                        (mousedown)="onCellMouseDown(x, y, $event)"
-                    >
+                    <div *ngFor="let cell of row; let x = index" class="grid-cell" [ngClass]="cell.type"
+                        (mousedown)="onCellMouseDown(x, y, $event)">
                         <span *ngIf="cell.object === 'spawn'" class="object-spawn">🔥</span>
                     </div>
                 </ng-container>
@@ -33,20 +29,12 @@
                     <mat-card-title>Outils de tuiles</mat-card-title>
                 </mat-card-header>
                 <mat-card-content>
-                    <button
-                        mat-raised-button
-                        [color]="gameState.selectedTool === 'terrain' ? 'primary' : ''"
-                        (click)="selectTool('terrain')"
-                        class="tool-button"
-                    >
+                    <button mat-raised-button [color]="gameState.selectedTool === 'terrain' ? 'primary' : ''"
+                        (click)="selectTool('terrain')" class="tool-button">
                         Terrain
                     </button>
-                    <button
-                        mat-raised-button
-                        [color]="gameState.selectedTool === 'wall' ? 'primary' : ''"
-                        (click)="selectTool('wall')"
-                        class="tool-button"
-                    >
+                    <button mat-raised-button [color]="gameState.selectedTool === 'wall' ? 'primary' : ''"
+                        (click)="selectTool('wall')" class="tool-button">
                         Mur
                     </button>
                 </mat-card-content>
@@ -57,12 +45,8 @@
                     <mat-card-title>Outils d'objets</mat-card-title>
                 </mat-card-header>
                 <mat-card-content>
-                    <button
-                        mat-raised-button
-                        [color]="gameState.selectedTool === 'spawn' ? 'primary' : ''"
-                        (click)="selectTool('spawn')"
-                        class="tool-button"
-                    >
+                    <button mat-raised-button [color]="gameState.selectedTool === 'spawn' ? 'primary' : ''"
+                        (click)="selectTool('spawn')" class="tool-button">
                         Point de départ ({{ gameState.spawnCount }}/{{ gameState.maxSpawns }})
                     </button>
                 </mat-card-content>
