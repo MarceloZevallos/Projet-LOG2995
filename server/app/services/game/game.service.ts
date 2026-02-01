@@ -56,6 +56,7 @@ export class GameService {
                 listIndex: 999,
                 isHidden: false,
                 startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+                previewImage: '',
             },
         ];
 

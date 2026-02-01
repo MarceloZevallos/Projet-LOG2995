@@ -1,9 +1,8 @@
 import { GAME_NAME_MAX_LENGTH } from '@app/model/dto/game/game.dto.constants';
-import { Game as GameInterface } from '@common/game';
 import { Prop } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsInt, IsNotEmpty, IsNumber, IsString, MaxLength, Min, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min, ValidateNested } from 'class-validator';
 
 class StartPointDto {
     @IsInt() @Min(0)
@@ -13,7 +12,7 @@ class StartPointDto {
     col: number;
 }
 const ARRAY_MAX_SIZE = 4;
-export class CreateGameDto implements GameInterface {
+export class CreateGameDto {
     @ApiProperty({ maxLength: GAME_NAME_MAX_LENGTH })
     @IsString()
     @IsNotEmpty()
@@ -48,9 +47,9 @@ export class CreateGameDto implements GameInterface {
     @ApiProperty()
     isDeleted: boolean;
 
-    @ApiProperty()
+    @IsOptional()
     @IsNumber()
-    listIndex: number;
+    listIndex?: number;
 
     @ApiProperty()
     isHidden: boolean;

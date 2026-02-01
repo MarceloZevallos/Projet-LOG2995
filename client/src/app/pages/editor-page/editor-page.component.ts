@@ -19,6 +19,7 @@ import { GameService } from '@app/services/game/game.service';
 
 const MAX_LENGTH_NAME = 50;
 const MAX_LENGTH_DESCRIPTION = 500;
+const TILE_WATER = 3;
 
 type CreateGamePayload = {
   name: string;
@@ -182,7 +183,7 @@ export class EditorPageComponent implements OnInit {
         const v = grid[r][c];
 
         if (v === 2) ctx.fillStyle = '#3b3b3b';
-        else if (v === 3) ctx.fillStyle = '#4aa3df';
+        else if (v === TILE_WATER) ctx.fillStyle = '#4aa3df';
         else if (v === 1) ctx.fillStyle = '#6dbf4b';
         else ctx.fillStyle = '#f0f0f0';
 
@@ -194,6 +195,7 @@ export class EditorPageComponent implements OnInit {
 
   private textureToServerCode(texture: string): number {
 
+
     switch (texture.toLowerCase()) {
       case 'wall':
         return 2;
@@ -201,35 +203,11 @@ export class EditorPageComponent implements OnInit {
       case 'none':
         return 0;
       case 'water':
-        return 3;
+        return TILE_WATER;
       case 'terrain':
       default:
         return 1;
     }
-  }
-
-  private extractWalls(cells: Cell[][]): { row: number; col: number }[] {
-    const out: { row: number, col: number }[] = [];
-    for (let row = 0; row < cells.length; row++) {
-      for (let col = 0; col < cells[row].length; col++) {
-        if (this.isWall(cells[row][col])) out.push({ row, col });
-      }
-    }
-    return out;
-  }
-
-  private extractSpawns(cells: Cell[][]): unknown[] {
-    const out: { row: number; col: number }[] = [];
-    for (let row = 0; row < cells.length; row++) {
-      for (let col = 0; col < cells[row].length; col++) {
-        if (this.isSpawn(cells[row][col])) out.push({ row, col });
-      }
-    }
-    return out;
-  }
-
-  private isWall(cell: Cell): boolean {
-    return cell.texture === 'wall';
   }
   private isSpawn(cell: Cell): boolean {
     return cell.object === 'spawn';

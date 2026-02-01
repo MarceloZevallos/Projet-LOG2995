@@ -12,7 +12,7 @@ export type GameDocument = Game & Document
 @Schema()
 export class Game implements GameInterface {
     @ApiProperty()
-    @Prop({ required: true, index: true })
+    @Prop({ required: true })
     name: string;
 
     @ApiProperty()
