@@ -64,7 +64,7 @@ export class GameService {
     }
 
     async getAllGames(): Promise<Game[]> {
-        return await this.gameModel.find({ deletedAt: { $exists: false } });
+        return  this.gameModel.find({ deletedAt: { $exists: false } }).sort({ listIndex: 1 });
     }
 
     async getGame(id: string): Promise<Game> {
