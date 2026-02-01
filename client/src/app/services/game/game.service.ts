@@ -12,7 +12,8 @@ import { environment } from 'src/environments/environment';
 export class GameService {
     private readonly baseUrl: string = environment.serverUrl;
 
-    constructor(private readonly http: HttpClient) {}
+    constructor(private readonly http: HttpClient,
+    ) {}
 
     // le prof utilise pipe ? cest quoi ?
     getAllGames(): Observable<Game[]> {

@@ -32,6 +32,11 @@ export class Game implements GameInterface {
     grid: number[][];
 
     /* future objects (drapeau, personage, choses, etc);*/
+    @Prop({ type: [{ row: Number, col: Number }], default: [], required: true })
+    startPoints: { row: number; col: number }[];
+
+    @Prop({ type: [Object], default: [] })
+    objects: unknown[];
 
     @ApiProperty()
     @Prop({ required: false, index: true })
