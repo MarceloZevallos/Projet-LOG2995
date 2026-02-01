@@ -42,6 +42,7 @@ export class GameCreationPageComponent implements OnInit {
         lastModified: new Date(0),
         listIndex: 0,
         startPoints: [],
+        previewImage: '',
     };
     loadGames(): void {
         this.gameService.getAllGames().subscribe({

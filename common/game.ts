@@ -11,4 +11,5 @@ export interface Game {
     _id?: string;
     lastModified: Date;
     startPoints: StartPoint[];
+    previewImage: string;
 }

@@ -59,6 +59,10 @@ export class Game implements GameInterface {
     @ApiProperty()
     @Prop()
     lastModified: Date;
+
+    @ApiProperty()
+    @Prop()
+    previewImage: string;
 }
 
 export const GAME_SCHEMA = SchemaFactory.createForClass(Game);

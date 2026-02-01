@@ -28,6 +28,7 @@ type CreateGamePayload = {
   grid: number[][];
   walls: { row: number; col: number }[];
   startPoints: { row: number; col: number }[];
+  previewImage: string;
 };
 
 
@@ -159,8 +160,36 @@ export class EditorPageComponent implements OnInit {
 
     const size = cells.length;
     const mode = this.gridService.mode === 'ctf' ? 2 : 1;
+    const previewImage = this.buttonPreviewImage(grid);
 
-    return { name, description, grid, size, mode, walls, startPoints };
+    return { name, description, grid, size, mode, walls, startPoints, previewImage };
+  }
+
+  // JUSTE UN TEST -Marcelo
+  private buttonPreviewImage(grid: number[][]): string {
+    const size = grid.length;
+    const scale = 8;
+    const canvas = document.createElement('canvas');
+
+    canvas.width = size * scale;
+    canvas.height = size * scale;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const v = grid[r][c];
+
+        if (v === 2) ctx.fillStyle = '#3b3b3b';
+        else if (v === 3) ctx.fillStyle = '#4aa3df';
+        else if (v === 1) ctx.fillStyle = '#6dbf4b';
+        else ctx.fillStyle = '#f0f0f0';
+
+        ctx.fillRect(c * scale, r * scale, scale, scale);
+      }
+    }
+    return canvas.toDataURL('image/png');
   }
 
   private textureToServerCode(texture: string): number {
@@ -172,6 +201,7 @@ export class EditorPageComponent implements OnInit {
       case 'none':
         return 0;
       case 'water':
+        return 3;
       case 'terrain':
       default:
         return 1;

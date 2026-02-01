@@ -34,6 +34,7 @@ export class AdminPageComponent implements OnInit {
         lastModified: new Date(0),
         listIndex: 0,
         startPoints: [],
+        previewImage: '',
     };
 
     ngOnInit(): void {

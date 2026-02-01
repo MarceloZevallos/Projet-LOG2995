@@ -64,4 +64,9 @@ export class CreateGameDto implements GameInterface {
     @ArrayMaxSize(ARRAY_MAX_SIZE)
     @Prop({ required: true })
     startPoints: StartPointDto[];
+
+    @ApiProperty()
+    @IsString()
+    @Prop()
+    previewImage: string;
 }
