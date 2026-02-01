@@ -10,16 +10,19 @@ import * as gridVerifier from './grid.verifier';
 
 const makeCreateGameDto = (o: Partial<CreateGameDto> = {}): CreateGameDto => ({
     name: 'Test game',
-    description: 'Test description',
-    size: 2,
-    mode: 0,
-    grid: [
-        [0, 0],
-        [0, 0],
-    ],
+    description: 'desc',
+    size: 10,
+    mode: 1,
+    grid: [[1, 1], [1, 1]],
     isDeleted: false,
+    isHidden: true,
+    listIndex: 0,
+    lastModified: new Date(),
+    startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    previewImage: '',
     ...o,
 });
+
 
 describe('GameController', () => {
     let controller: GameController;

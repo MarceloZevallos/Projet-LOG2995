@@ -234,29 +234,37 @@ describe('GameServiceEndToEnd', () => {
     });
 });
 
-const makeGrid = (size: number, fill = 0): number[][] => Array.from({ length: size }, () => Array.from({ length: size }, () => fill));
-
-const TEN = 10;
 const THIRDY_SIX = 36;
 
 const getFakeGame = (): Omit<Game, '_id'> => ({
     name: getRandomString(),
     description: getRandomString(),
     size: 10,
-    mode: 0,
-    grid: makeGrid(TEN, 0),
+    mode: 1,
+    grid: [[1, 1], [1, 1]],
     listIndex: 0,
     isHidden: true,
     isDeleted: false,
+    startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    objects: [],
+    lastModified: new Date(),
+    previewImage: '',
 });
+
 
 const getFakeCreatedGameDto = (): CreateGameDto => ({
     name: `game-${Math.random().toString(THIRDY_SIX).slice(2)}`,
     description: 'desc',
     size: 10,
-    mode: 0,
-    grid: makeGrid(TEN, 0),
+    mode: 1,
+    grid: [[1, 1], [1, 1]],
     isDeleted: false,
+    isHidden: true,
+    listIndex: 0,
+    lastModified: new Date(),
+    startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    previewImage: '',
 });
+
 
 const getRandomString = (): string => (Math.random() + 1).toString(THIRDY_SIX).substring(2);
