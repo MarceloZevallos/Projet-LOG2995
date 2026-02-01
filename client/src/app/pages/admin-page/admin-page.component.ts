@@ -5,6 +5,9 @@ import { Router } from '@angular/router';
 import { GameService } from '@app/services/game/game.service';
 import { Game } from '@common/game';
 
+const NOT_FOUND = 404;
+const CONFLICT = 409;
+
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
@@ -30,6 +33,7 @@ export class AdminPageComponent implements OnInit {
         isHidden: false,
         lastModified: new Date(0),
         listIndex: 0,
+        startPoints: [],
     };
 
     ngOnInit(): void {
@@ -80,19 +84,22 @@ export class AdminPageComponent implements OnInit {
     deleteGame(game: Game): void {
         const confirmation = confirm(`Êtes-vous sûr de vouloir supprimer le jeu "${game.name}" ?`);
         if (confirmation) {
-
             this.gameService.deleteGame(game).subscribe({
 
                 next: () => {
                     this.gameList = this.gameList.filter(g => g._id !== game._id);
                     this.length = this.gameList.length;
                 },
-                error: () => {
-                    return;
+                error: (err) => {
+                    if (err.status === CONFLICT) {
+                        alert('Ce jeu a déjà été supprimé par un autre utilisateur.');
+                    } else if (err.status === NOT_FOUND) {
+                        alert(`Ce jeu n'existe plus.`);
+                    } else {
+                        alert(`Erreur lors de la suppression (HTTP ${err.status}).`);
+                    }
                 },
-
             });
-
         }
     }
 

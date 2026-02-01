@@ -64,7 +64,7 @@ export class GameService {
     }
 
     async getAllGames(): Promise<Game[]> {
-        return  this.gameModel.find({ deletedAt: { $exists: false } }).sort({ listIndex: 1 });
+        return this.gameModel.find({ deletedAt: { $exists: false } }).sort({ listIndex: 1 });
     }
 
     async getGame(id: string): Promise<Game> {
@@ -126,23 +126,37 @@ export class GameService {
 
     async modifyGame(id: string, dto: UpdateGameDto): Promise<Game> {
         const existing = await this.gameModel.findOne({ _id: id, deletedAt: { $exists: false } });
-        if (!existing) throw new NotFoundException('Game not found');
+        if (existing) {
+            const listIndex = existing.listIndex;
+            const update = await this.gameModel.findByIdAndUpdate(
+                id,
+                { ...dto, isHidden: true, listIndex, lastModified: new Date() },
+                { new: true, runValidators: true },
+            );
+            if (!update) throw new NotFoundException('Game not found');
+            return update as Game;
+        }
 
-        const listIndex = existing.listIndex;
+        const deleted = await this.gameModel.findOne({ _id: id, deletedAt: { $exists: true } });
+        if (!deleted) throw new NotFoundException('Game not found');
 
-        const update = await this.gameModel.findByIdAndUpdate(
-            id,
-            {
-                ...dto,
-                isHidden: true,
-                listIndex,
-                lastModified: new Date(),
-            },
-            { new: true, runValidators: true },
-        );
+        const base = deleted.toObject();
+        delete base._id;
+        delete base.deletedAt;
+        delete base.isDeleted;
+        delete base.__v;
 
-        if (!update) throw new NotFoundException('Game not found');
-        return update as Game;
+        const merged = {
+            ...base,
+            ...dto,
+            isHidden: true,
+            listIndex: await this.nextListIndex(),
+            lastModified: new Date(),
+        };
+
+        const reasons = this.validateGame(merged);
+        if (reasons.length > 0) throw new BadRequestException({ message: 'GAME_INVALID', reasons });
+        return this.gameModel.create(merged);
     }
 
     async getGameName(id: string): Promise<string> {

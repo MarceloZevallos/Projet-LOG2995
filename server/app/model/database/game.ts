@@ -12,7 +12,7 @@ export type GameDocument = Game & Document
 @Schema()
 export class Game implements GameInterface {
     @ApiProperty()
-    @Prop({ required: true, unique: true, index: true })
+    @Prop({ required: true, index: true })
     name: string;
 
     @ApiProperty()
@@ -62,4 +62,7 @@ export class Game implements GameInterface {
 }
 
 export const GAME_SCHEMA = SchemaFactory.createForClass(Game);
-GAME_SCHEMA.index({ name: 1 }, { unique: true });
+GAME_SCHEMA.index(
+    { name: 1 },
+    { unique: true, partialFilterExpression: { deletedAt: { $exists: false } } },
+);
