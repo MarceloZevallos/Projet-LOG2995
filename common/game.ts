@@ -1,3 +1,4 @@
+export type StartPoint = { row: number; col: number };
 export interface Game {
     name: string;
     description: string;
@@ -9,4 +10,6 @@ export interface Game {
     isHidden: boolean;
     _id?: string;
     lastModified: Date;
+    startPoints: StartPoint[];
+    previewImage: string;
 }

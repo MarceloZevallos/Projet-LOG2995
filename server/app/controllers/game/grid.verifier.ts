@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 /*
  * Code crée par Marcelo servant à verfier des cas de la grille.
  * CE CODE CONSIDERE QUE LE GRID EST UN TABLEAU 2D DE INTEGER.
@@ -21,6 +22,9 @@ type BfsContext = {
     rows: number;
     cols: number;
 };
+
+type InvalidReason = { code: string; detail?: string };
+type StartPoint = { row: number; col: number };
 
 function isTerrain(tile: number): boolean {
     return tile === TileType.Terrain;
@@ -112,4 +116,119 @@ export function validateTerrainAccessibility(grid: number[][]): { ok: boolean; u
     }
 
     return { ok: unreachableCount === 0, unreachableCount, sample: sample.length ? sample : undefined };
+}
+
+@Injectable()
+export class GridVerifier {
+    verify(grid: number[][], startPoints: StartPoint[]): InvalidReason[] {
+        const reasons: InvalidReason[] = [];
+
+        reasons.push(...this.verifyTerrainCoverage(grid));
+        reasons.push(...this.verifySpawns(grid, startPoints));
+        reasons.push(...this.verifyAccessibility(grid, startPoints));
+
+        return reasons;
+    }
+
+    private verifyTerrainCoverage(grid: number[][]): InvalidReason[] {
+        const total = grid.length * grid[0].length;
+        if (!total) return [{ code: 'grid_invalid', detail: 'empty grid' }];
+
+        const terrainCount = grid.flat().filter((v) => v === 1).length;
+        const ratio = terrainCount / total;
+        const HALF = 0.5;
+        const ROUND = 100;
+
+        if (ratio < HALF) {
+            return [{ code: 'grid_terrain_coverage', detail: `terrain=${Math.round(ratio * ROUND)}% (<50%)` }];
+        }
+
+        return [];
+    }
+
+    private verifySpawns(grid: number[][], startPoints: StartPoint[]): InvalidReason[] {
+        const reasons: InvalidReason[] = [];
+
+        const number = startPoints.length;
+        const MIN = 2;
+        const MAX = 4;
+
+        if (number < MIN || number > MAX) reasons.push({ code: 'spawn_count', detail: `got=${number}, expected=[2..4]` });
+
+        const size = grid.length;
+        const seen = new Set<string>();
+
+        for (const sp of startPoints) {
+            if (sp.row < 0 || sp.col < 0 || sp.row >= size || sp.col >= size) {
+                reasons.push({ code: 'spawn_out_of_bounds', detail: `row=${sp.row}, col${sp.col}` });
+            }
+
+            const key = `${sp.row},${sp.col}`;
+            if (seen.has(key)) reasons.push({ code: 'spawn_out_of_bounds', detail: `row=${sp.row}` });
+
+            if (grid[sp.row][sp.col] === 2) reasons.push({ code: 'spawn_on_wall', detail: key });
+        }
+        return reasons;
+    }
+
+    private verifyAccessibility(grid: number[][], startPoints: StartPoint[]): InvalidReason[] {
+        if (startPoints.length === 0) return [];
+
+        const size = grid.length;
+        const walkable = (r: number, c: number) => grid[r][c] !== 2;
+
+        // Choisis un spawn valide comme point de départ BFS
+        const start = startPoints.find((sp) => sp.row >= 0 && sp.col >= 0 && sp.row < size && sp.col < size);
+        if (!start) return [];
+
+        if (!walkable(start.row, start.col)) {
+            return [{ code: 'grid_not_accessible', detail: 'start spawn is not walkable' }];
+        }
+
+        const visited: boolean[][] = Array.from({ length: size }, () => Array<boolean>(size).fill(false));
+        const queue: [number, number][] = [[start.row, start.col]];
+        visited[start.row][start.col] = true;
+
+        const dirs: readonly (readonly [number, number])[] = [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+        ];
+
+        while (queue.length > 0) {
+            const head = queue.shift();
+            if (!head) break;
+            const [r, c] = head;
+
+            for (const [dr, dc] of dirs) {
+                const nr = r + dr;
+                const nc = c + dc;
+
+                if (nr < 0 || nc < 0 || nr >= size || nc >= size) continue;
+                if (visited[nr][nc]) continue;
+                if (!walkable(nr, nc)) continue;
+
+                visited[nr][nc] = true;
+                queue.push([nr, nc]);
+            }
+        }
+
+
+        return this.verifyGridAccessibility(size, walkable, visited);
+    }
+
+    verifyGridAccessibility(size: number, walkable: (r: number, c: number) => boolean, visited: boolean[][]) {
+        let unreachable = 0;
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (walkable(r, c) && !visited[r][c]) unreachable++;
+            }
+        }
+
+        if (unreachable > 0) {
+            return [{ code: 'grid_not_accessible', detail: `unreachable_walkable=${unreachable}` }];
+        }
+        return [];
+    }
 }

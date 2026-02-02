@@ -41,12 +41,14 @@ export class GameCreationPageComponent implements OnInit {
         isHidden: false,
         lastModified: new Date(0),
         listIndex: 0,
+        startPoints: [],
+        previewImage: '',
     };
     loadGames(): void {
         this.gameService.getAllGames().subscribe({
             next: (games) => {
                 if (games) {
-                    this.gameList = games;
+                    this.gameList = games.filter(g => !g.isHidden);
                     this.length = games.length;
                 }
             },

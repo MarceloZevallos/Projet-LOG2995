@@ -2,24 +2,29 @@ import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { GameService } from '@app/services/game/game.service';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { Response } from 'express';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { GameController } from './game.controller';
 import * as gridVerifier from './grid.verifier';
+import { GridVerifier } from './grid.verifier';
+
 
 const makeCreateGameDto = (o: Partial<CreateGameDto> = {}): CreateGameDto => ({
     name: 'Test game',
-    description: 'Test description',
-    size: 2,
-    mode: 0,
-    grid: [
-        [0, 0],
-        [0, 0],
-    ],
+    description: 'desc',
+    size: 10,
+    mode: 1,
+    grid: [[1, 1], [1, 1]],
     isDeleted: false,
+    isHidden: true,
+    listIndex: 0,
+    lastModified: new Date(),
+    startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    previewImage: '',
     ...o,
 });
+
 
 describe('GameController', () => {
     let controller: GameController;
@@ -27,13 +32,12 @@ describe('GameController', () => {
 
     beforeEach(async () => {
         gameService = createStubInstance(GameService);
-        const module: TestingModule = await Test.createTestingModule({
+
+        const module = await Test.createTestingModule({
             controllers: [GameController],
             providers: [
-                {
-                    provide: GameService,
-                    useValue: gameService,
-                },
+                { provide: GameService, useValue: gameService },
+                { provide: GridVerifier, useValue: { verify: () => [] } },
             ],
         }).compile();
 
