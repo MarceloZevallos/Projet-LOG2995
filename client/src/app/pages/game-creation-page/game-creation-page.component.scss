@@ -10,10 +10,14 @@
 
 .avatar-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(25px, 15%));
+    grid-template-columns: repeat(4, minmax(20px, 250px));
     gap: 10px;
-    margin-top: 10px;
+    padding: 30px;
+    justify-content: center;
+    border: 3px solid rgba(198,147,75, 0.5);
+    border-radius: 15px;
 }
+
 .avatar-grid img {
     width: 80%;
     height: auto;
@@ -40,7 +44,7 @@
 }
 
 .avatar-option:has(input[type="radio"]:checked) img{
-    background-color: rgba($color: rgb(229, 191, 77), $alpha: .4);
+    background-color: #f1d279;
     animation-name: pulse;
     animation-duration: 2s;
     animation-iteration-count: infinite;
@@ -63,7 +67,8 @@
     border: 1.5px solid black;
 }
 
-.game {
+
+.game, .return-button {
     display: grid;
     grid-template-columns: repeat(1, 1fr);
 }
@@ -71,3 +76,53 @@
 .game > *{
     margin: 30px;
 }
+
+.avatar-name {
+    display: grid;
+    justify-content: center;
+    width: 100%;
+}
+
+.button-group {
+    display: grid;
+    grid-template-rows: 1fr;
+    justify-content: center;
+}
+
+.avatar-selection {
+    display: grid;
+    grid-template-columns: 6fr 4fr;
+    gap: 10px;
+}
+
+.avatar-fieldsets {
+    display: grid;
+    padding: 15% 0%;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 10%;
+    border: 3px solid rgba(198,147,75, 0.5);
+    border-radius: 15px;
+    
+}
+
+.games-list{
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+}
+
+
+
+@media screen and (max-width: 1000px) {
+    .avatar-selection {
+        display: grid;
+        grid-template-columns: 1fr;
+
+    }
+}
+
+fieldset {
+    border: none;
+    text-align: center;
+}
+

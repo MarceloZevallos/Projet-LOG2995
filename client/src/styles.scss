@@ -10,6 +10,9 @@
 @include mat.elevation-classes();
 @include mat.app-background();
 
+/* Import a Greek-style font */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap');
+
 $indigo-pink-theme: mat.m2-define-light-theme(
     (
         color: (
@@ -77,45 +80,83 @@ body {
 }
 body {
     margin: 0;
-    font-family: Roboto, 'Helvetica Neue', sans-serif;
+    //font-family: Roboto, 'Helvetica Neue', sans-serif;
 }
 
-button, button:hover:disabled{
+input:not([type="radio"], [type="Checkbox"]), 
+select, 
+button {
     margin-top: 10px;
     text-align: center;
     border: 2px solid #474545;
-    background-color: 	rgb(198,147,75);
+    background-color: 	rgba(198,147,75, 0.8);
+    white-space: nowrap;
+    font-weight: bold;
+    justify-self: center;
+
+    height: 40px;
+    margin: 10px;
+    width: max-content;
+    field-sizing: content;
+    padding: 0px 20px;
+    min-width: 200px;
+}
+
+input, 
+select {
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button, 
+button:hover:disabled {
     border-radius: 10px;
     padding:5px;
-    width: 200px;
-    height: 40px;
-    font-weight: bold;
-    font-family: 'GFS Didot';
-    justify-self: center;
 }
 
-button:hover {
-    background-color: 	rgb(186, 134, 63);
+button:hover, 
+input:hover, 
+input:focus, 
+input:valid,
+select:hover, 
+select:focus, 
+select:valid {
+    background-color: 	#f1d279;
+    border-color: azure;
 }
 
-button:focus {
-    background-color: 	rgb(172, 122, 52);
-    
+button:active {
+    background-color: 	azure;
+    border-color: #f1d279;
+}
+
+input[type="radio"], input[type="Checkbox"] {
+    accent-color: #f1d279;
+    margin-left: 10px;
+    margin-right: 10px;
+    width: 30px;
+    height: 30px;
+    padding: none;
 }
 
 *{
     font-size: large;
-    background-color: rgb(224,221,213);
+    //background-color: rgb(224,221,213);
+    font-family: 'Cinzel'
     
 }
 
 h1 {
     justify-content: center;
     text-align: center;
-    font-size: xx-large;
+    font-size:350%;
+    font-weight: bolder;
+    color: #f1d279;
+    -webkit-text-stroke-width: 1px;
+    -webkit-text-stroke-color: black;
 }
 
-.game-attributes{
+.game-attributes {
     justify-self: center;
     width: 450px;
     border: 2px solid #474545;
@@ -129,7 +170,7 @@ h1 {
 
 
 
-.game-attributes p{
+.game-attributes p {
     background-color: rgb(164, 157, 135);
     color: #3d3a3a;
     font-weight: bold;
@@ -144,13 +185,13 @@ h3 {
     font-weight: bold;
 }
 
-.game-presentation{
+.game-presentation {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     
 }
 
-.game-presentation .game-header{
+.game-presentation .game-header {
     grid-column-start: 2;
 }
 
@@ -158,17 +199,62 @@ h3 {
     min-width: 300px;
 }
 
-.game-description{
+.game-description {
     align-self: center;
 }
 
-@media screen and (max-width: 800px){
-    .game-presentation{
+@media screen and (max-width: 800px) {
+    .game-presentation {
         grid-template-columns: repeat(1, 1fr);
 
     }
 
-    .game-presentation .game-header{
+    .game-presentation .game-header {
         grid-column-start: 1;
     }
+    
+}
+
+body {
+    background-attachment: fixed;
+    background-image: url(assets/background/background04.png);
+    background-size: cover;
+    background-position: center; 
+    background-repeat: no-repeat;
+    margin: 0;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  background-image: url(assets/background/background10.png);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: contrast(120%); 
+}
+
+.content-zone{
+    margin-top: 1.5rem;
+    background-color:rgba(255, 249, 240, 0.7);
+    border: 2px solid #8b4513;
+    border-radius: 4px;
+    padding-bottom: 1.5rem;
+    max-width: 1000px;
+    justify-self: center;
+}
+
+
+mat-card-title, h2, h3 {
+    font-size: 1.5rem;
+    color: #f1d279;
+    -webkit-text-stroke-width: 1px;
+    -webkit-text-stroke-color: black;
 }

@@ -6,10 +6,10 @@
     </div>
 
     <div class="games-list">
-        <div class="game" *ngFor="let game of gameList">
+        <div class="game content-zone" *ngFor="let game of gameList">
             <h3>{{ game.name }}</h3>
 
-            <div class="game-presentation">
+            <div class="game-presentation ">
                 <div class="game-header">
                     <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
                         [title]="game.description">
@@ -45,6 +45,8 @@
 
         <div class="game create-game-button">
             <button class="btn-create" (click)="openCreateGameForm()">+ Créer un nouveau jeu</button>
+            <button type="button" class="btn-secondary" (click)="goToHome()">Retour</button>
+
         </div>
     </div>
 </div>

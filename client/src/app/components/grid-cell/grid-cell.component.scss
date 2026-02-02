@@ -1,0 +1,29 @@
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    outline: 1px dotted black;
+    position: relative;
+}
+
+.container:hover {
+    background-color: green;
+    cursor: pointer;
+}
+
+.container:active {
+    opacity: 0.75;
+}
+
+.tile {
+    width: 100%;
+    height: 100%;
+}
+
+.object {
+    position: absolute;
+    width: 60%;
+    height: 60%;
+}
