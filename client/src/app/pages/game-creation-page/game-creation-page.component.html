@@ -7,22 +7,20 @@
 
         <div class="games-list">
             <div class="game" *ngFor="let game of gameList">
-                <div *ngIf="game.isHidden == false">
-                    <div class="game-header">
-                        <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
-                            [title]="game.description">
-                            <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
-                        </div>
+                <div class="game-header">
+                    <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
+                        [title]="game.description">
+                        <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
                     </div>
-                    <h3>{{ game.name }}</h3>
-                    <p>{{ game.description }}</p>
-                    <p>Taille: {{ game.size }}</p>
-                    <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
-                    <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
-                    <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
-                    <div class="buttons">
-                        <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
-                    </div>
+                </div>
+                <h3>{{ game.name }}</h3>
+                <p>{{ game.description }}</p>
+                <p>Taille: {{ game.size }}</p>
+                <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
+                <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
+                <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
+                <div class="buttons">
+                    <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
                 </div>
                 <div class="game create-game-button" *ngIf="game.name === gameList[gameList.length - 1].name">
                     <button type="button" routerLink="/home">Retour</button>
@@ -33,15 +31,15 @@
     <form [formGroup]="characterForm" (submit)="createCharacter()" *ngIf="showCreateCharacterForm">
         <!-- Nom -->
         <label for="name">Nom:</label>
-        <input type="text" id="name" name="name" required formControlName="name" />
+        <input type="text" id="name" name="name" required formControlName="name" maxlength="32" />
 
         <!-- Sélection d'avatar -->
-        <br><label>Choisir un avatar:</label>
+        <label>Choisir un avatar:</label>
         <div class="avatar-grid">
             <div class="avatar-option" *ngFor="let avatar of avatars; let i = index">
                 <input type="radio" [id]="'avatar-' + i" [value]="avatar" formControlName="avatar" required />
                 <label [for]="'avatar-' + i">
-                    <img [src]="avatar" [alt]="'Avatar ' + (i + 1)" (load)="onAvatarLoad()" />
+                    <img [src]="avatar" [alt]="'Avatar ' + (i + 1)" />
                 </label>
             </div>
         </div>
@@ -50,12 +48,12 @@
         <fieldset>
             <legend>Bonus +2 (Vie ou Rapidité):</legend>
             <div>
-                <input type="radio" id="bonus-vie" value="vie" formControlName="bonusBase" required />
-                <label for="bonus-vie">Vie (+2)</label>
+                <input type="radio" id="bonus-health" value="health" formControlName="bonusBase" required />
+                <label for="bonus-health">Vie (+2)</label>
             </div>
             <div>
-                <input type="radio" id="bonus-rapidite" value="rapidite" formControlName="bonusBase" required />
-                <label for="bonus-rapidite">Rapidité (+2)</label>
+                <input type="radio" id="bonus-speed" value="speed" formControlName="bonusBase" required />
+                <label for="bonus-speed">Rapidité (+2)</label>
             </div>
         </fieldset>
 
@@ -63,8 +61,8 @@
         <fieldset>
             <legend>Attribution des dés:</legend>
             <div>
-                <label for="attaque-dice">Dé pour Attaque:</label>
-                <select id="attaque-dice" formControlName="attaqueDice" required>
+                <label for="attack-dice">Dé pour Attaque:</label>
+                <select id="attack-dice" formControlName="attackDice" required>
                     <option value="">-- Choisir --</option>
                     <option value="d4">D4 (dé à 4 faces)</option>
                     <option value="d6">D6 (dé à 6 faces)</option>
@@ -85,19 +83,19 @@
             <legend>Aperçu des attributs:</legend>
             <div class="attribute">
                 <span>Vie:</span>
-                <span>{{ calculateVie() }}</span>
+                <span>{{ calculateStat('health') }}</span>
             </div>
             <div class="attribute">
                 <span>Rapidité:</span>
-                <span>{{ calculateRapidite() }}</span>
+                <span>{{ calculateStat('speed') }}</span>
             </div>
             <div class="attribute">
                 <span>Attaque:</span>
-                <span>{{ calculateAttaque() }}</span>
+                <span>{{ calculateDiceStat('attackDice') }}</span>
             </div>
             <div class="attribute">
                 <span>Défense:</span>
-                <span>{{ calculateDefense() }}</span>
+                <span>{{ calculateDiceStat('defenseDice') }}</span>
             </div>
         </fieldset>
 

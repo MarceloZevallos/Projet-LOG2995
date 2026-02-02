@@ -1,17 +1,49 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { GameService } from '@app/services/game/game.service';
 import { Game } from '@common/game';
 
-const BONUS_VIE = 8;
-const BONUS_RAPIDITE = 6;
 const RANDOM_THRESHOLD = 0.5;
 const BASE_ATTACK = 4;
 const BASE_DEFENSE = 4;
 const DICE_D4 = 4;
 const DICE_D6 = 6;
+const BASE_HEALTH = 6;
+const BASE_SPEED = 6;
+const BONUS_STAT_INCREASE = 2;
+const BONUS_HEALTH = BASE_HEALTH + BONUS_STAT_INCREASE;
+const BONUS_SPEED = BASE_SPEED + BONUS_STAT_INCREASE;
+const MAX_NAME_LENGTH = 32;
+
+enum BonusOption {
+    HEALTH = 'health',
+    SPEED = 'speed',
+}
+enum DiceOption {
+    D4 = 'd4',
+    D6 = 'd6',
+}
+enum DiceType {
+    ATTACK = 'attackDice',
+    DEFENSE = 'defenseDice',
+}
+
+interface Character {
+    name: string;
+    avatar: string;
+    health: number;
+    speed: number;
+    attack: {
+        base: number;
+        dice: DiceOption;
+    };
+    defense: {
+        base: number;
+        dice: DiceOption;
+    };
+}
 
 @Component({
     selector: 'app-game-creation-page',
@@ -21,54 +53,34 @@ const DICE_D6 = 6;
     imports: [CommonModule, ReactiveFormsModule, RouterLink],
 })
 export class GameCreationPageComponent implements OnInit {
+    constructor(private fb: FormBuilder, private readonly gameService: GameService) {
+        this.characterForm = this.fb.group({
+            name: ['', Validators.compose([Validators.required, Validators.maxLength(MAX_NAME_LENGTH),
+            Validators.pattern('^[a-zA-ZÀ-ÿ0-9]+(-[a-zA-ZÀ-ÿ0-9]+)*$')])],
+            avatar: ['', Validators.required],
+            bonusBase: ['', Validators.required],
+            attackDice: ['', Validators.required],
+            defenseDice: ['', Validators.required],
+        });
+    }
+
+    ngOnInit(): void {
+        this.characterForm.get(DiceType.ATTACK)?.valueChanges.subscribe(() => {
+            this.updateDice(DiceType.ATTACK);
+        });
+        this.characterForm.get(DiceType.DEFENSE)?.valueChanges.subscribe(() => {
+            this.updateDice(DiceType.DEFENSE);
+        });
+        this.loadGames();
+    }
+    characterForm!: FormGroup;
 
     showCreateCharacterForm: boolean = false;
     showGameList: boolean = true;
-    avatarLoaded: boolean = false;
-    createdCharacter: object | null = null;
-
-
+    createdCharacter: Character | null = null;
     gameList: Game[] = [];
-    length: number = 0;
-
-
-    newGame: Game = {
-        name: '',
-        description: '',
-        size: 10,
-        mode: 1,
-        grid: [[]],
-        isHidden: false,
-        lastModified: new Date(0),
-        listIndex: 0,
-    };
-    loadGames(): void {
-        this.gameService.getAllGames().subscribe({
-            next: (games) => {
-                if (games) {
-                    this.gameList = games;
-                    this.length = games.length;
-                }
-            },
-            error: () => {
-                return;
-            },
-        });
-    }
-    createGrid(game: Game): number[] {
-        const taille = game.size;
-        const gridArray = [];
-        for (let i = 0; i < taille * taille; i++) {
-            gridArray.push(i);
-        }
-        return gridArray;
-    }
-    dices: string[] = ['d4', 'd6'];
-    bonusOptions: string[] = ['vie', 'rapidite'];
-
-    characterForm: FormGroup = new FormGroup({
-        name: new FormControl(''),
-    });
+    dices: DiceOption[] = [DiceOption.D4, DiceOption.D6];
+    bonusOptions: BonusOption[] = [BonusOption.HEALTH, BonusOption.SPEED];
 
     avatars: string[] = [
         'assets/avatars/Zeus.png',
@@ -84,35 +96,6 @@ export class GameCreationPageComponent implements OnInit {
         'assets/avatars/Hephaestus.png',
         'assets/avatars/Demeter.png',
     ];
-
-    onAvatarLoad(): void {
-        this.avatarLoaded = true;
-    }
-
-    createCharacter(): void {
-
-        if (this.characterForm.valid) {
-            const formData = this.characterForm.value;
-
-            // Créer l'objet personnage avec les attributs finaux
-            const character = {
-                name: formData.name,
-                avatar: formData.avatar,
-                vie: formData.bonusBase === this.bonusOptions[0] ? BONUS_VIE : BONUS_RAPIDITE,
-                rapidite: formData.bonusBase === this.bonusOptions[1] ? BONUS_VIE : BONUS_RAPIDITE,
-                attaque: {
-                    base: BASE_ATTACK,
-                    dice: formData.attaqueDice,
-                },
-                defense: {
-                    base: BASE_DEFENSE,
-                    dice: formData.defenseDice,
-                },
-            };
-            this.createdCharacter = character;
-        }
-
-    };
     randomNames: string[] = [
         'Zeus',
         'Hera',
@@ -128,30 +111,62 @@ export class GameCreationPageComponent implements OnInit {
         'Demeter',
     ];
 
+    loadGames(): void {
+        this.gameService.getVisibleGames().subscribe({
+            next: (games) => {
+                this.gameList = games || [];
+            },
+            error: () => {
+                return;
+            },
+        });
+    }
+
+    createGrid(game: Game): number[] {
+        const gridArray = [];
+        for (let i = 0; i < game.size * game.size; i++) {
+            gridArray.push(i);
+        }
+        return gridArray;
+    }
+
+    createCharacter(): void {
+
+        if (this.characterForm.valid) {
+            const formData = this.characterForm.value;
+            const character = {
+                name: formData.name,
+                avatar: formData.avatar,
+                health: formData.bonusBase === BonusOption.HEALTH ? BONUS_HEALTH : BASE_HEALTH,
+                speed: formData.bonusBase === BonusOption.SPEED ? BONUS_SPEED : BASE_SPEED,
+                attack: {
+                    base: BASE_ATTACK,
+                    dice: formData.attackDice,
+                },
+                defense: {
+                    base: BASE_DEFENSE,
+                    dice: formData.defenseDice,
+                },
+            };
+            this.createdCharacter = character;
+        }
+
+    };
 
     generateRandomCharacter(): void {
         const randomName = this.randomNames[Math.floor(Math.random() * this.randomNames.length)];
         const randomAvatar = this.avatars[Math.floor(Math.random() * this.avatars.length)];
         const randomBonus = Math.random() < RANDOM_THRESHOLD ? this.bonusOptions[0] : this.bonusOptions[1];
-        const randomAttaqueDice = this.dices[Math.floor(Math.random() * this.dices.length)];
-        const randomDefenseDice = randomAttaqueDice === this.dices[0] ? this.dices[1] : this.dices[0];
+        const randomAttackDice = this.dices[Math.floor(Math.random() * this.dices.length)];
+        const randomDefenseDice = randomAttackDice === DiceOption.D4 ? DiceOption.D6 : DiceOption.D4;
 
         this.characterForm.patchValue({
             name: randomName,
             avatar: randomAvatar,
             bonusBase: randomBonus,
-            attaqueDice: randomAttaqueDice,
+            attackDice: randomAttackDice,
             defenseDice: randomDefenseDice,
         });
-    }
-    constructor(private fb: FormBuilder, private readonly gameService: GameService) {
-        this.characterForm = this.fb.group({
-            name: ['', Validators.required],
-            avatar: ['', Validators.required],
-            bonusBase: ['', Validators.required],
-            attaqueDice: ['', Validators.required],
-            defenseDice: ['', Validators.required],
-        }, { validators: this.diceValidator });
     }
     createGameCreationForm(): void {
         this.showCreateCharacterForm = true;
@@ -162,108 +177,32 @@ export class GameCreationPageComponent implements OnInit {
         this.showGameList = true;
     }
 
-    ngOnInit(): void {
-        // Écouter les changements pour mettre à jour l'aperçu
-        this.characterForm.get('attaqueDice')?.valueChanges.subscribe(() => {
-            this.updateAttackDice();
-        });
-        this.characterForm.get('defenseDice')?.valueChanges.subscribe(() => {
-            this.updateDefenseDice();
-        });
-        this.loadGames();
-
-    }
-
-    /*
-     Validateur personnalisé pour s'assurer que les dés sont différents
-     */
-    diceValidator(group: FormGroup): { [key: string]: boolean } | null {
-        const attaqueDice = group.get('attaqueDice')?.value;
-        const defenseDice = group.get('defenseDice')?.value;
-
-        if (attaqueDice && defenseDice && attaqueDice === defenseDice) {
-            return { sameDice: true };
+    updateDice(d: DiceType): void {
+        const defenseDice = this.characterForm.get(DiceType.DEFENSE)?.value;
+        const attackDice = this.characterForm.get(DiceType.ATTACK)?.value;
+        const oldDice = d === DiceType.ATTACK ? attackDice : defenseDice;
+        if (!oldDice) {
+            return;
         }
-        return null;
+        const newDice = oldDice === DiceOption.D4 ? DiceOption.D6 : DiceOption.D4;
+        this.characterForm.patchValue({ [d === DiceType.ATTACK ? DiceType.DEFENSE : DiceType.ATTACK]: newDice }, { emitEvent: false });
     }
 
-    /**
-     * Met à jour automatiquement le dé de défense si le même dé est sélectionné
-     */
-    updateAttackDice(): void {
-        const attaqueDice = this.characterForm.get('attaqueDice')?.value;
-        const defenseDice = this.characterForm.get('defenseDice')?.value;
-
-        if (attaqueDice === defenseDice) {
-            const newDefenseDice = attaqueDice === this.dices[0] ? this.dices[1] : this.dices[0];
-            this.characterForm.patchValue({ defenseDice: newDefenseDice }, { emitEvent: false });
-        }
-    }
-    updateDefenseDice(): void {
-        const defenseDice = this.characterForm.get('defenseDice')?.value;
-        const attaqueDice = this.characterForm.get('attaqueDice')?.value;
-
-        if (defenseDice === attaqueDice) {
-            const newAttaqueDice = attaqueDice === this.dices[0] ? this.dices[1] : this.dices[0];
-            this.characterForm.patchValue({ attaqueDice: newAttaqueDice }, { emitEvent: false });
-        }
-    }
-    /**
-     * Calcule la valeur de Vie
-     */
-    calculateVie(): string {
-        let vie = 6; // Valeur de base
-
-        if (this.characterForm.get('bonusBase')?.value === 'vie') {
-            vie += 2;
-        }
-
-        return vie.toString();
+    calculateStat(statType: string): string {
+        const bonusBase = this.characterForm.get('bonusBase')?.value;
+        const baseValue = statType === BonusOption.HEALTH ? BASE_HEALTH : BASE_SPEED;
+        return bonusBase === statType ? (baseValue + BONUS_STAT_INCREASE).toString() : baseValue.toString();
     }
 
-    /**
-     * Calcule la valeur de Rapidité
-     */
-    calculateRapidite(): string {
-        let rapidite = 6; // Valeur de base
+    calculateDiceStat(d: string): string {
+        const base = d === DiceType.ATTACK ? BASE_ATTACK : BASE_DEFENSE;
+        const oldDice = this.characterForm.get(d)?.value;
 
-        if (this.characterForm.get('bonusBase')?.value === 'rapidite') {
-            rapidite += 2;
-        }
-
-        return rapidite.toString();
-    }
-
-    /**
-     * Calcule la valeur d'Attaque
-     */
-    calculateAttaque(): string {
-        const base = BASE_ATTACK;
-        const attaqueDice = this.characterForm.get('attaqueDice')?.value;
-
-        if (attaqueDice === this.dices[0]) {
+        if (oldDice === DiceOption.D4) {
             return `${base} + D4 (${base}-${base + DICE_D4})`;
-        } else if (attaqueDice === this.dices[1]) {
+        } else if (oldDice === DiceOption.D6) {
             return `${base} + D6 (${base}-${base + DICE_D6})`;
         }
-
         return base.toString();
-    }
-
-    /**
-     * Calcule la valeur de Défense
-     */
-    calculateDefense(): string {
-        const base = BASE_DEFENSE;
-        const defenseDice = this.characterForm.get('defenseDice')?.value;
-
-        if (defenseDice === this.dices[0]) {
-            return `${base} + D4 (${base}-${base + DICE_D4})`;
-        } else if (defenseDice === this.dices[1]) {
-            return `${base} + D6 (${base}-${base + DICE_D6})`;
-        }
-
-        return base.toString();
-
     }
 } 

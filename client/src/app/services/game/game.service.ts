@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Game } from '@common/game';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 
@@ -14,9 +14,13 @@ export class GameService {
 
     constructor(private readonly http: HttpClient) {}
 
-    // le prof utilise pipe ? cest quoi ?
     getAllGames(): Observable<Game[]> {
         return this.http.get<Game[]>(`${this.baseUrl}/games`);
+    }
+
+    getVisibleGames(): Observable<Game[]> {
+        return this.http.get<Game[]>(`${this.baseUrl}/games`).pipe(
+            map(games => games.filter(game => !game.isHidden)));
     }
 
     changeVisibility(game: Game): Observable<Game> {
