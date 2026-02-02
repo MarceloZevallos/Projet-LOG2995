@@ -1,13 +1,13 @@
-import { Logger } from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import { Connection, Model, Types } from 'mongoose';
-import { GameService } from './game.service';
-
+import { GridVerifier } from '@app/controllers/game/grid.verifier';
 import { Game, GAME_SCHEMA, GameDocument } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { UpdateGameDto } from '@app/model/dto/game/update-game.dto';
+import { Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
+import { Test } from '@nestjs/testing';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import { Connection, Model, Types } from 'mongoose';
+import { GameService } from './game.service';
 
 const makeUpdateGameDto = (o: Partial<UpdateGameDto> = {}): UpdateGameDto => ({
     name: 'Updated game',
@@ -20,7 +20,6 @@ const makeUpdateGameDto = (o: Partial<UpdateGameDto> = {}): UpdateGameDto => ({
     isDeleted: false,
     ...o,
 });
-
 
 describe('GameService', () => {
     let service: GameService;
@@ -38,14 +37,12 @@ describe('GameService', () => {
             updateOne: jest.fn(),
         } as unknown as Model<GameDocument>;
 
-        const module: TestingModule = await Test.createTestingModule({
+        const module = await Test.createTestingModule({
             providers: [
                 GameService,
                 Logger,
-                {
-                    provide: getModelToken(Game.name),
-                    useValue: gameModel,
-                },
+                { provide: getModelToken(Game.name), useValue: gameModel },
+                { provide: GridVerifier, useValue: { verify: () => [] } },
             ],
         }).compile();
 
@@ -79,8 +76,7 @@ describe('GameServiceEndToEnd', () => {
 
     beforeAll(async () => {
         mongoServer = await MongoMemoryServer.create();
-        // notice that only the functions we call from the model are mocked
-        // we can´t use sinon because mongoose Model is an interface
+
         const module = await Test.createTestingModule({
             imports: [
                 MongooseModule.forRootAsync({
@@ -90,7 +86,12 @@ describe('GameServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: Game.name, schema: GAME_SCHEMA }]),
             ],
-            providers: [GameService, Logger],
+            providers: [
+                GameService,
+                Logger,
+                { provide: GridVerifier, useValue: { verify: () => [] } }, // <-- nécessaire
+            ],
+
         }).compile();
 
         service = module.get<GameService>(GameService);
