@@ -1,0 +1,35 @@
+<div class="main-container">
+
+    <header>
+        <div>Logo</div>
+        <h2 class="page-name">Vue d'edition</h2>
+    </header>
+
+    <div class="editor-container" (contextmenu)="$event.preventDefault()">
+        <form class="input-container" [formGroup]="metaForm" (ngSubmit)="saveGame()">
+            <h3>Informations de la partie</h3>
+
+            <div class="name-container">
+                <label for="name">Nom : </label>
+                <input class="name-input" id="name" formControlName="name" placeholder="Entrer...">
+            </div>
+
+            <div class="description-container">
+                <label for="description">Description : </label>
+                <textarea class="description-input" id="description" formControlName="description" name=" name"
+                    placeholder="Entrer..."></textarea>
+            </div>
+
+            <button type="submit" class="save-button" [disabled]="isSaving">Sauvegarder</button>
+            <button type="reset" class="reset-button" [disabled]="isSaving">Reinitialiser</button>
+        </form>
+
+        <app-editor-selector (itemClicked)="onItemClick($event)" [items]="tiles"
+            [title]="'Selecteur de tuile'"></app-editor-selector>
+
+        <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid"></app-editor-grid>
+
+        <app-editor-selector (itemClicked)="onItemClick($event)" [items]="objects"
+            [title]="'Selecteur d\'objet'"></app-editor-selector>
+    </div>
+</div>
