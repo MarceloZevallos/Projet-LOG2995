@@ -17,7 +17,6 @@
                 <p>{{ game.description }}</p>
                 <p>Taille: {{ game.size }}</p>
                 <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
-                <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
                 <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
                 <div class="buttons">
                     <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>

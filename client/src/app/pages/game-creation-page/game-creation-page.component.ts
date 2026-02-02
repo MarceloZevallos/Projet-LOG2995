@@ -2,48 +2,26 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import {
+    BASE_ATTACK,
+    BASE_DEFENSE,
+    BASE_HEALTH,
+    BASE_SPEED,
+    BONUS_HEALTH,
+    BONUS_SPEED,
+    BONUS_STAT_INCREASE,
+    BonusOption,
+    DICE_D4,
+    DICE_D6,
+    DiceOption,
+    DiceType,
+    MAX_NAME_LENGTH,
+    RANDOM_THRESHOLD,
+} from '@app/constant';
 import { GameService } from '@app/services/game/game.service';
+import { Character } from '@common/character';
 import { Game } from '@common/game';
 
-const RANDOM_THRESHOLD = 0.5;
-const BASE_ATTACK = 4;
-const BASE_DEFENSE = 4;
-const DICE_D4 = 4;
-const DICE_D6 = 6;
-const BASE_HEALTH = 6;
-const BASE_SPEED = 6;
-const BONUS_STAT_INCREASE = 2;
-const BONUS_HEALTH = BASE_HEALTH + BONUS_STAT_INCREASE;
-const BONUS_SPEED = BASE_SPEED + BONUS_STAT_INCREASE;
-const MAX_NAME_LENGTH = 32;
-
-enum BonusOption {
-    HEALTH = 'health',
-    SPEED = 'speed',
-}
-enum DiceOption {
-    D4 = 'd4',
-    D6 = 'd6',
-}
-enum DiceType {
-    ATTACK = 'attackDice',
-    DEFENSE = 'defenseDice',
-}
-
-interface Character {
-    name: string;
-    avatar: string;
-    health: number;
-    speed: number;
-    attack: {
-        base: number;
-        dice: DiceOption;
-    };
-    defense: {
-        base: number;
-        dice: DiceOption;
-    };
-}
 
 @Component({
     selector: 'app-game-creation-page',
@@ -54,7 +32,7 @@ interface Character {
 })
 export class GameCreationPageComponent implements OnInit {
     constructor(private fb: FormBuilder, private readonly gameService: GameService) {
-        this.characterForm = this.fb.group({
+        this._characterForm = this.fb.group({
             name: ['', Validators.compose([Validators.required, Validators.maxLength(MAX_NAME_LENGTH),
             Validators.pattern('^[a-zA-ZÀ-ÿ0-9]+(-[a-zA-ZÀ-ÿ0-9]+)*$')])],
             avatar: ['', Validators.required],
@@ -65,22 +43,14 @@ export class GameCreationPageComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.characterForm.get(DiceType.ATTACK)?.valueChanges.subscribe(() => {
+        this._characterForm.get(DiceType.ATTACK)?.valueChanges.subscribe(() => {
             this.updateDice(DiceType.ATTACK);
         });
-        this.characterForm.get(DiceType.DEFENSE)?.valueChanges.subscribe(() => {
+        this._characterForm.get(DiceType.DEFENSE)?.valueChanges.subscribe(() => {
             this.updateDice(DiceType.DEFENSE);
         });
         this.loadGames();
     }
-    characterForm!: FormGroup;
-
-    showCreateCharacterForm: boolean = false;
-    showGameList: boolean = true;
-    createdCharacter: Character | null = null;
-    gameList: Game[] = [];
-    dices: DiceOption[] = [DiceOption.D4, DiceOption.D6];
-    bonusOptions: BonusOption[] = [BonusOption.HEALTH, BonusOption.SPEED];
 
     avatars: string[] = [
         'assets/avatars/Zeus.png',
@@ -114,7 +84,7 @@ export class GameCreationPageComponent implements OnInit {
     loadGames(): void {
         this.gameService.getVisibleGames().subscribe({
             next: (games) => {
-                this.gameList = games || [];
+                this._gameList = games || [];
             },
             error: () => {
                 return;
@@ -123,17 +93,13 @@ export class GameCreationPageComponent implements OnInit {
     }
 
     createGrid(game: Game): number[] {
-        const gridArray = [];
-        for (let i = 0; i < game.size * game.size; i++) {
-            gridArray.push(i);
-        }
-        return gridArray;
+        return Array.from({ length: game.size * game.size }, (_, i) => i);
     }
 
     createCharacter(): void {
 
-        if (this.characterForm.valid) {
-            const formData = this.characterForm.value;
+        if (this._characterForm.valid) {
+            const formData = this._characterForm.value;
             const character = {
                 name: formData.name,
                 avatar: formData.avatar,
@@ -148,7 +114,7 @@ export class GameCreationPageComponent implements OnInit {
                     dice: formData.defenseDice,
                 },
             };
-            this.createdCharacter = character;
+            this._createdCharacter = character;
         }
 
     };
@@ -156,11 +122,11 @@ export class GameCreationPageComponent implements OnInit {
     generateRandomCharacter(): void {
         const randomName = this.randomNames[Math.floor(Math.random() * this.randomNames.length)];
         const randomAvatar = this.avatars[Math.floor(Math.random() * this.avatars.length)];
-        const randomBonus = Math.random() < RANDOM_THRESHOLD ? this.bonusOptions[0] : this.bonusOptions[1];
-        const randomAttackDice = this.dices[Math.floor(Math.random() * this.dices.length)];
+        const randomBonus = Math.random() < RANDOM_THRESHOLD ? BonusOption.HEALTH : BonusOption.SPEED;
+        const randomAttackDice = [DiceOption.D4, DiceOption.D6][Math.floor(Math.random() * 2)];
         const randomDefenseDice = randomAttackDice === DiceOption.D4 ? DiceOption.D6 : DiceOption.D4;
 
-        this.characterForm.patchValue({
+        this._characterForm.patchValue({
             name: randomName,
             avatar: randomAvatar,
             bonusBase: randomBonus,
@@ -169,34 +135,34 @@ export class GameCreationPageComponent implements OnInit {
         });
     }
     createGameCreationForm(): void {
-        this.showCreateCharacterForm = true;
-        this.showGameList = false;
+        this._showCreateCharacterForm = true;
+        this._showGameList = false;
     }
     closeGameCreationForm(): void {
-        this.showCreateCharacterForm = false;
-        this.showGameList = true;
+        this._showCreateCharacterForm = false;
+        this._showGameList = true;
     }
 
     updateDice(d: DiceType): void {
-        const defenseDice = this.characterForm.get(DiceType.DEFENSE)?.value;
-        const attackDice = this.characterForm.get(DiceType.ATTACK)?.value;
+        const defenseDice = this._characterForm.get(DiceType.DEFENSE)?.value;
+        const attackDice = this._characterForm.get(DiceType.ATTACK)?.value;
         const oldDice = d === DiceType.ATTACK ? attackDice : defenseDice;
         if (!oldDice) {
             return;
         }
         const newDice = oldDice === DiceOption.D4 ? DiceOption.D6 : DiceOption.D4;
-        this.characterForm.patchValue({ [d === DiceType.ATTACK ? DiceType.DEFENSE : DiceType.ATTACK]: newDice }, { emitEvent: false });
+        this._characterForm.patchValue({ [d === DiceType.ATTACK ? DiceType.DEFENSE : DiceType.ATTACK]: newDice }, { emitEvent: false });
     }
 
     calculateStat(statType: string): string {
-        const bonusBase = this.characterForm.get('bonusBase')?.value;
+        const bonusBase = this._characterForm.get('bonusBase')?.value;
         const baseValue = statType === BonusOption.HEALTH ? BASE_HEALTH : BASE_SPEED;
         return bonusBase === statType ? (baseValue + BONUS_STAT_INCREASE).toString() : baseValue.toString();
     }
 
     calculateDiceStat(d: string): string {
         const base = d === DiceType.ATTACK ? BASE_ATTACK : BASE_DEFENSE;
-        const oldDice = this.characterForm.get(d)?.value;
+        const oldDice = this._characterForm.get(d)?.value;
 
         if (oldDice === DiceOption.D4) {
             return `${base} + D4 (${base}-${base + DICE_D4})`;
@@ -205,4 +171,28 @@ export class GameCreationPageComponent implements OnInit {
         }
         return base.toString();
     }
+
+    get showCreateCharacterForm(): boolean {
+        return this._showCreateCharacterForm;
+    }
+    get showGameList(): boolean {
+        return this._showGameList;
+    }
+    get createdCharacter(): Character | null {
+        //not used for now
+        return this._createdCharacter;
+    }
+    get gameList(): Game[] {
+        return this._gameList;
+    }
+
+    get characterForm(): FormGroup {
+        return this._characterForm;
+    }
+
+    private _characterForm: FormGroup;
+    private _showCreateCharacterForm: boolean = false;
+    private _showGameList: boolean = true;
+    private _createdCharacter: Character | null = null;
+    private _gameList: Game[] = [];
 } 
