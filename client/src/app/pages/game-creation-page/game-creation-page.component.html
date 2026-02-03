@@ -1,5 +1,5 @@
 <div class="container">
-    <h1>Game Creation Page</h1>
+    <h1>Création de Partie</h1>
     <div *ngIf="showGameList">
         <div class="header-actions">
             <p>Nombre de jeux : {{ gameList.length }}</p>
@@ -34,7 +34,7 @@
 
                 </div>
 
-                <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
+                <button class="btn-create" (click)="createGameCreationForm()"> + Créer une nouvelle partie</button>
 
                 <button type=" button" *ngIf="game.name === gameList[gameList.length - 1].name" routerLink=" /home">
                     Retour</button>
