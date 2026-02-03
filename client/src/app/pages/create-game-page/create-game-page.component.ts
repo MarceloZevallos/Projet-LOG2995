@@ -15,14 +15,16 @@ import { Game } from '@common/game';
 export class CreateGamePageComponent {
     readonly maxNameLength = 32;
     readonly maxDescriptionLength = 140;
+    readonly defaultGameSize = 10;
+    readonly defaultGameMode = 1;
     errorMessage = '';
     showError = false;
 
     newGame: Game = {
         name: '',
         description: '',
-        size: 10,
-        mode: 1,
+        size: this.defaultGameSize,
+        mode: this.defaultGameMode,
         grid: [[]],
         isHidden: false,
         lastModified: new Date(0),
@@ -71,13 +73,11 @@ export class CreateGamePageComponent {
             return;
         }
 
-        // Create a temporary valid grid (10x10 with >50% terrain coverage)
         const size = this.newGame.size;
         const tempGrid: number[][] = [];
         for (let i = 0; i < size; i++) {
             const row: number[] = [];
             for (let j = 0; j < size; j++) {
-                // Fill with terrain tiles (value 1) to meet 50% requirement
                 row.push(1);
             }
             tempGrid.push(row);
