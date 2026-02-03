@@ -13,6 +13,7 @@ import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
 import { WaitingPageComponent } from '@app/pages/waiting-page/waiting-page.component';
 import { environment } from './environments/environment';
+import { CreateGamePageComponent } from '@app/pages/create-game-page/create-game-page.component';
 
 if (environment.production) {
     enableProdMode();
@@ -30,6 +31,7 @@ const routes: Routes = [
     { path: 'administrator', component: AdminPageComponent },
     { path: 'waiting', component: WaitingPageComponent },
     { path: '**', redirectTo: '/home' },
+    { path: 'administrator/game-creation', component: CreateGamePageComponent },
 ];
 
 enableProfiling();

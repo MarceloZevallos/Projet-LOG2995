@@ -27,58 +27,9 @@
         </div>
 
         <div class="game create-game-button">
-            <button class="btn-create" (click)="enterEditionMode()">+ Créer un nouveau jeu</button>
+            <button class="btn-create" (click)="openCreateGameForm()">+ Créer un nouveau jeu</button>
             <button type="button" class="btn-secondary" (click)="goToHome()">Retour</button>
 
         </div>
-    </div>
-</div>
-
-<!--form de création de jeu-->
-<div class="create-game-form-overlay" *ngIf="showCreateGameForm">
-    <div class="create-game-form-content">
-        <h2>Créer un nouveau jeu</h2>
-
-        <form #gameForm="ngForm" (ngSubmit)="gameForm.valid && createGame()">
-            <div class="create-game-form-group">
-                <label for="name">Nom du jeu:</label>
-                <input type="text" id="name" [(ngModel)]="newGame.name" name="name" required />
-            </div>
-
-            <div class="create-game-form-group">
-                <label for="description">Description:</label>
-                <textarea id="description" [(ngModel)]="newGame.description" name="description" rows="4"
-                    required></textarea>
-            </div>
-
-            <div class="create-game-form-group">
-                <label for="size">Taille:</label>
-                <select id="size" [(ngModel)]="newGame.size" name="size" required>
-                    <option [ngValue]="10">10x10</option>
-                    <option [ngValue]="15">15x15</option>
-                    <option [ngValue]="20">20x20</option>
-                </select>
-            </div>
-
-            <div class="create-game-form-group">
-                <label for="mode">Mode:</label>
-                <select id="mode" [(ngModel)]="newGame.mode" name="mode" required>
-                    <option [ngValue]="1">Classique</option>
-                    <option [ngValue]="2">CTF</option>
-                </select>
-            </div>
-
-            <div class="create-game-form-group">
-                <label>
-                    <input type="checkbox" [(ngModel)]="newGame.isHidden" name="isHidden" />
-                    Jeu caché (non visible publiquement)
-                </label>
-            </div>
-
-            <div class="create-game-form-actions">
-                <button type="submit" class="btn-primary" [disabled]="!gameForm.valid">Créer le jeu</button>
-                <button type="button" class="btn-secondary" (click)="closeCreateGameForm()">Annuler</button>
-            </div>
-        </form>
     </div>
 </div>
