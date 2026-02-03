@@ -20,9 +20,11 @@
             <h2>Sélectionner la taille de la carte</h2>
             <mat-radio-group [(ngModel)]="selectedSize" class="radio-group">
                 @for (size of sizeKeys; track size) {
-                    <mat-radio-button [value]="size" class="size-option">
-                        {{ gameSizes[size].name }} ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }}, {{ gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs, {{ gameSizes[size].cells }} cases)
-                    </mat-radio-button>
+                <mat-radio-button [value]="size" class="size-option">
+                    {{ gameSizes[size].name }} ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }}, {{
+                    gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs, {{ gameSizes[size].cells }}
+                    cases)
+                </mat-radio-button>
                 }
                 <!-- <mat-radio-button @for="let size of sizeKeys" [value]="size" class="size-option">
                     {{ gameSizes[size].name }} ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }}, {{ gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs, {{ gameSizes[size].cells }} cases)
@@ -41,13 +43,15 @@
                         <strong>Mode :</strong> {{ selectedMode === 'classic' ? 'Classique' : 'CTF' }}
                     </div>
                     <div class="impact-item">
-                        <strong>Taille :</strong> {{ selectedSizeInfo.name }} ({{ selectedSizeInfo.gridSize }}x{{ selectedSizeInfo.gridSize }})
+                        <strong>Taille :</strong> {{ selectedSizeInfo.name }} ({{ selectedSizeInfo.gridSize }}x{{
+                        selectedSizeInfo.gridSize }})
                     </div>
                     <div class="impact-item">
                         <strong>Nombre cases :</strong> {{ selectedSizeInfo.cells }}
                     </div>
                     <div class="impact-item">
-                        <strong>Nombre joueurs :</strong> {{ selectedSizeInfo.minPlayers }}-{{ selectedSizeInfo.maxPlayers }}
+                        <strong>Nombre joueurs :</strong> {{ selectedSizeInfo.minPlayers }}-{{
+                        selectedSizeInfo.maxPlayers }}
                     </div>
                 </div>
             </mat-card-content>
@@ -57,9 +61,6 @@
         <div class="actions">
             <button mat-raised-button color="primary" (click)="proceedToEditor()">
                 Créer nouveau jeu
-            </button>
-            <button mat-raised-button (click)="loadExistingGame()">
-                Charger jeu existant 
             </button>
         </div>
     </div>
