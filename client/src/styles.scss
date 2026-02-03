@@ -31,6 +31,7 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 
 .indigo-pink-theme {
     // Nothing to do. This is the default theme
+    
 }
 
 .deeppurple-amber-theme {
@@ -74,76 +75,49 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 
 /* You can add global styles to this file, and also import other style files */
 
+*{
+    font-size: medium;
+    font-family: 'Cinzel'
+}
+
+
 html,
 body {
     height: 100%;
 }
+
 body {
+    background-attachment: fixed;
+    background-image: url(assets/background/background04.png);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     margin: 0;
-    //font-family: Roboto, 'Helvetica Neue', sans-serif;
 }
 
-input:not([type="radio"], [type="Checkbox"]), 
-select, 
-button {
-    margin-top: 10px;
-    text-align: center;
-    border: 2px solid #474545;
-    background-color: 	rgba(198,147,75, 0.8);
-    white-space: nowrap;
-    font-weight: bold;
-    justify-self: center;
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    background-image:
+    linear-gradient(
+        rgba(90, 205, 254, 0.439), 
+        rgba(0,0,0,0), 
+        rgba(90, 145, 246, 0.6)
+    ),
+    url(assets/background/background10.png);
 
-    height: 40px;
-    margin: 10px;
-    width: max-content;
-    field-sizing: content;
-    padding: 0px 20px;
-    min-width: 200px;
-}
+    background-blend-mode: multiply;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 
-input, 
-select {
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-button, 
-button:hover:disabled {
-    border-radius: 10px;
-    padding:5px;
-}
-
-button:hover, 
-input:hover, 
-input:focus, 
-input:valid,
-select:hover, 
-select:focus, 
-select:valid {
-    background-color: 	#f1d279;
-    border-color: azure;
-}
-
-button:active {
-    background-color: 	azure;
-    border-color: #f1d279;
-}
-
-input[type="radio"], input[type="Checkbox"] {
-    accent-color: #f1d279;
-    margin-left: 10px;
-    margin-right: 10px;
-    width: 30px;
-    height: 30px;
-    padding: none;
-}
-
-*{
-    font-size: large;
-    //background-color: rgb(224,221,213);
-    font-family: 'Cinzel'
-    
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 
 h1 {
@@ -151,9 +125,93 @@ h1 {
     text-align: center;
     font-size:350%;
     font-weight: bolder;
-    color: #f1d279;
-    -webkit-text-stroke-width: 1px;
-    -webkit-text-stroke-color: black;
+    color: #f5cd38
+}
+
+h3 {
+    justify-content: center;
+    text-align: center;
+}
+
+mat-card-title, 
+h2, 
+h3, 
+.team-name, 
+.team-members {
+    font-size: 1.5rem;
+    font-weight:lighter;
+    color:#f5cd38;
+}
+
+input:not([type="radio"], [type="Checkbox"]),
+select,
+button {
+    text-align: center;
+    border: 2px solid #f5cd38;
+    background-image: 	linear-gradient(to right, #e37400, #fd9800);
+    
+    white-space: nowrap;
+    font-weight: bold;
+    justify-self: center;
+
+    color: white;
+    height: 40px;
+    margin: 10px;
+    width: max-content;
+    field-sizing: content;
+    padding: 0px 20px;
+    min-width: 200px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+
+button:disabled, button:hover:disabled{
+    background-image: linear-gradient(to right, #d29346, #eac255);
+    transform: scale(1);
+    cursor: default;
+}
+
+button:hover,
+input:hover,
+input:focus,
+input:valid,
+select:hover,
+select:focus,
+select:valid {
+    background-image: 	linear-gradient(to right, #fd9900, #ffb900);
+    transform: scale(1.05);
+}
+
+button:active {
+    background-image: 	linear-gradient(to right, #fd9900, #ffb900);
+    border-color: #f1d279;
+}
+
+input[type="radio"], input[type="Checkbox"] {
+    accent-color: #fd9900;
+    margin-left: 10px;
+    margin-right: 10px;
+    width: 30px;
+    height: 30px;
+    padding: none;
+}
+
+
+.content-zone{
+    margin-top: 1.5rem;
+    background-color: rgba(70, 63, 57, 0.7);
+    border: 2px solid #ba8c1a;
+    backdrop-filter: blur(6px);
+
+    border-radius: 15px;
+    padding-bottom: 1.5rem;
+    max-width: 1000px;
+    justify-self: center;
+}
+
+.content-zone:hover {
+    border: 2px solid #ffb900;
 }
 
 .game-attributes {
@@ -161,34 +219,24 @@ h1 {
     width: 450px;
     border: 2px solid #474545;
     border-radius: 8px;
-    background-color: rgb(164, 157, 135);
+    background-color: rgba(49, 57, 63);
     margin: 10px;
     padding: 0px;
 
-    
+
 }
 
-
-
 .game-attributes p {
-    background-color: rgb(164, 157, 135);
-    color: #3d3a3a;
-    font-weight: bold;
-    margin: 2px;
+    color: #e0dec1;
     margin-left: 10px;
 }
 
-h3 {
-    justify-content: center;
-    text-align: center;
-    font-size: x-large;    
-    font-weight: bold;
-}
+
 
 .game-presentation {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    
+
 }
 
 .game-presentation .game-header {
@@ -203,7 +251,10 @@ h3 {
     align-self: center;
 }
 
-@media screen and (max-width: 800px) {
+
+
+
+@media screen and (max-width: 1000px) {
     .game-presentation {
         grid-template-columns: repeat(1, 1fr);
 
@@ -212,49 +263,5 @@ h3 {
     .game-presentation .game-header {
         grid-column-start: 1;
     }
-    
-}
 
-body {
-    background-attachment: fixed;
-    background-image: url(assets/background/background04.png);
-    background-size: cover;
-    background-position: center; 
-    background-repeat: no-repeat;
-    margin: 0;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: -1;
-  background-image: url(assets/background/background10.png);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  filter: contrast(120%); 
-}
-
-.content-zone{
-    margin-top: 1.5rem;
-    background-color:rgba(255, 249, 240, 0.7);
-    border: 2px solid #8b4513;
-    border-radius: 4px;
-    padding-bottom: 1.5rem;
-    max-width: 1000px;
-    justify-self: center;
-}
-
-
-mat-card-title, h2, h3 {
-    font-size: 1.5rem;
-    color: #f1d279;
-    -webkit-text-stroke-width: 1px;
-    -webkit-text-stroke-color: black;
 }
