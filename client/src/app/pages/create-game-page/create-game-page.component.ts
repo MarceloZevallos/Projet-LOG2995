@@ -71,7 +71,37 @@ export class CreateGamePageComponent {
             return;
         }
 
-        this.gameService.createGame(this.newGame).subscribe({
+        // Create a temporary valid grid (10x10 with >50% terrain coverage)
+        const size = this.newGame.size;
+        const tempGrid: number[][] = [];
+        for (let i = 0; i < size; i++) {
+            const row: number[] = [];
+            for (let j = 0; j < size; j++) {
+                // Fill with terrain tiles (value 1) to meet 50% requirement
+                row.push(1);
+            }
+            tempGrid.push(row);
+        }
+
+        const gameData = {
+            name: this.newGame.name,
+            description: this.newGame.description,
+            size: this.newGame.size,
+            mode: this.newGame.mode,
+            grid: tempGrid,
+            isHidden: false,
+            lastModified: new Date(),
+            listIndex: 0,
+            startPoints: [
+                { row: 0, col: 0 },
+                { row: 0, col: size - 1 },
+                { row: size - 1, col: 0 },
+                { row: size - 1, col: size - 1 },
+            ],
+            previewImage: '',
+        };
+
+        this.gameService.createGame(gameData).subscribe({
             next: (createdGame: Game) => {
                 this.boardCreationService.setCreatedGame(createdGame);
                 this.router.navigate(['/board-creation']);

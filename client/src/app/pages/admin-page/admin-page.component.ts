@@ -104,5 +104,6 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         if (this.gamesUpdatedSubscription) {
             this.gamesUpdatedSubscription.unsubscribe();
         }
+        this.adminSocketService.disconnect();
     }
 }
