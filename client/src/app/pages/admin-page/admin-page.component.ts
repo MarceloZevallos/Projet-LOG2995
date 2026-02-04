@@ -19,7 +19,7 @@ export class AdminPageComponent implements OnInit {
     showCreateGameForm = false;
 
 
-    constructor(private readonly gameService: GameService, private router: Router) {}
+    constructor(private readonly gameService: GameService, private readonly router: Router) {}
     gameList: Game[] = [];
     length: number = 0;
 
@@ -127,7 +127,6 @@ export class AdminPageComponent implements OnInit {
             },
             error: () => {
                 this.closeCreateGameForm();
-                return;
             },
         });
     }
