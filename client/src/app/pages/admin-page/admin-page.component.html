@@ -7,10 +7,10 @@
 
     <div class="games-list">
         <div class="game content-zone" *ngFor="let game of gameList">
-            <h3>{{ game.name }}</h3>
-
             <div class="game-presentation ">
+
                 <div class="game-header">
+                    <h3>{{ game.name }}</h3>
                     <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
                         [title]="game.description">
                         <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
@@ -18,20 +18,25 @@
                 </div>
                 <div class="game-description">
 
-                    <div class="game-attributes">
+                    <div class="sub-content-zone">
+                        <h4>Description: </h4>
                         <p>{{ game.description }}</p>
                     </div>
-                    <div class="game-attributes">
-                        <p>Taille: {{ game.size }}</p>
+                    <div class="sub-content-zone">
+                        <h4>Taille: </h4>
+                        <p>{{ game.size }}</p>
                     </div>
-                    <div class="game-attributes">
-                        <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
+                    <div class="sub-content-zone">
+                        <h4>Mode: </h4>
+                        <p>{{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
                     </div>
-                    <div class="game-attributes">
-                        <p>Visibilité: {{ game.isHidden ? 'Caché' : 'Visible' }}</p>
+                    <div class="sub-content-zone">
+                        <h4>Visibilité: </h4>
+                        <p>{{ game.isHidden ? 'Caché' : 'Visible' }}</p>
                     </div>
-                    <div class="game-attributes">
-                        <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
+                    <div class="sub-content-zone">
+                        <h4>Date de dernière modification: </h4>
+                        <p>{{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
                     </div>
                 </div>
             </div>
