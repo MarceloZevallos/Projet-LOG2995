@@ -1,15 +1,13 @@
-$selector-item-width: 10vw;
+$selector-item-width: 6vw;
 
 .selector-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background-color: grey;
     width: $selector-item-width;
     border-radius: 7.5px;
     position: relative;
     margin-bottom: 2.5vh;
-    z-index: 1;
 }
 
 .selector-item img {
@@ -70,6 +68,5 @@ $selector-item-width: 10vw;
 }
 
 .active-item {
-    outline: 2px solid red;
-    background-color: darkslategrey;
+    outline: 2px solid gold;
 }

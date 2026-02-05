@@ -270,3 +270,11 @@ input[type="radio"], input[type="Checkbox"] {
 
     }
 }
+
+
+.bottom-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
