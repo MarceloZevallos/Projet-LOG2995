@@ -1,3 +1,4 @@
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { GameService } from '@app/services/game/game.service';
@@ -38,6 +39,7 @@ describe('GameController', () => {
             providers: [
                 { provide: GameService, useValue: gameService },
                 { provide: GridVerifier, useValue: { verify: () => [] } },
+                { provide: AdminGateway, useValue: { notifyGamesUpdated: () => {} } },
             ],
         }).compile();
 

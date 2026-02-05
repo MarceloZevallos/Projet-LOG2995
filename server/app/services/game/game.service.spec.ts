@@ -96,7 +96,7 @@ describe('GameServiceEndToEnd', () => {
 
         service = module.get<GameService>(GameService);
         gameModel = module.get<Model<GameDocument>>(getModelToken(Game.name));
-        connection = await module.get(getConnectionToken());
+        connection = module.get(getConnectionToken());
     });
 
     afterEach(async () => {
