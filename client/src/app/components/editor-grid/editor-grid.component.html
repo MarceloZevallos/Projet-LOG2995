@@ -1,11 +1,12 @@
-<div class="container">
+<div class="content-zone">
     <div class="grid" [attr.size]="grid.size">
         @for (row of grid.cells; track $index) {
-            <div class="row" [attr.size]="grid.size">
-                @for (cell of row; track cell.id) {
-                    <app-grid-cell [cell]="cell" (click)="onCellClick(cell, $event)" (contextmenu)="onCellClick(cell, $event)"></app-grid-cell>
-                }
-            </div>
+        <div class="row" [attr.size]="grid.size">
+            @for (cell of row; track cell.id) {
+            <app-grid-cell [cell]="cell" (click)="onCellClick(cell, $event)"
+                (contextmenu)="onCellClick(cell, $event)"></app-grid-cell>
+            }
+        </div>
         }
     </div>
 </div>
