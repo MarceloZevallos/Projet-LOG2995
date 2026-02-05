@@ -1,3 +1,4 @@
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { GameService } from '@app/services/game/game.service';
@@ -29,15 +30,18 @@ const makeCreateGameDto = (o: Partial<CreateGameDto> = {}): CreateGameDto => ({
 describe('GameController', () => {
     let controller: GameController;
     let gameService: SinonStubbedInstance<GameService>;
+    let mockNotifyGamesUpdated: jest.Mock;
 
     beforeEach(async () => {
         gameService = createStubInstance(GameService);
+        mockNotifyGamesUpdated = jest.fn();
 
         const module = await Test.createTestingModule({
             controllers: [GameController],
             providers: [
                 { provide: GameService, useValue: gameService },
                 { provide: GridVerifier, useValue: { verify: () => [] } },
+                { provide: AdminGateway, useValue: { notifyGamesUpdated: mockNotifyGamesUpdated } },
             ],
         }).compile();
 
@@ -133,6 +137,7 @@ describe('GameController', () => {
         };
 
         await controller.addGame(makeCreateGameDto(), res);
+        expect(mockNotifyGamesUpdated).toHaveBeenCalled();
     });
 
     it('addGame() should return NOT_FOUND when service add the game', async () => {

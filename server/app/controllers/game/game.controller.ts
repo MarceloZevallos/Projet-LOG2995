@@ -1,4 +1,5 @@
 import { GridVerifier } from '@app/controllers/game/grid.verifier';
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { UpdateGameDto, UpdateVisibilityDto } from '@app/model/dto/game/update-game.dto';
@@ -14,6 +15,7 @@ import { validateTerrainAccessibility, validateTerrainCoverage } from './grid.ve
 export class GameController {
     constructor(private readonly gamesService: GameService,
         private readonly gridVerifier: GridVerifier,
+        private readonly adminGateway: AdminGateway,
     ) {}
 
     @ApiOkResponse({
@@ -81,6 +83,7 @@ export class GameController {
             }
 
             const updated = await this.gamesService.modifyGame(id, gameDto);
+            this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.OK).json(updated);
         } catch (error) {
             if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
@@ -126,6 +129,7 @@ export class GameController {
             }
 
             const created = await this.gamesService.addGame(gameDto);
+            this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.CREATED).json(created);
         } catch (error) {
             if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
@@ -144,6 +148,7 @@ export class GameController {
     async modifyVisibility(@Param('id') id: string, @Body() visibilityDto: UpdateVisibilityDto, @Res() response: Response) {
         try {
             const game = await this.gamesService.setVisibility(id, visibilityDto.isHidden);
+            this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.OK).json(game);
         } catch (error) {
             if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
@@ -161,6 +166,7 @@ export class GameController {
     async deleteGame(@Param('id') id: string, @Res() response: Response) {
         try {
             await this.gamesService.deleteGame(id);
+            this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.OK).send();
         } catch (error) {
             if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));

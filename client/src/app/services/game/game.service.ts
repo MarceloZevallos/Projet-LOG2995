@@ -33,4 +33,8 @@ export class GameService {
     createGame(gameData: Partial<Game>): Observable<Game> {
         return this.http.post<Game>(`${this.baseUrl}/games`, gameData);
     }
+
+    updateGame(gameId: string, gameData: Partial<Game>): Observable<Game> {
+        return this.http.put<Game>(`${this.baseUrl}/games/${gameId}`, gameData);
+    }
 }

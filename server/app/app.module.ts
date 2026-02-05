@@ -1,5 +1,6 @@
 import { DateController } from '@app/controllers/date/date.controller';
 import { GameController } from '@app/controllers/game/game.controller';
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { ChatGateway } from '@app/gateways/chat/chat.gateway';
 import { Game, GAME_SCHEMA } from '@app/model/database/game';
 
@@ -25,6 +26,6 @@ import { GridVerifier } from './controllers/game/grid.verifier';
         ]),
     ],
     controllers: [DateController, GameController],
-    providers: [ChatGateway, DateService, GameService, Logger, GridVerifier],
+    providers: [AdminGateway, ChatGateway, DateService, GameService, Logger, GridVerifier],
 })
 export class AppModule {}

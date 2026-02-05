@@ -7,6 +7,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { Router } from '@angular/router';
 import { GAME_SIZES, type GameSize } from '@app/interfaces/game-config';
 import { BoardCreationService } from '@app/services/board-creation.service';
+import { GameService } from '@app/services/game/game.service';
 import { GridService } from '@app/services/grid.service';
 
 @Component({
@@ -25,6 +26,7 @@ export class BoardCreationComponent {
 
     boardCreationService = inject(BoardCreationService);
     gridService = inject(GridService);
+    gameService = inject(GameService);
 
     constructor(private router: Router) {}
 
@@ -34,12 +36,36 @@ export class BoardCreationComponent {
 
     proceedToEditor(): void {
         this.gridService.setConfig(this.selectedMode, this.selectedSize);
-        this.router.navigate(['/editor']);
-    }
+        const createdGame = this.boardCreationService.getCreatedGame();
+        if (createdGame) {
+            if (this.selectedSize === 'small') {
+                createdGame.size = GAME_SIZES.small.gridSize;
+            } else if (this.selectedSize === 'medium') {
+                createdGame.size = GAME_SIZES.medium.gridSize;
+            } else if (this.selectedSize === 'large') {
+                createdGame.size = GAME_SIZES.large.gridSize;
+            }
+            if (this.selectedMode === 'classic') {
+                createdGame.mode = 1;
+            } else if (this.selectedMode === 'ctf') {
+                createdGame.mode = 2;
+            }
+            this.gameService.updateGame(createdGame._id as string, createdGame).subscribe({
+                next: (updatedGame) => {
+                    this.boardCreationService.setCreatedGame(updatedGame);
+                    this.router.navigate(['/editor']);
+                },
+                error: (err) => {
+                    alert('Erreur lors de la mise à jour du jeu : ' + err.message);
+                },
+            });
 
-    loadExistingGame(): void {
-        const sampleState = this.boardCreationService.createSampleExistingState();
-        this.boardCreationService.setExistingGameState(sampleState);
-        this.router.navigate(['/editor']);
+
+        } else {
+            alert('Erreur lors de la récupération du jeu créé.');
+            return;
+        }
+
+
     }
 }
