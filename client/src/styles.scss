@@ -1,7 +1,6 @@
 // Custom Theming for Angular Material
 // For more information: https://material.angular.io/guide/theming
 @use '@angular/material' as mat;
-@use './app/pages/material-page/material-page.component.theme' as material-page;
 // Plus imports for other components in your app.
 
 // Include the common styles for Angular Material. We include this here so that you only
@@ -27,7 +26,6 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
 @include mat.all-component-themes($indigo-pink-theme);
-@include material-page.theme($indigo-pink-theme);
 
 .indigo-pink-theme {
     // Nothing to do. This is the default theme
@@ -44,7 +42,6 @@ $indigo-pink-theme: mat.m2-define-light-theme(
         )
     );
     @include mat.all-component-colors($deeppurple-amber-theme);
-    @include material-page.theme($deeppurple-amber-theme);
 }
 
 .pink-bluegrey-theme {
@@ -57,7 +54,6 @@ $indigo-pink-theme: mat.m2-define-light-theme(
         )
     );
     @include mat.all-component-colors($pink-bluegrey-theme);
-    @include material-page.theme($pink-bluegrey-theme);
 }
 
 .purple-green-theme {
@@ -70,7 +66,6 @@ $indigo-pink-theme: mat.m2-define-light-theme(
         )
     );
     @include mat.all-component-colors($purple-green-theme);
-    @include material-page.theme($purple-green-theme);
 }
 
 /* You can add global styles to this file, and also import other style files */
@@ -166,6 +161,7 @@ button {
 }
 
 
+
 button:disabled, button:hover:disabled{
     background-image: linear-gradient(to right, #d29346, #eac255);
     transform: scale(1);
@@ -208,13 +204,14 @@ input[type="radio"], input[type="Checkbox"] {
     padding-bottom: 1.5rem;
     max-width: 1000px;
     justify-self: center;
+    
 }
 
 .content-zone:hover {
     border: 2px solid #ffb900;
 }
 
-.game-attributes {
+.sub-content-zone {
     justify-self: center;
     width: 450px;
     border: 2px solid #474545;
@@ -222,29 +219,46 @@ input[type="radio"], input[type="Checkbox"] {
     background-color: rgba(49, 57, 63);
     margin: 10px;
     padding: 0px;
-
-
+    font-size: small;
 }
 
-.game-attributes p {
+.sub-content-zone p, 
+.sub-content-zone label .sub-content-zone .attribute span::after {
     color: #e0dec1;
     margin-left: 10px;
+    font-size: small;
 }
+
+.sub-content-zone h4{
+    color: #f5cd38;
+    margin-left: 10px;
+    font-size: medium;
+}
+
 
 
 
 .game-presentation {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-
+    grid-template-columns: 2fr 3fr;
+    align-items: start;
 }
 
-.game-presentation .game-header {
-    grid-column-start: 2;
+.game-header{
+    margin: 0px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    h3{
+        align-self: center;
+    }
 }
 
 .game-grid{
     min-width: 300px;
+    max-width: 400px;
+    width: 80%;
 }
 
 .game-description {
@@ -259,9 +273,4 @@ input[type="radio"], input[type="Checkbox"] {
         grid-template-columns: repeat(1, 1fr);
 
     }
-
-    .game-presentation .game-header {
-        grid-column-start: 1;
-    }
-
 }
