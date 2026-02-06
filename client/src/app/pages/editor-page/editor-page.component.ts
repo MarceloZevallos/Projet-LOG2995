@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Cell } from '@app/classes/cell';
 import { Grid } from '@app/classes/grid';
 import { SelectorObject } from '@app/classes/selector-object';
@@ -11,7 +12,7 @@ import { SelectorService } from '@app/services/selector.service';
 
 @Component({
   selector: 'app-editor-page',
-  imports: [EditorGridComponent, EditorSelectorComponent],
+  imports: [EditorGridComponent, EditorSelectorComponent, RouterLink],
   templateUrl: './editor-page.component.html',
   styleUrl: './editor-page.component.scss',
 })

@@ -1,17 +1,23 @@
 <div class="main-container">
-    <div class="input-container">
-        <h3>Informations de la partie</h3>
-        <div class="name-container">
-            <label for="name">Nom : </label>
-            <input class="name-input" id="name" placeholder="Entrer...">
-        </div>
-        <div class="description-container">
-            <label for="description">Description : </label>
-            <textarea class="description-input" id="description" name="name" placeholder="Entrer..."></textarea>
+    <h1>Informations de la partie</h1>
+    <div class="grid-container">
+        <div class="content-zone input-container">
+
+            <div class="name-container">
+                <label for="name">Nom : </label>
+                <input class="name-input" id="name" placeholder="Entrer..." maxlength="32">
+            </div>
+            <div class="description-container">
+                <label for="description">Description : </label>
+                <textarea class="description-input" id="description" name="name" placeholder="Entrer..."></textarea>
+            </div>
+            <div class="bottom-buttons">
+
+                <button type="submit" class="save-button">Sauvegarder</button>
+                <button type="reset" class="reset-button" (click)="resetBoard()">Reinitialiser</button>
+            </div>
         </div>
 
-    </div>
-    <div class="grid-container">
         <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid"></app-editor-grid>
 
         <div class="selectors-container">
@@ -21,13 +27,9 @@
 
             <app-editor-selector (itemClicked)="onItemClick($event)" [items]="objects"
                 [title]="'Selecteur d\'objet'"></app-editor-selector>
-
         </div>
     </div>
-    <div class="bottom-buttons">
+    <button class="button" routerLink="/board-creation">Retour</button>
 
-        <button type="submit" class="save-button">Sauvegarder</button>
-        <button type="reset" class="reset-button" (click)="resetBoard()">Reinitialiser</button>
 
-    </div>
 </div>

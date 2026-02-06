@@ -68,14 +68,11 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 
 *{
     font-size: medium;
-    font-family: 'Cinzel'
+    font-family: 'Cinzel';
+    box-sizing: border-box;
 }
 
 
-html,
-body {
-    height: 100%;
-}
 
 body {
     background-attachment: fixed;
@@ -136,7 +133,8 @@ h3,
 
 input:not([type="radio"], [type="Checkbox"]),
 select,
-button {
+button,
+textarea {
     text-align: center;
     border: 2px solid #f5cd38;
     background-image: 	linear-gradient(to right, #e37400, #fd9800);
@@ -145,13 +143,14 @@ button {
     font-weight: bold;
     justify-self: center;
 
-    color: white;
+    color: #4A86B8;
+    -webkit-text-stroke: 1px #385e7d;
     height: 40px;
     margin: 10px;
     width: max-content;
     field-sizing: content;
     padding: 0px 20px;
-    min-width: 200px;
+    min-width: 20ch;
     border-radius: 10px;
     cursor: pointer;
 }
@@ -164,6 +163,8 @@ button:disabled, button:hover:disabled{
     cursor: default;
 }
 
+textarea:focus,
+textarea:hover,
 button:hover,
 input:hover,
 input:focus,
@@ -191,14 +192,12 @@ input[type="radio"], input[type="Checkbox"] {
 
 
 .content-zone{
-    margin-top: 1.5rem;
     background-color: rgba(70, 63, 57, 0.7);
     border: 2px solid #ba8c1a;
     backdrop-filter: blur(6px);
 
     border-radius: 15px;
-    padding-bottom: 1.5rem;
-    max-width: 1000px;
+    max-width: 85vw;
     justify-self: center;
     
 }

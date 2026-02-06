@@ -7,12 +7,13 @@ $large-repeat: 20;
 
 
 .content-zone {
-    width: 40vw;
+    width: 100%;
     
-    padding: 50px;
+    padding: 2vw;
     display: flex;
     justify-content: center;
     align-items: center;
+    margin: 0px;
 }
 
 .grid {
