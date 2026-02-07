@@ -42,9 +42,9 @@
 
                 <button class="btn-create" (click)="createGameCreationForm()"> + Créer une nouvelle partie</button>
 
-                <button type=" button" *ngIf="game.name === gameList[gameList.length - 1].name" routerLink=" /home">
-                    Retour</button>
+
             </div>
+            <button type=" button" routerLink=" /home">Retour</button>
         </div>
     </div>
 
@@ -60,96 +60,112 @@
         </div>
 
         <!-- Sélection d'avatar -->
-        <h3>Choisir un avatar:</h3>
+
         <div class="avatar-selection">
-            <div class="avatar-grid content-zone">
-                <div class="avatar-option" *ngFor="let avatar of avatars; let i = index">
-                    <input type="radio" [id]="'avatar-' + i" [value]="avatar" formControlName="avatar" required />
-                    <label [for]="'avatar-' + i">
-                        <img [src]="avatar" [alt]="'Avatar ' + (i + 1)" />
-                    </label>
+            <div class="content-zone">
+                <h3>Choisir un avatar:</h3>
+                <div class="avatar-grid">
+                    <div class="avatar-option" *ngFor="let avatar of avatars; let i = index">
+                        <input type="radio" [id]="'avatar-' + i" [value]="avatar" formControlName="avatar" required />
+                        <label [for]="'avatar-' + i">
+                            <img [src]="avatar" [alt]="'Avatar ' + (i + 1)" />
+                        </label>
+                    </div>
                 </div>
             </div>
 
 
-            <div class="avatar-fieldsets content-zone">
+            <div class="avatar-stats">
+                <div class="avatar-stats-selectors content-zone">
 
-                <!-- Bonus Vie ou Rapidité -->
-                <div class="sub-content-zone">
-                    <h3>Bonus +2 (Vie ou Rapidité):</h3>
-                    <div class="bonus">
-                        <div>
-                            <label for="bonus-health">Vie (+2)</label>
-                            <input type="radio" id="bonus-health" value="health" formControlName="bonusBase" required />
+                    <!-- Bonus Vie ou Rapidité -->
+                    <div class="sub-content-zone">
+                        <h4>Bonus +2 (Vie ou Rapidité):</h4>
+                        <div class="bonus">
+                            <div>
+                                <label for="bonus-health">Vie (+2)</label>
+                                <input type="radio" id="bonus-health" value="health" formControlName="bonusBase"
+                                    required />
+                            </div>
+                            <div>
+                                <label for="bonus-speed">Rapidité (+2)</label>
+                                <input type="radio" id="bonus-speed" value="speed" formControlName="bonusBase"
+                                    required />
+                            </div>
                         </div>
-                        <div>
-                            <label for="bonus-speed">Rapidité (+2)</label>
-                            <input type="radio" id="bonus-speed" value="speed" formControlName="bonusBase" required />
-                        </div>
+
                     </div>
 
-                </div>
+                    <!-- Attribution des dés -->
+                    <div class="sub-content-zone">
+                        <h4>Attribution des dés:</h4>
+                        <div class="dices">
+                            <div>
+                                <label for="attack-dice">Dé pour Attaque:</label>
+                                <select id="attack-dice" formControlName="attackDice" required>
+                                    <option value="">-- Choisir --</option>
+                                    <option value="d4">D4 (dé à 4 faces)</option>
+                                    <option value="d6">D6 (dé à 6 faces)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="defense-dice">Dé pour Défense:</label>
+                                <select id="defense-dice" formControlName="defenseDice" required>
+                                    <option value="">-- Choisir --</option>
+                                    <option value="d4">D4 (dé à 4 faces)</option>
+                                    <option value="d6">D6 (dé à 6 faces)</option>
+                                </select>
+                            </div>
+                        </div>
 
-                <!-- Attribution des dés -->
-                <div class="sub-content-zone">
-                    <h3>Attribution des dés:</h3>
-                    <div class="dices">
-                        <div>
-                            <label for="attack-dice">Dé pour Attaque:</label>
-                            <select id="attack-dice" formControlName="attackDice" required>
-                                <option value="">-- Choisir --</option>
-                                <option value="d4">D4 (dé à 4 faces)</option>
-                                <option value="d6">D6 (dé à 6 faces)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="defense-dice">Dé pour Défense:</label>
-                            <select id="defense-dice" formControlName="defenseDice" required>
-                                <option value="">-- Choisir --</option>
-                                <option value="d4">D4 (dé à 4 faces)</option>
-                                <option value="d6">D6 (dé à 6 faces)</option>
-                            </select>
-                        </div>
                     </div>
+
+
 
                 </div>
 
                 <!-- Aperçu des attributs -->
-                <div class="sub-content-zone">
-                    <h3>Aperçu des attributs:</h3>
-                    <div class="attributes-preview">
-                        <div class="attribute">
-                            <h4>Vie: </h4>
-                            <span>{{ calculateStat('health') }}</span>
+                <div class="content-zone attributes-preview">
+                    <div class="sub-content-zone">
+                        <h3>Aperçu des attributs:</h3>
+                        <div class="attributes-block">
+                            <div class="attribute">
+                                <h4>Vie: </h4>
+                                <span>{{ calculateStat('health') }}</span>
 
-                        </div>
-                        <div class="attribute">
-                            <h4>Rapidité: </h4>
-                            <span>{{ calculateStat('speed') }}</span>
+                            </div>
+                            <div class="attribute">
+                                <h4>Rapidité: </h4>
+                                <span>{{ calculateStat('speed') }}</span>
 
-                        </div>
-                        <div class="attribute">
-                            <h4>Attaque: </h4>
-                            <span>{{ calculateDiceStat('attackDice') }}</span>
+                            </div>
+                            <div class="attribute">
+                                <h4>Attaque: </h4>
+                                <span>{{ calculateDiceStat('attackDice') }}</span>
 
-                        </div>
-                        <div class="attribute">
-                            <h4>Défense: </h4>
-                            <span>{{ calculateDiceStat('defenseDice') }}</span>
+                            </div>
+                            <div class="attribute">
+                                <h4>Défense: </h4>
+                                <span>{{ calculateDiceStat('defenseDice') }}</span>
 
+                            </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- Boutons -->
+                <div class="button-group">
+                    <button type="button" (click)="closeGameCreationForm()">Retour</button>
+                    <button type="button" (click)="generateRandomCharacter()">Générer Personnage Aléatoire</button>
+                    <button type="submit" [disabled]="!characterForm.valid" routerLink="/waiting">Créer
+                        Personnage</button>
+                </div>
             </div>
+
+
         </div>
 
 
-        <!-- Boutons -->
-        <div class="button-group">
-            <button type="button" (click)="closeGameCreationForm()">Retour</button>
-            <button type="button" (click)="generateRandomCharacter()">Générer Personnage Aléatoire</button>
-            <button type="submit" [disabled]="!characterForm.valid" routerLink="/waiting">Créer Personnage</button>
-        </div>
+
     </form>
 </div>

@@ -1,6 +1,11 @@
-.container {
-    padding: 20px;
+// .container {
+//     padding: 20px;
+// }
+
+h1 {
+    margin-bottom: 1vh;
 }
+
 .header-actions p {
     justify-content: center;
     text-align: center;
@@ -9,10 +14,10 @@
 }
 
 .avatar-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(20px, 250px));
-    gap: 10px;
-    padding: 30px;
+    display: grid block;
+    grid-template-columns: repeat(4, 23%);
+    gap: 2vw;
+    padding: 0 3vw;
     justify-content: center;
 }
 
@@ -70,14 +75,12 @@
 }
 
 
-.game, .return-button {
+.game {
     display: grid;
-    grid-template-columns: repeat(1, 1fr);
+    grid-template-columns: 1fr;
 }
 
-.game > *{
-    margin: 30px;
-}
+
 
 .avatar-name {
     display: grid;
@@ -93,8 +96,8 @@
 }
 
 .button-group {
-    display: grid;
-    grid-template-rows: 1fr;
+    display: flex;
+    flex-direction: row;
     justify-content: center;
 }
 
@@ -102,19 +105,19 @@
     display: grid;
     grid-template-columns: 1fr;
     align-items: center;
+    gap: 3vh;
+    padding-bottom: 10vh;
 }
 
-.avatar-fieldsets {
+.avatar-stats-selectors {
     color: #e0dec1;
-    display: grid;
-    grid-template-columns: repeat(1, minmax(80px, 1000px));
-    gap: 10px;
-    padding: 30px;
+    display: flex;
+    gap: 2vw;
+    width: 100%;
     justify-content: center;
     border-radius: 15px;
 }
 
-.attribute,
 .bonus div {
     display: flex;
     justify-content: space-between;
@@ -122,21 +125,55 @@
     width: 100%;
 }
 
-.attributes-preview,
-.bonus  {
-    width: 200px;
-}
 
-.avatar-fieldsets .sub-content-zone{
+
+.avatar-stats-selectors .sub-content-zone{
     width: 100%;
     padding: 10px;
     .bonus,
-    .dices,
-    .attributes-preview{
+    .dices {
         justify-self: center;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 10px;
+        width: 10vw;
     }
+}
+
+
+
+.avatar-selection {
+    display: grid;
+    grid-template-columns: 3fr 4fr;
+    gap: 5vw;
+    padding: 5vh 5vw;
+}
+
+
+.attributes-preview{
+    display: flex;
+    .sub-content-zone{
+        width: 100%;
+        .attributes-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        
+    }
+
+
+    .attribute {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        justify-items: center;
+    }
+}
+
+
+.avatar-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 3vh;
 }
