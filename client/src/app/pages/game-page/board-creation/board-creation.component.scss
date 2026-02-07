@@ -1,18 +1,30 @@
 .board-creation {
-    max-width: 800px;
     margin: 0 auto;
     padding: 2rem;
     min-height: 100vh;
 }
 
 .creation-section {
+    display: grid block;
+    grid-template-columns: 3fr 2fr;
+    justify-content: center;
+    gap: 5vw;
+    padding: 0 10vw;
+}
+
+.selectors {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 5vh;
 }
 
 .mode-selection,
-.size-selection {
+.size-selection,
+.impact-zone {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
     h2 {
         font-size: 1.2rem;
 
@@ -32,7 +44,7 @@
 
 
 .content-zone{
-    padding: 30px;
+    padding: 2vw;
 }
 
 .impact-card {
@@ -47,8 +59,9 @@ mat-card-header {
 }
 
 .impact-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    margin-top: 5vh;
+    display: flex;
+    flex-direction: column;
     gap: 0.75rem;
 
     .impact-item {
@@ -56,15 +69,32 @@ mat-card-header {
         //background-color: #f5f1e8;
         border-left: 3px solid #d4a574;
 
-        strong {
-            display: block;
-            margin-bottom: 0.25rem;
-            color: #8b4513;
-        }
+        
     }
 }
+
 
 
 .impact-zone:hover {
     border: 2px solid #ba8c1a;
 }
+
+.sub-content-zone {
+    min-height: 5vh;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1vh;
+    padding: 1vh 0;
+}
+
+h4 {
+    margin:0;
+}
+
+label {
+    font-size: 1.5em;
+    color: #e0dec1;
+}
+
