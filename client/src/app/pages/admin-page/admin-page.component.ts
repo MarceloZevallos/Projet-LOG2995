@@ -1,5 +1,5 @@
 ﻿import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CONFLICT, NOT_FOUND } from '@app/constants/consts';
@@ -13,15 +13,14 @@ import { Subscription } from 'rxjs';
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
+    standalone: true,
     imports: [CommonModule, FormsModule],
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
-    constructor(
-        private readonly gameService: GameService,
-        private router: Router,
-        private adminSocketService: AdminSocketService,
-        private readonly gridUtilsService: GridUtilsService,
-    ) {}
+    private readonly gameService = inject(GameService);
+    private readonly router = inject(Router);
+    private readonly adminSocketService = inject(AdminSocketService);
+    private readonly gridUtilsService = inject(GridUtilsService);
 
     gameList: Game[] = [];
     length: number = 0;

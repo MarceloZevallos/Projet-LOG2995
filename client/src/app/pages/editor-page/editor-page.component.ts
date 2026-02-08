@@ -79,10 +79,10 @@ export class EditorPageComponent implements OnInit {
       if (activeItem)
         activeItem.apply(cell);
     } else if (button === 2) {
-      if (!event.shiftKey)
-        cell.resetTile();
-      else
+      if (this.isShiftPressed)
         cell.resetObject();
+      else
+        cell.resetTile();
     }
   }
 
@@ -112,14 +112,11 @@ export class EditorPageComponent implements OnInit {
     event.preventDefault();
   }
 
-  resetBoard() {
-    this.grid = this.gridService.createGrid();
-    this.selectorService.initItems(this.grid.size);
-    this.tiles = this.selectorService.tiles;
-    this.objects = this.selectorService.objects;
+  ngOnInit(): void {
+    this.resetBoard();
   }
 
-  ngOnInit() {
+  resetBoard() {
     this.grid = this.gridService.createGrid();
     this.selectorService.initItems(this.grid.size);
     this.tiles = this.selectorService.tiles;

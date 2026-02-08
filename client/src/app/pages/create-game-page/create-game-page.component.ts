@@ -34,9 +34,9 @@ export class CreateGamePageComponent {
     };
 
     constructor(
-        private gameTransferService: GameTransferService,
-        private router: Router,
-        private gameService: GameService,
+        private readonly gameTransferService: GameTransferService,
+        private readonly router: Router,
+        private readonly gameService: GameService,
     ) {}
 
     displayError(message: string): void {
@@ -77,7 +77,7 @@ export class CreateGamePageComponent {
         if (!this.validateUserInputs()) {
             return;
         }
-        
+
         this.gameService.createGame(this.newGame).subscribe({
             next: (createdGame: Game) => {
                 this.gameTransferService.setGame(createdGame);

@@ -10,6 +10,7 @@ import {
     InternalServerErrorException,
     Logger,
     NotFoundException,
+    OnModuleInit,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -24,14 +25,30 @@ function hasMongoErrorCode(e: unknown): e is { code: number } {
     return typeof obj.code === 'number';
 }
 
+function formatError(error: unknown): string {
+    if (error instanceof Error) return error.message;
+    if (typeof error === 'string') return error;
+    if (typeof error === 'object' && error !== null && 'message' in error) {
+        const message = (error as { message?: unknown }).message;
+        if (typeof message === 'string') return message;
+    }
+    try {
+        return JSON.stringify(error);
+    } catch {
+        return 'Unknown error';
+    }
+}
+
 @Injectable()
-export class GameService {
+export class GameService implements OnModuleInit {
     constructor(
         @InjectModel(Game.name) public gameModel: Model<GameDocument>,
         private readonly logger: Logger,
         private readonly gridVerifier: GridVerifier,
-    ) {
-        this.start();
+    ) {}
+
+    async onModuleInit(): Promise<void> {
+        await this.start();
     }
 
     async start() {
@@ -101,7 +118,7 @@ export class GameService {
             if (hasMongoErrorCode(error) && error.code === DUPLICATE_KEY) {
                 throw new ConflictException('Game name already exists');
             }
-            throw new InternalServerErrorException(`Failed to insert game: ${String(error)}`);
+            throw new InternalServerErrorException(`Failed to insert game: ${formatError(error)}`);
         }
     }
 
@@ -123,7 +140,7 @@ export class GameService {
             await updated.save();
         } catch (error) {
             if (error instanceof HttpException) throw error;
-            throw new InternalServerErrorException(`Failed to delete game: ${String(error)}`);
+            throw new InternalServerErrorException(`Failed to delete game: ${formatError(error)}`);
         }
     }
 
@@ -169,7 +186,7 @@ export class GameService {
             return res.name;
         } catch (error) {
             if (error instanceof HttpException) throw error;
-            throw new InternalServerErrorException(`Failed to get data: ${String(error)}`);
+            throw new InternalServerErrorException(`Failed to get data: ${formatError(error)}`);
         }
     }
 

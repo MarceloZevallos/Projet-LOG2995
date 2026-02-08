@@ -1,5 +1,4 @@
 export type GridCoord = { row: number; col: number };
-export type StartPoint = GridCoord;
 export type GameObjects = {
     spawn: GridCoord[];
 };

@@ -1,9 +1,9 @@
 import { GridVerifier } from '@app/controllers/game/grid.verifier';
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { UpdateGameDto, UpdateVisibilityDto } from '@app/model/dto/game/update-game.dto';
 import { GameService } from '@app/services/game/game.service';
-import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Patch, Post, Put, Res } from '@nestjs/common';
 import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
@@ -67,7 +67,7 @@ export class GameController {
             const reasons: { code: string; details?: string }[] = [];
 
             if (gameDto.grid) {
-                const result = await validateTerrainCoverage(gameDto.grid);
+                const result = validateTerrainCoverage(gameDto.grid);
                 if (!result.ok) {
                     const PERCENTAGE_NUMBER = 100;
                     reasons.push({
@@ -103,7 +103,7 @@ export class GameController {
             const reasons: { code: string; details?: string }[] = [];
 
             if (gameDto.grid) {
-                const result = await validateTerrainCoverage(gameDto.grid);
+                const result = validateTerrainCoverage(gameDto.grid);
                 const access = validateTerrainAccessibility(gameDto.grid);
 
                 if (!result.ok) {
@@ -116,10 +116,10 @@ export class GameController {
                 }
 
                 if (!access.ok) {
+                    const sampleText = access.sample?.map((s) => `(${s.r},${s.c})`).join(', ') ?? 'n/a';
                     reasons.push({
                         code: 'INACCESSIBLE_TERRAIN',
-                        details: `${access.unreachableCount} tuiles terrain inaccessibles 
-                        (ex: ${access.sample?.map((s) => `(${s.r},${s.c})`).join(', ') ?? 'n/a'})`,
+                        details: `${access.unreachableCount} tuiles terrain inaccessibles (ex: ${sampleText})`,
                     });
                 }
             }

@@ -240,7 +240,6 @@ describe('GameController', () => {
 
         res.send = (payload) => {
             expect(String(payload)).toContain('GAME_INVALID');
-            //expect(String(payload)).toContain('TERRAIN_COVERAGE_INSUFFICIENT');
             return res;
         };
 

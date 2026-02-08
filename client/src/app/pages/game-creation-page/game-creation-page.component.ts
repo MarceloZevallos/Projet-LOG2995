@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BASE_ATTACK, BASE_DEFENSE, BONUS_RAPIDITE, BONUS_VIE, DICE_D4, DICE_D6, RANDOM_THRESHOLD } from '@app/constants/consts';
 import { GameService } from '@app/services/game/game.service';
@@ -135,16 +135,15 @@ export class GameCreationPageComponent implements OnInit {
         });
     }
     constructor(
-        private fb: FormBuilder,
         private readonly gameService: GameService,
         private readonly gridUtilsService: GridUtilsService,
     ) {
-        this.characterForm = this.fb.group({
-            name: ['', Validators.required],
-            avatar: ['', Validators.required],
-            bonusBase: ['', Validators.required],
-            attaqueDice: ['', Validators.required],
-            defenseDice: ['', Validators.required],
+        this.characterForm = new FormGroup({
+            name: new FormControl('', { validators: [Validators.required], nonNullable: true }),
+            avatar: new FormControl('', { validators: [Validators.required], nonNullable: true }),
+            bonusBase: new FormControl('', { validators: [Validators.required], nonNullable: true }),
+            attaqueDice: new FormControl('', { validators: [Validators.required], nonNullable: true }),
+            defenseDice: new FormControl('', { validators: [Validators.required], nonNullable: true }),
         }, { validators: this.diceValidator });
     }
     createGameCreationForm(): void {
@@ -171,9 +170,10 @@ export class GameCreationPageComponent implements OnInit {
     /*
      Validateur personnalisé pour s'assurer que les dés sont différents
      */
-    diceValidator(group: FormGroup): { [key: string]: boolean } | null {
-        const attaqueDice = group.get('attaqueDice')?.value;
-        const defenseDice = group.get('defenseDice')?.value;
+    diceValidator(control: AbstractControl): { [key: string]: boolean } | null {
+        if (!(control instanceof FormGroup)) return null;
+        const attaqueDice = control.get('attaqueDice')?.value;
+        const defenseDice = control.get('defenseDice')?.value;
 
         if (attaqueDice && defenseDice && attaqueDice === defenseDice) {
             return { sameDice: true };

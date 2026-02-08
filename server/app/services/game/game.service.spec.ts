@@ -223,7 +223,9 @@ describe('GameServiceEndToEnd', () => {
     });
 
     it('addGame() should fail if mongo query failed', async () => {
-        jest.spyOn(gameModel, 'create').mockImplementation(async () => Promise.reject(''));
+        jest.spyOn(gameModel, 'create').mockImplementation(async () => {
+            throw new Error('boom');
+        });
         const dto = getFakeCreatedGameDto();
         await expect(service.addGame(dto)).rejects.toBeTruthy();
     });

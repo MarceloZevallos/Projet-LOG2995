@@ -4,13 +4,13 @@ import { Injectable, Signal, signal, WritableSignal } from '@angular/core';
     providedIn: 'root',
 })
 export class TimeService {
-    private interval: number | undefined;
+    private interval: ReturnType<typeof setInterval> | undefined;
     private readonly tick = 1000;
 
     private readonly counter = signal(0);
     readonly time = this.counter.asReadonly();
 
-    private readonly extraTimers = new Map<string, { counter: WritableSignal<number>; interval?: number }>();
+    private readonly extraTimers = new Map<string, { counter: WritableSignal<number>; interval?: ReturnType<typeof setInterval> }>();
 
     startTimer(startValue: number) {
         if (this.interval) return;
@@ -42,8 +42,8 @@ export class TimeService {
         return this.getOrCreateTimer(id).counter.asReadonly();
     }
 
-    private runTimer(counter: WritableSignal<number>, onStop: () => void): number {
-        return window.setInterval(() => {
+    private runTimer(counter: WritableSignal<number>, onStop: () => void): ReturnType<typeof setInterval> {
+        return globalThis.setInterval(() => {
             if (counter() > 0) {
                 counter.update((value) => value - 1);
             } else {
@@ -52,7 +52,7 @@ export class TimeService {
         }, this.tick);
     }
 
-    private getOrCreateTimer(id: string): { counter: WritableSignal<number>; interval?: number } {
+    private getOrCreateTimer(id: string): { counter: WritableSignal<number>; interval?: ReturnType<typeof setInterval> } {
         const existing = this.extraTimers.get(id);
         if (existing) return existing;
         const created = { counter: signal(0), interval: undefined };

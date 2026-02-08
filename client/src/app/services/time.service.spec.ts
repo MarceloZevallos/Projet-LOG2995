@@ -25,7 +25,7 @@ describe('TimeService', () => {
     }));
 
     it('startTimer should call setInterval', fakeAsync(() => {
-        const spy = spyOn(window, 'setInterval');
+        const spy = spyOn(globalThis, 'setInterval');
         service.startTimer(TIMEOUT);
         expect(spy).toHaveBeenCalled();
         discardPeriodicTasks();
@@ -49,7 +49,7 @@ describe('TimeService', () => {
 
     it('startTimer should not start a new interval if one exists', fakeAsync(() => {
         service.startTimer(TIMEOUT);
-        const spy = spyOn(window, 'setInterval');
+        const spy = spyOn(globalThis, 'setInterval');
         service.startTimer(TIMEOUT);
         expect(spy).not.toHaveBeenCalled();
         discardPeriodicTasks();
@@ -64,7 +64,7 @@ describe('TimeService', () => {
     }));
 
     it('stopTimer should call clearInterval and setInterval to undefined', fakeAsync(() => {
-        const spy = spyOn(window, 'clearInterval');
+        const spy = spyOn(globalThis, 'clearInterval');
         service.stopTimer();
         expect(spy).toHaveBeenCalled();
         expect(service['interval']).toBeFalsy();
