@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { BoardCreationService } from '@app/services/board-creation.service';
+import { CREATE_GAME_MAX_DESCRIPTION_LENGTH, CREATE_GAME_MAX_NAME_LENGTH, CREATE_GAME_MIN_NAME_LENGTH } from '@app/constants/consts';
+import { GameTransferService } from '@app/services/game-transfer/game-transfer.service';
 import { GameService } from '@app/services/game/game.service';
 import { Game } from '@common/game';
 
@@ -13,30 +14,29 @@ import { Game } from '@common/game';
     imports: [CommonModule, FormsModule],
 })
 export class CreateGamePageComponent {
-    readonly maxNameLength = 32;
-    readonly maxDescriptionLength = 140;
-    readonly defaultGameSize = 10;
-    readonly defaultGameMode = 1;
+    readonly maxNameLength = CREATE_GAME_MAX_NAME_LENGTH;
+    readonly maxDescriptionLength = CREATE_GAME_MAX_DESCRIPTION_LENGTH;
+    readonly minNameLength = CREATE_GAME_MIN_NAME_LENGTH;
     errorMessage = '';
     showError = false;
 
     newGame: Game = {
         name: '',
         description: '',
-        size: this.defaultGameSize,
-        mode: this.defaultGameMode,
+        size: 10,
+        mode: 1,
         grid: [[]],
         isHidden: false,
         lastModified: new Date(0),
         listIndex: 0,
-        startPoints: [],
+        objects: { spawn: [] },
         previewImage: '',
     };
 
     constructor(
-        private readonly gameService: GameService,
-        private readonly boardCreationService: BoardCreationService,
+        private gameTransferService: GameTransferService,
         private router: Router,
+        private gameService: GameService,
     ) {}
 
     displayError(message: string): void {
@@ -60,6 +60,11 @@ export class CreateGamePageComponent {
             return false;
         }
 
+        if (this.newGame.name.length < this.minNameLength) {
+            this.displayError(`Le nom du jeu doit contenir au moins ${this.minNameLength} caractères.`);
+            return false;
+        }
+
         if (this.newGame.description && this.newGame.description.length > this.maxDescriptionLength) {
             this.displayError(`La description ne peut pas dépasser ${this.maxDescriptionLength} caractères.`);
             return false;
@@ -72,38 +77,10 @@ export class CreateGamePageComponent {
         if (!this.validateUserInputs()) {
             return;
         }
-
-        const size = this.newGame.size;
-        const tempGrid: number[][] = [];
-        for (let i = 0; i < size; i++) {
-            const row: number[] = [];
-            for (let j = 0; j < size; j++) {
-                row.push(1);
-            }
-            tempGrid.push(row);
-        }
-
-        const gameData = {
-            name: this.newGame.name,
-            description: this.newGame.description,
-            size: this.newGame.size,
-            mode: this.newGame.mode,
-            grid: tempGrid,
-            isHidden: false,
-            lastModified: new Date(),
-            listIndex: 0,
-            startPoints: [
-                { row: 0, col: 0 },
-                { row: 0, col: size - 1 },
-                { row: size - 1, col: 0 },
-                { row: size - 1, col: size - 1 },
-            ],
-            previewImage: '',
-        };
-
-        this.gameService.createGame(gameData).subscribe({
+        
+        this.gameService.createGame(this.newGame).subscribe({
             next: (createdGame: Game) => {
-                this.boardCreationService.setCreatedGame(createdGame);
+                this.gameTransferService.setGame(createdGame);
                 this.router.navigate(['/board-creation']);
             },
             error: () => {

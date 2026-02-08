@@ -1,22 +1,16 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { SizeKey } from '@app/classes/grid';
+import {
+    OBJECT_DESCRIPTIONS,
+    OBJECT_NAMES_ENGLISH,
+    OBJECT_NAMES_FRENCH,
+    TILE_DESCRIPTIONS,
+    TILE_NAMES_ENGLISH,
+    TILE_NAMES_FRENCH,
+} from '@app/constants/consts';
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
 import { SelectorItem } from '@app/interfaces/selector-item';
-
-const TILE_NAMES_ENGLISH = ['wall', 'water', 'ice'];
-const TILE_NAMES_FRENCH = ['Mur', 'Eau', 'Glace'];
-const TILE_DESCRIPTIONS = [
-    'Bloque le chemin', // Wall
-    'Ralentit le déplacement', // Water
-    'Permet de se déplacer sans coût', // Ice
-];
-
-const OBJECT_NAMES_ENGLISH = ['spawn'];
-const OBJECT_NAMES_FRENCH = ['Point de départ'];
-const OBJECT_DESCRIPTIONS = [
-    'Point de départ', // Spawn Point
-];
 
 @Injectable({
     providedIn: 'root',

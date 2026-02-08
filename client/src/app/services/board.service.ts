@@ -1,18 +1,22 @@
 import { Injectable } from '@angular/core';
 import { Cell } from '@app/classes/cell';
 import { Grid, SizeKey, SIZES } from '@app/classes/grid';
-import { SpawnAmounts } from '@app/classes/selector-object';
+import { SPAWN_AMOUNTS } from '@app/classes/selector-object';
 import { TERRAIN } from '@app/constants/board.constants';
 import { Board } from '@app/interfaces/board';
 import { BoardValidation } from '@app/interfaces/board-validation';
 import { GridConfig } from '@app/interfaces/grid-config';
 import { BoardPayload, ObjectsPayload, SPAWN } from '@app/interfaces/board-payload';
 
-const SIZES_IDS: { [key: string]: number } = {
-    small: 1,
-    medium: 2,
-    large: 3,
-};
+const SIZE_ID_SMALL = 1;
+const SIZE_ID_MEDIUM = 2;
+const SIZE_ID_LARGE = SIZE_ID_SMALL + SIZE_ID_MEDIUM;
+
+const SIZE_IDS = new Map<string, number>([
+    ['small', SIZE_ID_SMALL],
+    ['medium', SIZE_ID_MEDIUM],
+    ['large', SIZE_ID_LARGE],
+]);
 
 const TILE_IDS: { [key: string]: number } = {
   base: 0,
@@ -110,14 +114,14 @@ export class BoardService {
     }
 
     isHalfTerrain(grid: Grid): boolean {
-        const nRows = SIZES[grid.size] ?? 0;
+        const nRows = SIZES.get(grid.size) ?? 0;
         const nCells = nRows * nRows;
         return this.terrainCount(grid) >= (nCells / 2);
     }
 
     isAllCellsReachable(grid: Grid): boolean {
         const nReachable = this.bfs(grid);
-        const nRows = SIZES[grid.size] ?? 0;
+        const nRows = SIZES.get(grid.size) ?? 0;
         const nCells = nRows * nRows;
         const nWalls = this.wallCount(grid);
         return nWalls + nReachable === nCells;
@@ -139,7 +143,7 @@ export class BoardService {
         let queue: Cell[] = [];
         let startingX = 0;
         let startingY = 0;
-        const nRows = SIZES[grid.size] ?? 0;
+        const nRows = SIZES.get(grid.size) ?? 0;
 
         let startingCell = grid.cells[startingY][startingX];
         while (true) {
@@ -208,7 +212,7 @@ export class BoardService {
 
     private isValidCellPosition(grid: Grid, x: number, y: number): boolean {
         if (x < 0 || y < 0) return false;
-        const nRows = SIZES[grid.size];
+        const nRows = SIZES.get(grid.size);
         if (nRows) {
             if (x >= nRows || y >= nRows) return false;
         }
@@ -225,7 +229,7 @@ export class BoardService {
         };
         copy.grid.cells = [];
 
-        const nRows = SIZES[board.grid.size] ?? 0;
+        const nRows = SIZES.get(board.grid.size) ?? 0;
         for (let y = 0; y < nRows; ++y) {
             const row: Cell[] = [];
             for (let x = 0; x < nRows; ++x) {
@@ -251,7 +255,7 @@ export class BoardService {
 
         const isAllCellsReachable = this.isAllCellsReachable(board.grid);
         const isHalfTerrain = this.isHalfTerrain(board.grid);
-        const nSpawnsNeeded = SpawnAmounts[board.grid.size];
+        const nSpawnsNeeded = SPAWN_AMOUNTS.get(board.grid.size) ?? 0;
         const currentSpawns = this.getSpawnCount(board.grid);
 
         if (!isAllCellsReachable) {
@@ -331,7 +335,7 @@ export class BoardService {
         const payload: BoardPayload = {
             name: board.name,
             description: board.description,
-            size: SIZES_IDS[board.size],
+            size: SIZE_IDS.get(String(board.size).toLowerCase()) ?? 0,
             mode: modeNum,
             grid: numGrid,
             objects: this.getObjectsPayload(board.grid),

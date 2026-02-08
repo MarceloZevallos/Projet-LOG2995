@@ -55,7 +55,9 @@ export class GameService {
                 lastModified: new Date(),
                 listIndex: 999,
                 isHidden: false,
-                startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+                objects: {
+                    spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+                },
                 previewImage: '',
             },
         ];
@@ -187,8 +189,8 @@ export class GameService {
             return reasons;
         }
 
-        const startPoints = Array.isArray(dto.startPoints) ? dto.startPoints : [];
-        reasons.push(...this.gridVerifier.verify(dto.grid, startPoints));
+        const objects = dto.objects ?? { spawn: [] };
+        reasons.push(...this.gridVerifier.verify(dto.grid, objects));
 
         return reasons;
     }

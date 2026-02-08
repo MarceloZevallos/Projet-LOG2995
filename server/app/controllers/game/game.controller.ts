@@ -1,9 +1,9 @@
 import { GridVerifier } from '@app/controllers/game/grid.verifier';
-import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { UpdateGameDto, UpdateVisibilityDto } from '@app/model/dto/game/update-game.dto';
 import { GameService } from '@app/services/game/game.service';
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Patch, Post, Put, Res } from '@nestjs/common';
 import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';

@@ -246,8 +246,9 @@ const getFakeGame = (): Omit<Game, '_id'> => ({
     listIndex: 0,
     isHidden: true,
     isDeleted: false,
-    startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
-    objects: [],
+    objects: {
+        spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    },
     lastModified: new Date(),
     previewImage: '',
 });
@@ -263,7 +264,9 @@ const getFakeCreatedGameDto = (): CreateGameDto => ({
     isHidden: true,
     listIndex: 0,
     lastModified: new Date(),
-    startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    objects: {
+        spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    },
     previewImage: '',
 });
 
