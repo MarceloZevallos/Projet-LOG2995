@@ -1,41 +1,35 @@
-<div class="board-creation">
-    <h1>Créer un nouveau jeu</h1>
+﻿<div class="board-creation">
+    <h1>Creer un nouveau jeu</h1>
 
     <div class="creation-section">
-        <!-- Mode Selection -->
         <div class="mode-selection">
-            <h2>Sélectionner le mode de jeu</h2>
+            <h2>Selectionner le mode de jeu</h2>
             <mat-radio-group [(ngModel)]="selectedMode" class="radio-group">
                 <mat-radio-button value="classic">
                     Mode Classique
                 </mat-radio-button>
                 <mat-radio-button value="ctf" disabled>
-                    Mode CTF (À venir)
+                    Mode CTF (A venir)
                 </mat-radio-button>
             </mat-radio-group>
         </div>
 
-        <!-- Size Selection -->
         <div class="size-selection">
-            <h2>Sélectionner la taille de la carte</h2>
+            <h2>Selectionner la taille de la carte</h2>
             <mat-radio-group [(ngModel)]="selectedSize" class="radio-group">
                 @for (size of sizeKeys; track size) {
                 <mat-radio-button [value]="size" class="size-option">
-                    {{ gameSizes[size].name }} ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }}, {{
-                    gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs, {{ gameSizes[size].cells }}
+                    {{ gameSizes[size.toLowerCase()].name }} ({{ gameSizes[size.toLowerCase()].gridSize }}x{{ gameSizes[size.toLowerCase()].gridSize }}, {{
+                    gameSizes[size.toLowerCase()].minPlayers }}-{{ gameSizes[size.toLowerCase()].maxPlayers }} joueurs, {{ gameSizes[size.toLowerCase()].cells }}
                     cases)
                 </mat-radio-button>
                 }
-                <!-- <mat-radio-button @for="let size of sizeKeys" [value]="size" class="size-option">
-                    {{ gameSizes[size].name }} ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }}, {{ gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs, {{ gameSizes[size].cells }} cases)
-                </mat-radio-button> -->
             </mat-radio-group>
         </div>
 
-        <!-- Selected Impact Display -->
         <mat-card class="impact-card" *ngIf="selectedSizeInfo">
             <mat-card-header>
-                <mat-card-title>Aperçu du choix</mat-card-title>
+                <mat-card-title>Apercu du choix</mat-card-title>
             </mat-card-header>
             <mat-card-content>
                 <div class="impact-content">
@@ -57,10 +51,9 @@
             </mat-card-content>
         </mat-card>
 
-        <!-- Action Buttons -->
         <div class="actions">
             <button mat-raised-button color="primary" (click)="proceedToEditor()">
-                Créer nouveau jeu
+                Creer nouveau jeu
             </button>
         </div>
     </div>

@@ -12,14 +12,11 @@ import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
 import { SelectorItem } from '@app/interfaces/selector-item';
 
+import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME, MAX_SPAWNS, MIN_SPAWNS, PREVIEW_SCALE, TILE_WATER } from '@app/constants/consts';
 import { GridService } from '@app/services/grid.service';
 import { SelectorService } from '@app/services/selector.service';
 
 import { GameService } from '@app/services/game/game.service';
-
-const MAX_LENGTH_NAME = 50;
-const MAX_LENGTH_DESCRIPTION = 500;
-const TILE_WATER = 3;
 
 type CreateGamePayload = {
   name: string;
@@ -27,8 +24,7 @@ type CreateGamePayload = {
   size: number;
   mode: number;
   grid: number[][];
-  walls: { row: number; col: number }[];
-  startPoints: { row: number; col: number }[];
+  objects: { spawn: { row: number; col: number }[]; };
   previewImage: string;
 };
 
@@ -55,6 +51,9 @@ export class EditorPageComponent implements OnInit {
   objects!: SelectorObject[];
 
   isSaving = false;
+  private isMouseDown = false;
+  private activeButton: number | null = null;
+  private isShiftPressed = false;
 
   metaForm = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_LENGTH_NAME)] }),
@@ -69,6 +68,9 @@ export class EditorPageComponent implements OnInit {
   onCellClick(data: { cell: Cell, event: MouseEvent }) {
     const { cell, event } = data;
     event.preventDefault();
+    this.isMouseDown = true;
+    this.activeButton = event.button;
+    this.isShiftPressed = event.shiftKey;
 
     const activeItem = this.selectorService.getActiveItem();
     const button = event.button;
@@ -82,6 +84,32 @@ export class EditorPageComponent implements OnInit {
       else
         cell.resetObject();
     }
+  }
+
+  onCellMouseEnter(cell: Cell): void {
+    if (!this.isMouseDown || this.activeButton === null) return;
+    const activeItem = this.selectorService.getActiveItem();
+    if (this.activeButton === 0) {
+      if (activeItem)
+        activeItem.apply(cell);
+      return;
+    }
+    if (this.activeButton === 2) {
+      if (this.isShiftPressed)
+        cell.resetObject();
+      else
+        cell.resetTile();
+    }
+  }
+
+  onCellUnclick(): void {
+    this.isMouseDown = false;
+    this.activeButton = null;
+    this.isShiftPressed = false;
+  }
+
+  preventContext(event: MouseEvent): void {
+    event.preventDefault();
   }
 
   resetBoard() {
@@ -109,7 +137,7 @@ export class EditorPageComponent implements OnInit {
     const { name, description } = this.metaForm.getRawValue();
     const payload = this.buildSaveRequest(name.trim(), description.trim());
 
-    const validation = this.validateSpawns(payload.startPoints.length);
+    const validation = this.validateSpawns(payload.objects.spawn.length);
     if (!validation.isValid) {
       alert(`Erreur de sauvegarde: ${validation.message}`);
       return;
@@ -133,8 +161,6 @@ export class EditorPageComponent implements OnInit {
   }
 
   private validateSpawns(n: number): { isValid: boolean; message: string } {
-    const MIN_SPAWNS = 2;
-    const MAX_SPAWNS = 4;
     if (n < MIN_SPAWNS) return { isValid: false, message: `Min ${MIN_SPAWNS} spawns requis (actuellement ${n}).` };
     if (n > MAX_SPAWNS) return { isValid: false, message: `Max ${MAX_SPAWNS} spawns depasse.` };
     return { isValid: true, message: '' };
@@ -143,8 +169,7 @@ export class EditorPageComponent implements OnInit {
   private buildSaveRequest(name: string, description: string): CreateGamePayload {
     const cells = this.grid.cells;
     const grid: number[][] = [];
-    const walls: { row: number; col: number }[] = [];
-    const startPoints: { row: number; col: number }[] = [];
+    const payloadObjects = { spawn: [] as { row: number; col: number }[] };
 
     for (let row = 0; row < cells.length; row++) {
       grid[row] = [];
@@ -154,8 +179,7 @@ export class EditorPageComponent implements OnInit {
         const code = this.textureToServerCode(cell.texture);
         grid[row][col] = code;
 
-        if (code === 2) walls.push({ row, col });
-        if (this.isSpawn(cell)) startPoints.push({ row, col });
+        if (this.isSpawn(cell)) payloadObjects.spawn.push({ row, col });
       }
     }
 
@@ -163,17 +187,16 @@ export class EditorPageComponent implements OnInit {
     const mode = this.gridService.mode === 'ctf' ? 2 : 1;
     const previewImage = this.buttonPreviewImage(grid);
 
-    return { name, description, grid, size, mode, walls, startPoints, previewImage };
+    return { name, description, grid, size, mode, objects: payloadObjects, previewImage };
   }
 
   // JUSTE UN TEST -Marcelo
   private buttonPreviewImage(grid: number[][]): string {
     const size = grid.length;
-    const scale = 8;
     const canvas = document.createElement('canvas');
 
-    canvas.width = size * scale;
-    canvas.height = size * scale;
+    canvas.width = size * PREVIEW_SCALE;
+    canvas.height = size * PREVIEW_SCALE;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return '';
@@ -187,7 +210,7 @@ export class EditorPageComponent implements OnInit {
         else if (v === 1) ctx.fillStyle = '#6dbf4b';
         else ctx.fillStyle = '#f0f0f0';
 
-        ctx.fillRect(c * scale, r * scale, scale, scale);
+        ctx.fillRect(c * PREVIEW_SCALE, r * PREVIEW_SCALE, PREVIEW_SCALE, PREVIEW_SCALE);
       }
     }
     return canvas.toDataURL('image/png');
@@ -210,6 +233,6 @@ export class EditorPageComponent implements OnInit {
     }
   }
   private isSpawn(cell: Cell): boolean {
-    return cell.object === 'spawn';
+    return cell.object?.texture === 'spawn';
   }
 }

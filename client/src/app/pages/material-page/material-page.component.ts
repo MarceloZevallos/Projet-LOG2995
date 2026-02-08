@@ -3,10 +3,10 @@ import { Component, inject, signal, TemplateRef, ViewChild } from '@angular/core
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { MATERIAL_DEFAULT_PREBUILT_THEME, MATERIAL_PREBUILT_THEMES, PAYLOAD_VALUE } from '@app/constants/consts';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameService } from '@app/services/game/game.service';
 
-// TODO : Avoir un fichier séparé pour les constantes!
 type InvalidReason = {
     code: string;
     details?: string;
@@ -16,27 +16,6 @@ type GameInvalidResponse = {
     message: string;
     reasons: InvalidReason[];
 };
-
-export const MATERIAL_PREBUILT_THEMES = [
-    {
-        value: 'indigo-pink-theme',
-        label: 'Indigo & Pink',
-    },
-    {
-        value: 'deeppurple-amber-theme',
-        label: 'Deep Purple & Amber',
-    },
-    {
-        value: 'pink-bluegrey-theme',
-        label: 'Pink & Blue-grey',
-    },
-    {
-        value: 'purple-green-theme',
-        label: 'Purple & Green',
-    },
-];
-
-export const MATERIAL_DEFAULT_PREBUILT_THEME = MATERIAL_PREBUILT_THEMES[0];
 
 @Component({
     selector: 'app-material-page',
@@ -72,13 +51,11 @@ export class MaterialPageComponent {
         this.saveStatus.set('Enregistrement en cours...');
         this.invalidReasons.set([]);
 
-        const PAYLOAD_VALUE = 10;
         const payload = {
             name: this.name.trim(),
             description: this.description.trim(),
             grid: this.buildDefaultGrid(PAYLOAD_VALUE, PAYLOAD_VALUE),
-            walls: [],
-            startPoints: [],
+            objects: { spawn: [] },
         };
 
         this.gameService.createGame(payload).subscribe({

@@ -102,7 +102,6 @@
 //             alert(`Erreur de sauvegarde: ${validation.message}`);
 //             return;
 //         }
-//         console.log('Saving game:', this.gameState);
 //         alert('Jeu sauvegardé avec succès!');
 //     }
 

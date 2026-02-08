@@ -2,22 +2,15 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { BASE_ATTACK, BASE_DEFENSE, BONUS_RAPIDITE, BONUS_VIE, DICE_D4, DICE_D6, RANDOM_THRESHOLD } from '@app/constants/consts';
 import { GameService } from '@app/services/game/game.service';
+import { GridUtilsService } from '@app/services/grid-utils.service';
 import { Game } from '@common/game';
-
-const BONUS_VIE = 8;
-const BONUS_RAPIDITE = 6;
-const RANDOM_THRESHOLD = 0.5;
-const BASE_ATTACK = 4;
-const BASE_DEFENSE = 4;
-const DICE_D4 = 4;
-const DICE_D6 = 6;
 
 @Component({
     selector: 'app-game-creation-page',
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
-    standalone: true,
     imports: [CommonModule, ReactiveFormsModule, RouterLink],
 })
 export class GameCreationPageComponent implements OnInit {
@@ -41,7 +34,7 @@ export class GameCreationPageComponent implements OnInit {
         isHidden: false,
         lastModified: new Date(0),
         listIndex: 0,
-        startPoints: [],
+        objects: { spawn: [] },
         previewImage: '',
     };
     loadGames(): void {
@@ -53,17 +46,12 @@ export class GameCreationPageComponent implements OnInit {
                 }
             },
             error: () => {
-                return;
+                alert('Impossible de charger la liste des jeux. Vérifie ta connexion et réessaie.');
             },
         });
     }
     createGrid(game: Game): number[] {
-        const taille = game.size;
-        const gridArray = [];
-        for (let i = 0; i < taille * taille; i++) {
-            gridArray.push(i);
-        }
-        return gridArray;
+        return this.gridUtilsService.createGrid(game);
     }
     dices: string[] = ['d4', 'd6'];
     bonusOptions: string[] = ['vie', 'rapidite'];
@@ -146,7 +134,11 @@ export class GameCreationPageComponent implements OnInit {
             defenseDice: randomDefenseDice,
         });
     }
-    constructor(private fb: FormBuilder, private readonly gameService: GameService) {
+    constructor(
+        private fb: FormBuilder,
+        private readonly gameService: GameService,
+        private readonly gridUtilsService: GridUtilsService,
+    ) {
         this.characterForm = this.fb.group({
             name: ['', Validators.required],
             avatar: ['', Validators.required],

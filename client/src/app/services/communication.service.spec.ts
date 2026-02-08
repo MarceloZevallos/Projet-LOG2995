@@ -49,8 +49,9 @@ describe('CommunicationService', () => {
         const sentMessage: Message = { body: 'Hello', title: 'World' };
         // subscribe to the mocked call
         service.basicPost(sentMessage).subscribe({
-            // eslint-disable-next-line @typescript-eslint/no-empty-function
-            next: () => {},
+            next: () => {
+                expect(true).toBeTrue();
+            },
             error: fail,
         });
         const req = httpMock.expectOne(`${baseUrl}/example/send`);

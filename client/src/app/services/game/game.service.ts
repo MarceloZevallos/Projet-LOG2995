@@ -15,7 +15,6 @@ export class GameService {
     constructor(private readonly http: HttpClient,
     ) {}
 
-    // le prof utilise pipe ? cest quoi ?
     getAllGames(): Observable<Game[]> {
         return this.http.get<Game[]>(`${this.baseUrl}/games`);
     }
@@ -32,5 +31,9 @@ export class GameService {
 
     createGame(gameData: Partial<Game>): Observable<Game> {
         return this.http.post<Game>(`${this.baseUrl}/games`, gameData);
+    }
+
+    updateGame(gameId: string, gameData: Partial<Game>): Observable<Game> {
+        return this.http.put<Game>(`${this.baseUrl}/games/${gameId}`, gameData);
     }
 }

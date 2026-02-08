@@ -70,4 +70,26 @@ describe('TimeService', () => {
         expect(service['interval']).toBeFalsy();
         discardPeriodicTasks();
     }));
+
+    it('startTimerFor should start a timer for a specific id', fakeAsync(() => {
+        const id = 'timer-a';
+        const timerSignal = service.timeFor(id);
+        service.startTimerFor(id, TIMEOUT);
+        expect(timerSignal()).toEqual(TIMEOUT);
+        tick(MS_SECOND);
+        expect(timerSignal()).toEqual(TIMEOUT - 1);
+        discardPeriodicTasks();
+    }));
+
+    it('stopTimerFor should stop the timer for a specific id', fakeAsync(() => {
+        const id = 'timer-b';
+        const timerSignal = service.timeFor(id);
+        service.startTimerFor(id, TIMEOUT);
+        tick(MS_SECOND);
+        service.stopTimerFor(id);
+        const valueAfterStop = timerSignal();
+        tick(MS_SECOND * 2);
+        expect(timerSignal()).toEqual(valueAfterStop);
+        discardPeriodicTasks();
+    }));
 });

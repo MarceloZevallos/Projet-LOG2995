@@ -1,4 +1,5 @@
 import { SelectorItem } from '@app/interfaces/selector-item';
+import { TERRAIN } from '@app/constants/board.constants';
 import { Cell } from './cell';
 
 export class SelectorTile implements SelectorItem {
@@ -17,6 +18,9 @@ export class SelectorTile implements SelectorItem {
     }
 
     apply(cell: Cell): void {
+        if (cell.object && !TERRAIN.includes(this.texture)) {
+            cell.resetObject();
+        }
         cell.updateTexture(this.texture);
     }
 }
