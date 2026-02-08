@@ -1,31 +1,38 @@
 import { Cell } from '@app/classes/cell';
 
-const SMALL_SIZE = 10;
-const MEDIUM_SIZE = 15;
-const LARGE_SIZE = 20;
+export const SMALL_SIZE = 10;
+export const MEDIUM_SIZE = 15;
+export const LARGE_SIZE = 20;
+
+export enum SIZES {
+    'Small' = 10,
+    'Medium' = 15,
+    'Large' = 20
+}
+
+export type SizeKey = keyof typeof SIZES;
 
 export class Grid {
     cells: Cell[][];
-    size: string;
+    size: SizeKey;
 
-    constructor(size: string = 'small') {
+    constructor(size: SizeKey, shouldInitCells: boolean = true) {
         this.size = size;
-        this.cells = this.initCellsBySize(size);
-    } 
+        this.cells = shouldInitCells ? this.initCellsBySize(size) : [];
+    }
 
-    private initCellsBySize(size: string = 'small'): Cell[][] {
-        if (size === 'small') return this.initCells(SMALL_SIZE);
-        else if (size === 'medium') return this.initCells(MEDIUM_SIZE);
-        else return this.initCells(LARGE_SIZE);
+    private initCellsBySize(size: SizeKey): Cell[][] {
+        const nRows = SIZES[size] ?? 0;
+        return this.initCells(nRows);
     }
 
     private initCells(nCols: number): Cell[][] {
-        
+
         const cells: Cell[][] = [];
         for (let i = 0; i < nCols; ++i) {
             const col: Cell[] = [];
             for (let j = 0; j < nCols; ++j) {
-            const newCell: Cell = new Cell();
+                const newCell: Cell = new Cell(j, i);
                 col.push(newCell);
             }
 

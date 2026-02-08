@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SizeKey } from '@app/classes/grid';
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
 import { SelectorItem } from '@app/interfaces/selector-item';
@@ -24,7 +25,7 @@ export class SelectorService {
     tiles: SelectorTile[];
     objects: SelectorObject[];
 
-    initItems(size: string) {
+    initItems(size: SizeKey) {
         this.tiles = [];
         for (let i = 0; i < TILE_NAMES_ENGLISH.length; ++i) {
             const path = `/assets/tiles/${TILE_NAMES_ENGLISH[i]}.png`;
@@ -58,14 +59,18 @@ export class SelectorService {
     }
 
     getActiveItem(): SelectorItem | null {
-        for (const obj of this.objects){
-            if (obj.isActive)
-                return obj;
-        }
-        for (const tile of this.tiles) {
-            if (tile.isActive)
-                return tile;
-        }
+        const activeObject = this.objects.find(obj => obj.isActive);
+        if (activeObject) return activeObject;
+        const activeTile = this.tiles.find(tile => tile.isActive);
+        if (activeTile) return activeTile;
         return null;
+    }
+
+    isTile(item: SelectorItem | null): item is SelectorTile {
+        return item instanceof SelectorTile;
+    }
+
+    reset(): void {
+        this.deactivateItems();
     }
 }

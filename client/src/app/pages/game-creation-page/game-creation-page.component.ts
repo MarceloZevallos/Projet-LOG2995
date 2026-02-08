@@ -17,7 +17,6 @@ const DICE_D6 = 6;
     selector: 'app-game-creation-page',
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
-    standalone: true,
     imports: [CommonModule, ReactiveFormsModule, RouterLink],
 })
 export class GameCreationPageComponent implements OnInit {
@@ -58,9 +57,9 @@ export class GameCreationPageComponent implements OnInit {
         });
     }
     createGrid(game: Game): number[] {
-        const taille = game.size;
+        const size = game.size;
         const gridArray = [];
-        for (let i = 0; i < taille * taille; i++) {
+        for (let i = 0; i < size * size; i++) {
             gridArray.push(i);
         }
         return gridArray;

@@ -1,13 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
-import { enableProdMode, enableProfiling, provideZoneChangeDetection } from '@angular/core';
+import { enableProdMode, enableProfiling } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
 
+import { BoardCreationComponent } from '@app/pages/board-creation/board-creation.component';
 import { EditorPageComponent } from '@app/pages/editor-page/editor-page.component';
 import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-creation-page.component';
-import { BoardCreationComponent } from '@app/pages/game-page/board-creation/board-creation.component';
 // import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { CreateGamePageComponent } from '@app/pages/create-game-page/create-game-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
@@ -37,7 +37,6 @@ const routes: Routes = [
 enableProfiling();
 bootstrapApplication(AppComponent, {
     providers: [
-        provideZoneChangeDetection(),
         provideHttpClient(),
         provideRouter(routes, withHashLocation()),
     ],
