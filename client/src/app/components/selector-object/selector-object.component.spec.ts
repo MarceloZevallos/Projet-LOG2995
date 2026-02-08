@@ -15,7 +15,7 @@ describe('SelectorObjectComponent', () => {
 
     fixture = TestBed.createComponent(SelectorObjectComponent);
     component = fixture.componentInstance;
-    component.item = new SelectorObject('/path', 'texture', 'display', 'desc', 'small');
+    component.item = new SelectorObject('/path', 'texture', 'display', 'desc', 'Small');
     await fixture.whenStable();
   });
 

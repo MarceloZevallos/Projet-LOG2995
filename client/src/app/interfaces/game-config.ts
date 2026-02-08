@@ -1,6 +1,6 @@
 export interface GameConfig {
     mode: 'classic' | 'ctf';
-    size: 'small' | 'medium' | 'large';
+    size: 'Small' | 'Medium' | 'Large';
     id?: string; 
 }
 

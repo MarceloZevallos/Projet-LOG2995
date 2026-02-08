@@ -15,7 +15,7 @@ describe('EditorGridComponent', () => {
 
     fixture = TestBed.createComponent(EditorGridComponent);
     component = fixture.componentInstance;
-    component.grid = new Grid('small');
+    component.grid = new Grid('Small');
     await fixture.whenStable();
   });
 

@@ -1,14 +1,12 @@
 $selector-item-width: 10vw;
 
 .selector-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
     background-color: grey;
     width: $selector-item-width;
     border-radius: 7.5px;
     position: relative;
     margin-bottom: 2.5vh;
+    user-select: none;
 }
 
 .selector-item img {
@@ -34,7 +32,7 @@ $selector-item-width: 10vw;
     justify-content: center;
 }
 
-.selector-item:hover .item-description {
+.selector-item:hover .item-description:not(:hover) {
     opacity: 1;
     visibility: visible;
     transition: opacity 0.5s ease-in-out;
@@ -72,4 +70,18 @@ $selector-item-width: 10vw;
 .active-item {
     outline: 2px solid red;
     background-color: darkslategrey;
+}
+
+.object-count {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    left: $selector-item-width - 1vw;
+    top: -1vh;
+    background-color: red;
+    border-radius: 100px;
+    width: 1.5em;
+    aspect-ratio: 1 / 1;
+    text-align: center;
 }
