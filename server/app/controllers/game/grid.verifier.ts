@@ -24,7 +24,8 @@ type BfsContext = {
 };
 
 type InvalidReason = { code: string; detail?: string };
-type StartPoint = { row: number; col: number };
+type SpawnPoint = { row: number; col: number };
+type GameObjects = { spawn: SpawnPoint[] };
 
 function isTerrain(tile: number): boolean {
     return tile === TileType.Terrain;
@@ -120,12 +121,13 @@ export function validateTerrainAccessibility(grid: number[][]): { ok: boolean; u
 
 @Injectable()
 export class GridVerifier {
-    verify(grid: number[][], startPoints: StartPoint[]): InvalidReason[] {
+    verify(grid: number[][], objects?: Partial<GameObjects>): InvalidReason[] {
         const reasons: InvalidReason[] = [];
+        const spawnPoints = Array.isArray(objects?.spawn) ? objects.spawn : [];
 
         reasons.push(...this.verifyTerrainCoverage(grid));
-        reasons.push(...this.verifySpawns(grid, startPoints));
-        reasons.push(...this.verifyAccessibility(grid, startPoints));
+        reasons.push(...this.verifySpawns(grid, spawnPoints));
+        reasons.push(...this.verifyAccessibility(grid, spawnPoints));
 
         return reasons;
     }
@@ -146,10 +148,10 @@ export class GridVerifier {
         return [];
     }
 
-    private verifySpawns(grid: number[][], startPoints: StartPoint[]): InvalidReason[] {
+    private verifySpawns(grid: number[][], spawnPoints: SpawnPoint[]): InvalidReason[] {
         const reasons: InvalidReason[] = [];
 
-        const number = startPoints.length;
+        const number = spawnPoints.length;
         const MIN = 2;
         const MAX = 4;
 
@@ -158,7 +160,7 @@ export class GridVerifier {
         const size = grid.length;
         const seen = new Set<string>();
 
-        for (const sp of startPoints) {
+        for (const sp of spawnPoints) {
             if (sp.row < 0 || sp.col < 0 || sp.row >= size || sp.col >= size) {
                 reasons.push({ code: 'spawn_out_of_bounds', detail: `row=${sp.row}, col${sp.col}` });
             }
@@ -171,14 +173,14 @@ export class GridVerifier {
         return reasons;
     }
 
-    private verifyAccessibility(grid: number[][], startPoints: StartPoint[]): InvalidReason[] {
-        if (startPoints.length === 0) return [];
+    private verifyAccessibility(grid: number[][], spawnPoints: SpawnPoint[]): InvalidReason[] {
+        if (spawnPoints.length === 0) return [];
 
         const size = grid.length;
         const walkable = (r: number, c: number) => grid[r][c] !== 2;
 
         // Choisis un spawn valide comme point de départ BFS
-        const start = startPoints.find((sp) => sp.row >= 0 && sp.col >= 0 && sp.row < size && sp.col < size);
+        const start = spawnPoints.find((sp) => sp.row >= 0 && sp.col >= 0 && sp.row < size && sp.col < size);
         if (!start) return [];
 
         if (!walkable(start.row, start.col)) {

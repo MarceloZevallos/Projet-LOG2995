@@ -1,18 +1,7 @@
 import { Component, computed, effect, HostListener, inject, signal } from '@angular/core';
+import { MAX_TIME } from '@app/constants/consts';
+import { MouseService } from '@app/services/mouse.service';
 import { TimeService } from '@app/services/time.service';
-
-// TODO : Avoir un fichier séparé pour les constantes!
-export const DEFAULT_WIDTH = 200;
-export const DEFAULT_HEIGHT = 200;
-
-// TODO : Déplacer ça dans un fichier séparé accessible par tous
-export enum MouseButton {
-    Left = 0,
-    Middle = 1,
-    Right = 2,
-    Back = 3,
-    Forward = 4,
-}
 
 @Component({
     selector: 'app-play-area',
@@ -23,7 +12,6 @@ export class PlayAreaComponent {
     buttonPressed = '';
     formattedTime = computed(() => {
         const time = this.timeService.time();
-        const MAX_TIME = 60;
         const minutes = Math.floor(time / MAX_TIME)
             .toString()
             .padStart(2, '0');
@@ -34,9 +22,10 @@ export class PlayAreaComponent {
 
     private readonly timer = 5;
 
-    // Injection de dépendance hors du constructeur
-    // Équivalent à constructor(priate readonly timeService: TimeService)
+    // Injection de dependance hors du constructeur
+    // Equivalent a constructor(priate readonly timeService: TimeService)
     private readonly timeService: TimeService = inject(TimeService);
+    private readonly mouseService: MouseService = inject(MouseService);
 
     constructor() {
         effect(() => {
@@ -49,9 +38,8 @@ export class PlayAreaComponent {
         this.buttonPressed = event.key;
     }
 
-    // TODO : déplacer ceci dans un service de gestion de la souris!
     mouseHitDetect(event: MouseEvent) {
-        if (event.button === MouseButton.Left) {
+        if (this.mouseService.isLeftClick(event)) {
             this.timeService.startTimer(this.timer);
         }
     }

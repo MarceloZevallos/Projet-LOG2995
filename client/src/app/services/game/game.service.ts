@@ -15,7 +15,6 @@ export class GameService {
     constructor(private readonly http: HttpClient,
     ) {}
 
-    // le prof utilise pipe ? cest quoi ?
     getAllGames(): Observable<Game[]> {
         return this.http.get<Game[]>(`${this.baseUrl}/games`);
     }

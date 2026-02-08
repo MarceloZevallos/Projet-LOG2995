@@ -1,16 +1,13 @@
 import { Cell } from '@app/classes/cell';
+import { LARGE_SIZE, MEDIUM_SIZE, SMALL_SIZE } from '@app/constants/consts';
 
-export const SMALL_SIZE = 10;
-export const MEDIUM_SIZE = 15;
-export const LARGE_SIZE = 20;
+export type SizeKey = 'Small' | 'Medium' | 'Large';
 
-export enum SIZES {
-    'Small' = 10,
-    'Medium' = 15,
-    'Large' = 20
-}
-
-export type SizeKey = keyof typeof SIZES;
+export const SIZES = new Map<SizeKey, number>([
+    ['Small', SMALL_SIZE],
+    ['Medium', MEDIUM_SIZE],
+    ['Large', LARGE_SIZE],
+]);
 
 export class Grid {
     cells: Cell[][];
@@ -22,7 +19,7 @@ export class Grid {
     }
 
     private initCellsBySize(size: SizeKey): Cell[][] {
-        const nRows = SIZES[size] ?? 0;
+        const nRows = SIZES.get(size) ?? 0;
         return this.initCells(nRows);
     }
 

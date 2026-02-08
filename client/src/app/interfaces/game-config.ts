@@ -1,3 +1,5 @@
+import { LARGE_SIZE, MEDIUM_SIZE, SMALL_SIZE } from '@app/constants/consts';
+
 export interface GameConfig {
     mode: 'classic' | 'ctf';
     size: 'Small' | 'Medium' | 'Large';
@@ -15,23 +17,23 @@ export interface GameSize {
 export const GAME_SIZES: Record<string, GameSize> = {
     small: {
         name: 'Petit',
-        gridSize: 10,
+        gridSize: SMALL_SIZE,
         maxPlayers: 2,
         minPlayers: 2,
-        cells: 100,
+        cells: SMALL_SIZE * SMALL_SIZE,
     },
     medium: {
         name: 'Moyen',
-        gridSize: 15,
+        gridSize: MEDIUM_SIZE,
         maxPlayers: 4,
         minPlayers: 2,
-        cells: 225,
+        cells: MEDIUM_SIZE * MEDIUM_SIZE,
     },
     large: {
         name: 'Grand',
-        gridSize: 20,
+        gridSize: LARGE_SIZE,
         maxPlayers: 6,
         minPlayers: 2,
-        cells: 400,
+        cells: LARGE_SIZE * LARGE_SIZE,
     },
 };

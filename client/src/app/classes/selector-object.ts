@@ -4,11 +4,15 @@ import { Cell } from './cell';
 import { SizeKey } from './grid';
 import { SPAWN } from '@app/interfaces/board-payload';
 
-export enum SpawnAmounts {
-    'Small' = 2,
-    'Medium' = 4,
-    'Large' = 6,
-}
+const SPAWN_AMOUNT_SMALL = 2;
+const SPAWN_AMOUNT_MEDIUM = SPAWN_AMOUNT_SMALL + SPAWN_AMOUNT_SMALL;
+const SPAWN_AMOUNT_LARGE = SPAWN_AMOUNT_SMALL + SPAWN_AMOUNT_MEDIUM;
+
+export const SPAWN_AMOUNTS = new Map<SizeKey, number>([
+    ['Small', SPAWN_AMOUNT_SMALL],
+    ['Medium', SPAWN_AMOUNT_MEDIUM],
+    ['Large', SPAWN_AMOUNT_LARGE],
+]);
 
 export class SelectorObject implements SelectorItem {
     path: string;
@@ -27,7 +31,7 @@ export class SelectorObject implements SelectorItem {
         this.isActive = false;
         this.placedAmount = 0;
         if (texture === SPAWN)
-            this.maxAmount = SpawnAmounts[gridSize];
+            this.maxAmount = SPAWN_AMOUNTS.get(gridSize) ?? 0;
     }
 
     apply(cell: Cell): void {

@@ -1,7 +1,7 @@
-import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { GameService } from '@app/services/game/game.service';
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Response } from 'express';
@@ -21,7 +21,9 @@ const makeCreateGameDto = (o: Partial<CreateGameDto> = {}): CreateGameDto => ({
     isHidden: true,
     listIndex: 0,
     lastModified: new Date(),
-    startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    objects: {
+        spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    },
     previewImage: '',
     ...o,
 });
