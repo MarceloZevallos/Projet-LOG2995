@@ -43,8 +43,9 @@
 
 .game-header {
     display: flex;
-    gap: 20px;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
     justify-content: center;
 }
 
@@ -53,12 +54,19 @@
     height: auto;
 }
 
+.game-preview-image {
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 1.5px solid black;
+}
+
 .game-grid {
     display: grid;
     background: black;
     aspect-ratio: 1;
     border: 1.5px solid black;
-    margin: 0 auto;
 }
 
 .grid-square {

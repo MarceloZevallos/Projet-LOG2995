@@ -11,10 +11,7 @@
 
                 <div class="game-header">
                     <h3>{{ game.name }}</h3>
-                    <div class="game-grid tooltip-sibling"
-                        [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'" [title]="game.description">
-                        <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
-                    </div>
+                    <img [src]="game.previewImage" [alt]="game.name + ' preview'" class="game-preview-image">
                     <div class="sub-content-zone tooltip">
                         <h4>Description: </h4>
                         <p>{{ game.description }}</p>

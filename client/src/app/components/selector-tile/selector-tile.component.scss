@@ -34,7 +34,7 @@ $selector-item-width: 6vw;
     justify-content: center;
 }
 
-.selector-item:hover .item-description {
+.selector-item:hover .item-description:not(:hover) {
     opacity: 1;
     visibility: visible;
     transition: opacity 0.5s ease-in-out;

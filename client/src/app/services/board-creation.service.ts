@@ -45,7 +45,7 @@ export class BoardCreationService {
         };
     }
 
-    setCreatedGame(game: Game): void {
+    setCreatedGame(game: Game | null): void {
         this.createdGame = game;
     }
 

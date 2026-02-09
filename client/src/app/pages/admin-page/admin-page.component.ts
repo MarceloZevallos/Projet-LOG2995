@@ -2,7 +2,6 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { CONFLICT, NOT_FOUND } from '@app/constants/consts';
 import { AdminSocketService } from '@app/services/admin-socket.service';
 import { GameService } from '@app/services/game/game.service';
 import { GridUtilsService } from '@app/services/grid-utils.service';
@@ -25,19 +24,6 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     gameList = signal<Game[]>([]);
     length = signal<number>(0);
     private gamesUpdatedSubscription?: Subscription;
-
-    newGame: Game = {
-        name: '',
-        description: '',
-        size: 10,
-        mode: 1,
-        grid: [[]],
-        isHidden: false,
-        lastModified: new Date(0),
-        listIndex: 0,
-        objects: { spawn: [] },
-        previewImage: '',
-    };
 
     ngOnInit(): void {
         this.loadGames();
@@ -81,28 +67,23 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     }
 
     deleteGame(game: Game): void {
-        const confirmation = confirm(`Etes-vous sur de vouloir supprimer le jeu "${game.name}" ?`);
+        const confirmation = confirm(`Êtes-vous sûr de vouloir supprimer le jeu "${game.name}" ?`);
         if (confirmation) {
+
             this.gameService.deleteGame(game).subscribe({
+
                 next: () => {
                     this.gameList.set(this.gameList().filter(g => g._id !== game._id));
                     this.length.set(this.gameList().length);
                 },
-                error: (error) => {
-                    if (error?.status === NOT_FOUND) {
-                        alert('Jeu introuvable. Rafraichis la liste et reessaie.');
-                        return;
-                    }
-                    if (error?.status === CONFLICT) {
-                        alert('Suppression impossible: le jeu est en cours d\'utilisation.');
-                        return;
-                    }
-                    alert('Impossible de supprimer le jeu. Verifie ta connexion et reessaie.');
+                error: () => {
+                    return;
                 },
+
             });
+
         }
     }
-
     openCreateGameForm(): void {
         this.router.navigate(['/administrator/game-creation']);
     }

@@ -13,6 +13,6 @@ export interface Game {
     isHidden: boolean;
     _id?: string;
     lastModified: Date;
-    objects: GameObjects;
+    objects?: GameObjects;
     previewImage: string;
 }
