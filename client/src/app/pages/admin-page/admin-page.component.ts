@@ -1,4 +1,4 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -85,7 +85,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         }
     }
     openCreateGameForm(): void {
-        this.router.navigate(['/administrator/game-creation']);
+        this.router.navigate(['/board-creation']);
     }
 
     goToHome(): void {
