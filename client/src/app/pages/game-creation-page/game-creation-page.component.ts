@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -24,7 +24,7 @@ import { Game } from '@common/game';
     styleUrls: ['./game-creation-page.component.scss'],
     imports: [CommonModule, ReactiveFormsModule, RouterLink],
 })
-export class GameCreationPageComponent {
+export class GameCreationPageComponent implements OnInit {
     private readonly fb = inject(FormBuilder);
     private readonly gameService = inject(GameService);
 
@@ -89,10 +89,10 @@ export class GameCreationPageComponent {
         form.get(DiceType.DEFENSE)?.valueChanges.subscribe(() => {
             this.updateDice(DiceType.DEFENSE);
         });
+    }
 
-        effect(() => {
-            this.loadGames();
-        });
+    ngOnInit(): void {
+        this.loadGames();
     }
 
     loadGames(): void {

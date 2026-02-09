@@ -69,7 +69,7 @@ describe('GameCreationPageComponent', () => {
 
     describe('Form Initialization', () => {
         it('should initialize the character form with correct validators', () => {
-            expect(component.characterForm).toBeDefined();
+            expect(component.characterForm()).toBeDefined();
             expect(component.characterForm().get('name')).toBeDefined();
             expect(component.characterForm().get('avatar')).toBeDefined();
             expect(component.characterForm().get('bonusBase')).toBeDefined();
@@ -115,6 +115,7 @@ describe('GameCreationPageComponent', () => {
 
         it('should call loadGames on init', () => {
             spyOn(component, 'loadGames');
+            component.ngOnInit();
             expect(component.loadGames).toHaveBeenCalled();
         });
     });
@@ -124,14 +125,14 @@ describe('GameCreationPageComponent', () => {
             const visibleGames = mockGames.filter(game => !game.isHidden);
             gameServiceSpy.getVisibleGames.and.returnValue(of(visibleGames));
             component.loadGames();
-            expect(component.gameList).toEqual(visibleGames);
+            expect(component.gameList()).toEqual(visibleGames);
         });
 
         it('should handle error when loading games', () => {
             gameServiceSpy.getVisibleGames.and.returnValue(throwError(() => new Error('Error')));
             spyOn(console, 'error');
             component.loadGames();
-            expect(component.gameList).toEqual([]);
+            expect(component.gameList()).toEqual([]);
         });
     });
 
@@ -162,7 +163,7 @@ describe('GameCreationPageComponent', () => {
                 },
             };
 
-            expect(component.createdCharacter).toEqual(expectedCharacter);
+            expect(component.createdCharacter()).toEqual(expectedCharacter);
         });
 
         it('should create character when form is valid with speed bonus', () => {
@@ -191,7 +192,7 @@ describe('GameCreationPageComponent', () => {
                 },
             };
 
-            expect(component.createdCharacter).toEqual(expectedCharacter);
+            expect(component.createdCharacter()).toEqual(expectedCharacter);
         });
 
         it('should not create character when form is invalid', () => {
@@ -205,7 +206,7 @@ describe('GameCreationPageComponent', () => {
 
             component.createCharacter();
 
-            expect(component.createdCharacter).toBeNull();
+            expect(component.createdCharacter()).toBeNull();
         });
     });
 
@@ -281,14 +282,12 @@ describe('GameCreationPageComponent', () => {
     describe('calculateDiceStat', () => {
         it('should return correct stat for attack D4', () => {
             component.characterForm().patchValue({ attackDice: DiceOption.D4 });
-            expect(component.calculateDiceStat(DiceType.ATTACK)).toBe(`${BASE_ATTACK} + 
-                D4 (${BASE_ATTACK}-${BASE_ATTACK + DICE_D4})`);
+            expect(component.calculateDiceStat(DiceType.ATTACK)).toBe(`${BASE_ATTACK} + D4 (${BASE_ATTACK}-${BASE_ATTACK + DICE_D4})`);
         });
 
         it('should return correct stat for defense D6', () => {
             component.characterForm().patchValue({ defenseDice: DiceOption.D6 });
-            expect(component.calculateDiceStat(DiceType.DEFENSE)).toBe(`${BASE_DEFENSE} + 
-                D6 (${BASE_DEFENSE}-${BASE_DEFENSE + DICE_D6})`);
+            expect(component.calculateDiceStat(DiceType.DEFENSE)).toBe(`${BASE_DEFENSE} + D6 (${BASE_DEFENSE}-${BASE_DEFENSE + DICE_D6})`);
         });
 
         it('should return base value when dice is not set', () => {
@@ -323,20 +322,20 @@ describe('GameCreationPageComponent', () => {
 
     describe('Getters', () => {
         it('should return correct show flags', () => {
-            expect(component.showCreateCharacterForm).toBeFalsy();
-            expect(component.showGameList).toBeTruthy();
+            expect(component.showCreateCharacterForm()).toBeFalsy();
+            expect(component.showGameList()).toBeTruthy();
         });
 
         it('should return character form', () => {
-            expect(component.characterForm).toBeDefined();
+            expect(component.characterForm()).toBeDefined();
         });
 
         it('should return game list', () => {
-            expect(component.gameList).toEqual([]);
+            expect(component.gameList()).toEqual([]);
         });
 
         it('should return created character', () => {
-            expect(component.createdCharacter).toBeNull();
+            expect(component.createdCharacter()).toBeNull();
         });
     });
 });
