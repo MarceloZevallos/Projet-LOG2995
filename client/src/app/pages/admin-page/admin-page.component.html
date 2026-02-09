@@ -11,48 +11,53 @@
 
                 <div class="game-header">
                     <h3>{{ game.name }}</h3>
-                    <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
-                        [title]="game.description">
+                    <div class="game-grid tooltip-sibling"
+                        [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'" [title]="game.description">
                         <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
                     </div>
-                </div>
-                <div class="game-description">
-
-                    <div class="sub-content-zone">
+                    <div class="sub-content-zone tooltip">
                         <h4>Description: </h4>
                         <p>{{ game.description }}</p>
                     </div>
-                    <div class="sub-content-zone">
+                </div>
+
+
+                <div class="sub-content-zone">
+                    <div class="information">
                         <h4>Taille: </h4>
                         <p>{{ game.size }}</p>
                     </div>
-                    <div class="sub-content-zone">
+                    <div class="information">
                         <h4>Mode: </h4>
                         <p>{{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
                     </div>
-                    <div class="sub-content-zone">
+                    <div class="information">
                         <h4>Visibilité: </h4>
                         <p>{{ game.isHidden ? 'Caché' : 'Visible' }}</p>
                     </div>
-                    <div class="sub-content-zone">
-                        <h4>Date de dernière modification: </h4>
+                    <div class="information">
+                        <h4>Dernière modification: </h4>
                         <p>{{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
                     </div>
                 </div>
-            </div>
-            <div class="button-container">
-                <button (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
-                <button (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
-                <button (click)="enterEditionMode()">Éditer la partie</button>
-                <button (click)="deleteGame(game)">Supprimer</button>
-            </div>
-        </div>
 
-        <div class="game create-game-button">
-            <button class="btn-create" (click)="openCreateGameForm()">+ Créer un nouveau jeu</button>
-            <button type="button" class="btn-secondary" (click)="goToHome()">Retour</button>
+                <div class="game-buttons">
+                    <!-- <div class="button-container"> -->
+                    <button (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
+                    <button (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
+                    <button (click)="enterEditionMode()">Éditer la partie</button>
+                    <button (click)="deleteGame(game)">Supprimer</button>
+                    <!-- </div> -->
+                </div>
+            </div>
 
         </div>
+    </div>
+
+    <div class="game create-game-button">
+        <button class="btn-create" (click)="openCreateGameForm()">+ Créer un nouveau jeu</button>
+        <button type="button" class="btn-secondary" (click)="goToHome()">Retour</button>
+
     </div>
 </div>
 

@@ -235,7 +235,8 @@ input[type="radio"], input[type="Checkbox"] {
 
 .game-presentation {
     display: grid;
-    grid-template-columns: 2fr 3fr;
+    grid-template-columns: 1fr;
+    gap: 3vh;
     align-items: start;
 }
 
@@ -251,23 +252,9 @@ input[type="radio"], input[type="Checkbox"] {
 }
 
 .game-grid{
-    min-width: 300px;
-    max-width: 400px;
+    min-width: 10vw;
+    max-width: 15vw;
     width: 80%;
-}
-
-.game-description {
-    align-self: center;
-}
-
-
-
-
-@media screen and (max-width: 1000px) {
-    .game-presentation {
-        grid-template-columns: repeat(1, 1fr);
-
-    }
 }
 
 
@@ -276,4 +263,46 @@ input[type="radio"], input[type="Checkbox"] {
     justify-content: center;
     gap: 1rem;
     margin-top: 2rem;
+}
+
+
+.games-list {
+    display: grid block;
+    grid-template-columns: 1fr 1fr 1fr;
+    margin: 0 5vw;
+}
+
+
+
+.game-presentation > .sub-content-zone{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+}
+
+.game {
+    margin-bottom: 5vh;
+    padding-bottom: 3vh;
+    display: block;
+    padding: 2vh 2vw;
+}
+
+.tooltip {
+    position: absolute;
+    transform: translateY(-20vh);
+    height: 25ch;
+    border-color: #f1d279;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 1;
+}
+
+.tooltip-sibling:hover + .tooltip{
+    position: absolute;
+
+    opacity: 0.95;
+    visibility: visible;
 }

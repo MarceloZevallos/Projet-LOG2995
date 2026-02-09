@@ -19,25 +19,6 @@ $selector-item-width: 6vw;
     text-align: center;
 }
 
-.item-description {
-    width: 10vw;
-    height: 10vh;
-    background-color: brown;
-    position: absolute;
-    top: 5vh;
-    left: 10.5vw;
-    opacity: 0;
-    visibility: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.selector-item:hover .item-description {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.5s ease-in-out;
-}
 
 .hover {
     padding-top: 1em;
@@ -53,20 +34,13 @@ $selector-item-width: 6vw;
     cursor: pointer;
 }
 
-.description-arrow {
-    width: 1em;
-    height: 1em;
-    background-color: brown;
-    position: absolute;
-    top: 4vh;
-    left: -0.5vw;
-    transform: rotate(45deg);
-}
-
-.item-description p {
-    margin: 0 1vw;
-}
 
 .active-item {
     outline: 2px solid gold;
+}
+
+.tooltip {
+    width: 10vw;
+    height: 10vh;
+    transform: translateY(-10vh);
 }
