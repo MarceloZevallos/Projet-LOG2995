@@ -1,81 +1,80 @@
 <div class="container">
     <h1>Création de Partie</h1>
-    <div *ngIf="showGameList()">
-        <div class="header-actions">
-            <p>Nombre de jeux : {{ gameList().length }}</p>
-        </div>
-
-        <div class="games-list">
-            <div class="game content-zone" *ngFor="let game of gameList()">
-
-                <div class="game-presentation">
-
-
-                    <div class="game-header">
-                        <h3>{{ game.name }}</h3>
-                        <div class="game-grid tooltip-sibling"
-                            [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'" [title]="game.description">
-                            <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
-                        </div>
-                        <div class="sub-content-zone tooltip">
-                            <h4>Description: </h4>
-                            <p>{{ game.description }}</p>
-                        </div>
-                    </div>
-
-                    <div class="sub-content-zone">
-                        <div class="information">
-                            <h4>Taille: </h4>
-                            <p>{{ game.size }}</p>
-                        </div>
-                        <div class="information">
-                            <h4>Mode: </h4>
-                            <p>{{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
-                        </div>
-                        <div class="information">
-                            <h4>Dernière modification: </h4>
-                            <p>{{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
-                        </div>
-                    </div>
-                    <button class="btn-create" (click)="createGameCreationForm(game)"> + Créer une nouvelle
-                        partie</button>
-                </div>
-
-
-
-
-            </div>
-
-        </div>
-        <div class="bottom-buttons">
-            <button type=" button" routerLink=" /home">Retour</button>
-        </div>
-
+    @if (showGameList()) {
+    <div class="header-actions">
+        <p>Nombre de jeux : {{ gameList().length }}</p>
     </div>
 
-    <form [formGroup]="characterForm()" (submit)="createCharacter()" *ngIf="showCreateCharacterForm()">
+    <div class="games-list">
+        @for (game of gameList(); track game) {
+        <div class="game content-zone">
+
+            <div class="game-presentation">
+
+
+                <div class="game-header">
+                    <h3>{{ game.name }}</h3>
+                    <img [src]="game.previewImage" [alt]="game.name + ' preview'" class="game-preview-image">
+                    <div class="sub-content-zone tooltip">
+                        <h4>Description: </h4>
+                        <p>{{ game.description }}</p>
+                    </div>
+                </div>
+
+                <div class="sub-content-zone">
+                    <div class="information">
+                        <h4>Taille: </h4>
+                        <p>{{ game.size }}</p>
+                    </div>
+                    <div class="information">
+                        <h4>Mode: </h4>
+                        <p>{{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
+                    </div>
+                    <div class="information">
+                        <h4>Dernière modification: </h4>
+                        <p>{{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
+                    </div>
+                </div>
+                <button class="btn-create" (click)="createGameCreationForm(game)">
+                    <label>+ Créer une</label>
+                    <label for=""> nouvelle partie</label> </button>
+            </div>
+        </div>
+        }
+
+    </div>
+    <div class="bottom-buttons">
+        <button type=" button" routerLink=" /home">Retour</button>
+    </div>
+
+    }
+
+    @if (showCreateCharacterForm()) {
+    <form [formGroup]="characterForm()" (submit)="createCharacter()">
 
         <div class="avatar-name">
-            <label *ngIf="characterForm().get('name')?.invalid && characterForm().get('name')?.value"
-                id="name-check-message">Nom invalide
+            @if (characterForm().get('name')?.invalid && characterForm().get('name')?.value) {
+            <label id="name-check-message">Le nom doit contenir un minimum de 2 charctères
             </label>
+            }
             <label for="name">Nom:
                 <input type="text" id="name" name="name" required formControlName="name" maxlength="32" />
             </label>
         </div>
 
-
-
         <div class="avatar-selection">
             <div class="content-zone">
                 <h3>Choisir un avatar:</h3>
                 <div class="avatar-grid">
-                    <div class="avatar-option" *ngFor="let avatar of avatars; let i = index">
-                        <input type="radio" [id]="'avatar-' + i" [value]="avatar" formControlName="avatar" required />
-                        <label [for]="'avatar-' + i">
-                            <img [src]="avatar" [alt]="'Avatar ' + (i + 1)" />
+                    @for (avatar of avatars; track $index) {
+                    <div class="avatar-option">
+                        <input type="radio" [id]="'avatar-' + $index" [value]="avatar" formControlName="avatar"
+                            required />
+                        <label [for]="'avatar-' + $index">
+                            <img [src]="avatar" [alt]="'Avatar ' + ($index + 1)" />
                         </label>
                     </div>
+                    }
                 </div>
             </div>
 
@@ -124,11 +123,7 @@
                         </div>
 
                     </div>
-
-
-
                 </div>
-
 
                 <div class="content-zone attributes-preview">
                     <div class="sub-content-zone">
@@ -169,8 +164,6 @@
 
 
         </div>
-
-
-
     </form>
+    }
 </div>
