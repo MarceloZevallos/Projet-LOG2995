@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
+import { MIN_SPAWNS } from '@app/constants/consts';
 import { GAME_SIZES } from '@app/interfaces/game-config';
 import { GameState } from '@app/interfaces/game-state';
 import { BoardCreationService } from '@app/services/board-creation.service';
@@ -114,14 +115,13 @@ export class GameEditorComponent implements OnInit {
             return { isValid: false, message: 'L\'état du jeu est invalide.' };
         }
 
-        const minSpawns = 2;
         const maxSpawns = this.gameState.maxSpawns;
         const currentSpawns = this.gameState.spawnCount;
 
-        if (currentSpawns < minSpawns) {
+        if (currentSpawns < MIN_SPAWNS) {
             return {
                 isValid: false,
-                message: `Vous devez placer au minimum ${minSpawns} points de départ (actuellement ${currentSpawns}).`,
+                message: `Vous devez placer au minimum ${MIN_SPAWNS} points de départ (actuellement ${currentSpawns}).`,
             };
         }
 

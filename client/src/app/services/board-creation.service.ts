@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { GAME_SIZES, GameConfig } from '@app/interfaces/game-config';
 import { GameState } from '@app/interfaces/game-state';
+import { Game } from '@common/game';
 
 @Injectable({ providedIn: 'root' })
 export class BoardCreationService {
     private newGameConfig: GameConfig | null = null;
     private existingGameState: GameState | null = null;
+    private createdGame: Game | null = null;
 
     setNewGameConfig(config: GameConfig): void {
         this.newGameConfig = config;
@@ -41,5 +43,13 @@ export class BoardCreationService {
             spawnCount: 2,
             maxSpawns: 2,
         };
+    }
+
+    setCreatedGame(game: Game): void {
+        this.createdGame = game;
+    }
+
+    getCreatedGame(): Game | null {
+        return this.createdGame;
     }
 }

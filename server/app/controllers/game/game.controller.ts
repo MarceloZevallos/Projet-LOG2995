@@ -1,3 +1,5 @@
+import { GridVerifier } from '@app/controllers/game/grid.verifier';
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { UpdateGameDto, UpdateVisibilityDto } from '@app/model/dto/game/update-game.dto';
@@ -5,12 +7,16 @@ import { GameService } from '@app/services/game/game.service';
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Patch, Post, Put, Res } from '@nestjs/common';
 import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
-import { validateTerrainCoverage } from './grid.verifier';
+import { validateTerrainAccessibility, validateTerrainCoverage } from './grid.verifier';
+
 
 @ApiTags('Games')
 @Controller('games')
 export class GameController {
-    constructor(private readonly gamesService: GameService) {}
+    constructor(private readonly gamesService: GameService,
+        private readonly gridVerifier: GridVerifier,
+        private readonly adminGateway: AdminGateway,
+    ) {}
 
     @ApiOkResponse({
         description: 'Returns all games',
@@ -61,7 +67,7 @@ export class GameController {
             const reasons: { code: string; details?: string }[] = [];
 
             if (gameDto.grid) {
-                const result = await validateTerrainCoverage(gameDto.grid);
+                const result = validateTerrainCoverage(gameDto.grid);
                 if (!result.ok) {
                     const PERCENTAGE_NUMBER = 100;
                     reasons.push({
@@ -77,6 +83,7 @@ export class GameController {
             }
 
             const updated = await this.gamesService.modifyGame(id, gameDto);
+            this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.OK).json(updated);
         } catch (error) {
             if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
@@ -95,8 +102,8 @@ export class GameController {
         try {
             const reasons: { code: string; details?: string }[] = [];
 
-            /*if (gameDto.grid) {
-                const result = await validateTerrainCoverage(gameDto.grid);
+            if (gameDto.grid) {
+                const result = validateTerrainCoverage(gameDto.grid);
                 const access = validateTerrainAccessibility(gameDto.grid);
 
                 if (!result.ok) {
@@ -109,19 +116,20 @@ export class GameController {
                 }
 
                 if (!access.ok) {
+                    const sampleText = access.sample?.map((s) => `(${s.r},${s.c})`).join(', ') ?? 'n/a';
                     reasons.push({
                         code: 'INACCESSIBLE_TERRAIN',
-                        details: `${access.unreachableCount} tuiles terrain inaccessibles 
-                        (ex: ${access.sample?.map((s) => `(${s.r},${s.c})`).join(', ') ?? 'n/a'})`,
+                        details: `${access.unreachableCount} tuiles terrain inaccessibles (ex: ${sampleText})`,
                     });
                 }
-            }*/
+            }
 
             if (reasons.length > 0) {
                 return response.status(HttpStatus.BAD_REQUEST).json({ message: 'GAME_INVALID', reasons });
             }
 
             const created = await this.gamesService.addGame(gameDto);
+            this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.CREATED).json(created);
         } catch (error) {
             if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
@@ -140,6 +148,7 @@ export class GameController {
     async modifyVisibility(@Param('id') id: string, @Body() visibilityDto: UpdateVisibilityDto, @Res() response: Response) {
         try {
             const game = await this.gamesService.setVisibility(id, visibilityDto.isHidden);
+            this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.OK).json(game);
         } catch (error) {
             if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
@@ -157,6 +166,7 @@ export class GameController {
     async deleteGame(@Param('id') id: string, @Res() response: Response) {
         try {
             await this.gamesService.deleteGame(id);
+            this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.OK).send();
         } catch (error) {
             if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));

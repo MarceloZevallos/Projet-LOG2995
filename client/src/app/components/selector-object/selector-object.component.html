@@ -1,6 +1,7 @@
 <div class="selector-item" (click)="onClick()" [class.active-item]="item.isActive">
+    <div class="object-count">{{item.maxAmount - item.placedAmount}}</div>
     <div class="hover">
-        <img [src]="item.path" [alt]="item.textureDisplay">
+        <img [src]="item.path" [alt]="item.textureDisplay" draggable="false">
         <p>{{item.textureDisplay}}</p>
     </div>
     <div class="item-description">

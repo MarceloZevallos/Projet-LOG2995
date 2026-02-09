@@ -1,24 +1,28 @@
-<div class="main-container">
-    <header>
-        <div>Logo</div>
-        <h2 class="page-name">Vue d'edition</h2>
-    </header>
+<div class="main-container" (contextmenu)="preventContext($event)">
     <div class="editor-container">
-        <div class="input-container">
+        <form class="input-container" [formGroup]="metaForm">
             <h3>Informations de la partie</h3>
+
             <div class="name-container">
                 <label for="name">Nom : </label>
-                <input class="name-input" id="name" placeholder="Entrer...">
+                <input class="name-input" id="name" placeholder="Entrer..." formControlName="name" maxlength="20">
             </div>
+
             <div class="description-container">
                 <label for="description">Description : </label>
-                <textarea class="description-input" id="description" name="name" placeholder="Entrer..."></textarea>
+                <textarea class="description-input" id="description" placeholder="Entrer..." formControlName="description" maxlength="200"></textarea>
             </div>
-            <button type="submit" class="save-button">Sauvegarder</button>
-            <button type="reset" class="reset-button" (click)="resetBoard()">Reinitialiser</button>
-        </div>
-        <app-editor-selector (itemClicked)="onItemClick($event)" [items]="tiles" [title]="'Selecteur de tuile'"></app-editor-selector>
-        <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid"></app-editor-grid>
-        <app-editor-selector (itemClicked)="onItemClick($event)" [items]="objects" [title]="'Selecteur d\'objet'"></app-editor-selector>
+
+            <button type="button" class="save-button" [disabled]="isSaving" (click)="saveGame()">Sauvegarder</button>
+            <button type="button" class="reset-button" [disabled]="isSaving" (click)="resetBoard()">Reinitialiser</button>
+        </form>
+
+        <app-editor-selector (itemClicked)="onItemClick($event)" [items]="tiles"
+            [title]="'Selecteur de tuile'"></app-editor-selector>
+
+        <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid" (cellMouseEnter)="onCellMouseEnter($event)" (cellUnclicked)="onCellUnclick()"></app-editor-grid>
+
+        <app-editor-selector (itemClicked)="onItemClick($event)" [items]="objects"
+            [title]="'Selecteur d\'objet'"></app-editor-selector>
     </div>
 </div>

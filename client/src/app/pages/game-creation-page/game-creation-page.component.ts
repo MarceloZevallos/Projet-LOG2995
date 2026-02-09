@@ -22,7 +22,6 @@ import { Game } from '@common/game';
     selector: 'app-game-creation-page',
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
-    standalone: true,
     imports: [CommonModule, ReactiveFormsModule, RouterLink],
 })
 export class GameCreationPageComponent {

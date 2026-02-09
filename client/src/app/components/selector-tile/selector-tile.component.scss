@@ -10,6 +10,7 @@ $selector-item-width: 10vw;
     position: relative;
     margin-bottom: 2.5vh;
     z-index: 1;
+    user-select: none;
 }
 
 .selector-item img {
@@ -35,7 +36,7 @@ $selector-item-width: 10vw;
     justify-content: center;
 }
 
-.selector-item:hover .item-description {
+.selector-item:hover .item-description:not(:hover) {
     opacity: 1;
     visibility: visible;
     transition: opacity 0.5s ease-in-out;

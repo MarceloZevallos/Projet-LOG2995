@@ -12,7 +12,8 @@ import { environment } from 'src/environments/environment';
 export class GameService {
     private readonly baseUrl: string = environment.serverUrl;
 
-    constructor(private readonly http: HttpClient) {}
+    constructor(private readonly http: HttpClient,
+    ) {}
 
     getAllGames(): Observable<Game[]> {
         return this.http.get<Game[]>(`${this.baseUrl}/games`);
@@ -35,5 +36,9 @@ export class GameService {
 
     createGame(gameData: Partial<Game>): Observable<Game> {
         return this.http.post<Game>(`${this.baseUrl}/games`, gameData);
+    }
+
+    updateGame(gameId: string, gameData: Partial<Game>): Observable<Game> {
+        return this.http.put<Game>(`${this.baseUrl}/games/${gameId}`, gameData);
     }
 }
