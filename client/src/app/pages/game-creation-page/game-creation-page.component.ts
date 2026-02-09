@@ -13,7 +13,7 @@ import {
     DiceOption,
     DiceType, MAX_NAME_LENGTH,
     RANDOM_THRESHOLD,
-} from '@app/constant';
+} from '@app/constants/game-creation-page.constants';
 import { GameService } from '@app/services/game/game.service';
 import { Character } from '@common/character';
 import { Game } from '@common/game';

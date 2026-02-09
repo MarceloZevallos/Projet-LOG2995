@@ -9,7 +9,7 @@ import {
     DICE_D4, DICE_D6,
     DiceOption,
     DiceType, MAX_NAME_LENGTH,
-} from '@app/constant';
+} from '@app/constants/game-creation-page.constants';
 import { GameService } from '@app/services/game/game.service';
 import { Character } from '@common/character';
 import { Game } from '@common/game';
@@ -31,6 +31,8 @@ describe('GameCreationPageComponent', () => {
             listIndex: 0,
             isHidden: false,
             lastModified: new Date(),
+            objects: { spawn: [] },
+            previewImage: '',
         },
         {
             name: 'Test Game 2',
@@ -41,6 +43,8 @@ describe('GameCreationPageComponent', () => {
             listIndex: 1,
             isHidden: true,
             lastModified: new Date(),
+            objects: { spawn: [] },
+            previewImage: '',
         },
     ];
 
