@@ -1,3 +1,7 @@
+export type GridCoord = { row: number; col: number };
+export type GameObjects = {
+    spawn: GridCoord[];
+};
 export interface Game {
     name: string;
     description: string;
@@ -9,4 +13,6 @@ export interface Game {
     isHidden: boolean;
     _id?: string;
     lastModified: Date;
+    objects: GameObjects;
+    previewImage: string;
 }

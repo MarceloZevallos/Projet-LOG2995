@@ -1,39 +1,49 @@
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { GameService } from '@app/services/game/game.service';
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { Response } from 'express';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { GameController } from './game.controller';
 import * as gridVerifier from './grid.verifier';
+import { GridVerifier } from './grid.verifier';
+
 
 const makeCreateGameDto = (o: Partial<CreateGameDto> = {}): CreateGameDto => ({
     name: 'Test game',
-    description: 'Test description',
-    size: 2,
-    mode: 0,
-    grid: [
-        [0, 0],
-        [0, 0],
-    ],
+    description: 'desc',
+    size: 10,
+    mode: 1,
+    grid: [[1, 1], [1, 1]],
     isDeleted: false,
+    isHidden: true,
+    listIndex: 0,
+    lastModified: new Date(),
+    objects: {
+        spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    },
+    previewImage: '',
     ...o,
 });
+
 
 describe('GameController', () => {
     let controller: GameController;
     let gameService: SinonStubbedInstance<GameService>;
+    let mockNotifyGamesUpdated: jest.Mock;
 
     beforeEach(async () => {
         gameService = createStubInstance(GameService);
-        const module: TestingModule = await Test.createTestingModule({
+        mockNotifyGamesUpdated = jest.fn();
+
+        const module = await Test.createTestingModule({
             controllers: [GameController],
             providers: [
-                {
-                    provide: GameService,
-                    useValue: gameService,
-                },
+                { provide: GameService, useValue: gameService },
+                { provide: GridVerifier, useValue: { verify: () => [] } },
+                { provide: AdminGateway, useValue: { notifyGamesUpdated: mockNotifyGamesUpdated } },
             ],
         }).compile();
 
@@ -129,6 +139,7 @@ describe('GameController', () => {
         };
 
         await controller.addGame(makeCreateGameDto(), res);
+        expect(mockNotifyGamesUpdated).toHaveBeenCalled();
     });
 
     it('addGame() should return NOT_FOUND when service add the game', async () => {
@@ -229,7 +240,6 @@ describe('GameController', () => {
 
         res.send = (payload) => {
             expect(String(payload)).toContain('GAME_INVALID');
-            //expect(String(payload)).toContain('TERRAIN_COVERAGE_INSUFFICIENT');
             return res;
         };
 

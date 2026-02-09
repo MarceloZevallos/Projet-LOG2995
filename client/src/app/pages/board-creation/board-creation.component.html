@@ -27,10 +27,11 @@
                     <label class="size-option">
                         <input type="radio" name="gameSize" [(ngModel)]="selectedSize" [value]="size" />
 
-                        {{ gameSizes[size].name }}
-                        ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }},
-                        {{ gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs,
-                        {{ gameSizes[size].cells }} cases)
+                        {{ gameSizes[size.toLowerCase()].name }} ({{ gameSizes[size.toLowerCase()].gridSize }}x{{
+                        gameSizes[size.toLowerCase()].gridSize }}, {{
+                        gameSizes[size.toLowerCase()].minPlayers }}-{{ gameSizes[size.toLowerCase()].maxPlayers }}
+                        joueurs, {{ gameSizes[size.toLowerCase()].cells }}
+                        cases)
                     </label>
                     }
                 </div>
@@ -68,12 +69,6 @@
     <div class="bottom-buttons">
         <button (click)="proceedToEditor()">
             Créer nouveau jeu
-        </button>
-        <button (click)="loadExistingGame()">
-            Charger jeu existant
-        </button>
-        <button type="button" class="btn-secondary" routerLink="/home">
-            Retour
         </button>
     </div>
 </div>

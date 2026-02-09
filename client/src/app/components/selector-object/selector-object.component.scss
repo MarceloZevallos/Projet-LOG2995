@@ -19,7 +19,7 @@ $selector-item-width: 6vw;
 }
 
 
-.selector-item:hover .item-description {
+.selector-item:hover .item-description:not(:hover) {
     opacity: 1;
     visibility: visible;
     transition: opacity 0.5s ease-in-out;
@@ -51,4 +51,18 @@ $selector-item-width: 6vw;
     width: 10vw;
     height: 10vh;
     transform: translateY(-10vh);
+}
+
+.object-count {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    left: $selector-item-width - 1vw;
+    top: -1vh;
+    background-color: red;
+    border-radius: 100px;
+    width: 1.5em;
+    aspect-ratio: 1 / 1;
+    text-align: center;
 }

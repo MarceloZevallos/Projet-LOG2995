@@ -1,24 +1,29 @@
-<div class="main-container">
+<div class="main-container" (contextmenu)="preventContext($event)">
     <h1>Informations de la partie</h1>
     <div class="grid-container">
-        <div class="content-zone input-container">
+        <form class="content-zone input-container" [formGroup]="metaForm">
 
             <div class="name-container">
                 <h3>Nom : </h3>
-                <input class="name-input" id="name" placeholder="Entrer..." maxlength="32">
+                <input class="name-input" id="name" placeholder="Entrer..." formControlName="name" maxlength="20">
             </div>
+
             <div class="description-container">
                 <h3>Description : </h3>
-                <textarea class="description-input" id="description" name="name" placeholder="Entrer..."></textarea>
+                <textarea class="description-input" id="description" name="name" placeholder="Entrer..."
+                    formControlName="description" maxlength="200"></textarea>
             </div>
             <div class="bottom-buttons">
 
-                <button type="submit" class="save-button">Sauvegarder</button>
-                <button type="reset" class="reset-button" (click)="resetBoard()">Reinitialiser</button>
+                <button type="submit" class="save-button" [disabled]="isSaving"
+                    (click)="saveGame()">Sauvegarder</button>
+                <button type="reset" class="reset-button" [disabled]="isSaving"
+                    (click)="resetBoard()">Reinitialiser</button>
             </div>
-        </div>
+        </form>
 
-        <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid"></app-editor-grid>
+        <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid" (cellMouseEnter)="onCellMouseEnter($event)"
+            (cellUnclicked)="onCellUnclick()"></app-editor-grid>
 
         <div class="selectors-container">
 
@@ -29,7 +34,7 @@
                 [title]="'Selecteur d\'objet'"></app-editor-selector>
         </div>
     </div>
-    <button class="button" routerLink="/board-creation">Retour</button>
+    <button class="button" routerLink="/home">Retour</button>
 
 
 </div>

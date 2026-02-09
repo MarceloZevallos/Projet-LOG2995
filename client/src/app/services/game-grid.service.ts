@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
+import { GameGrid, GameState, TileType } from '@app/interfaces/grid-config';
 import { BehaviorSubject } from 'rxjs';
-import { GameGrid, GameState, TileType } from '@app/interfaces/game-state';
 
 @Injectable({
     providedIn: 'root',

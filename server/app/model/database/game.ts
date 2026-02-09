@@ -12,7 +12,7 @@ export type GameDocument = Game & Document
 @Schema()
 export class Game implements GameInterface {
     @ApiProperty()
-    @Prop({ required: true, unique: true, index: true })
+    @Prop({ required: true })
     name: string;
 
     @ApiProperty()
@@ -31,7 +31,15 @@ export class Game implements GameInterface {
     @Prop({ required: true })
     grid: number[][];
 
-    /* future objects (drapeau, personage, choses, etc);*/
+    @ApiProperty()
+    @Prop({
+        type: {
+            spawn: [{ row: Number, col: Number }],
+        },
+        default: { spawn: [] },
+        required: true,
+    })
+    objects: { spawn: { row: number; col: number }[]; };
 
     @ApiProperty()
     @Prop({ required: false, index: true })
@@ -54,7 +62,14 @@ export class Game implements GameInterface {
     @ApiProperty()
     @Prop()
     lastModified: Date;
+
+    @ApiProperty()
+    @Prop()
+    previewImage: string;
 }
 
 export const GAME_SCHEMA = SchemaFactory.createForClass(Game);
-GAME_SCHEMA.index({ name: 1 }, { unique: true });
+GAME_SCHEMA.index(
+    { name: 1 },
+    { unique: true, partialFilterExpression: { deletedAt: { $exists: false } } },
+);

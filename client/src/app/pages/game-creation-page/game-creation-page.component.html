@@ -1,12 +1,12 @@
 <div class="container">
     <h1>Création de Partie</h1>
-    <div *ngIf="showGameList">
+    <div *ngIf="showGameList()">
         <div class="header-actions">
-            <p>Nombre de jeux : {{ gameList.length }}</p>
+            <p>Nombre de jeux : {{ gameList().length }}</p>
         </div>
 
         <div class="games-list">
-            <div class="game content-zone" *ngFor="let game of gameList">
+            <div class="game content-zone" *ngFor="let game of gameList()">
 
                 <div class="game-presentation">
 
@@ -37,7 +37,8 @@
                             <p>{{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
                         </div>
                     </div>
-                    <button class="btn-create" (click)="createGameCreationForm()"> + Créer une nouvelle partie</button>
+                    <button class="btn-create" (click)="createGameCreationForm(game)"> + Créer une nouvelle
+                        partie</button>
                 </div>
 
 
@@ -52,10 +53,10 @@
 
     </div>
 
-    <form [formGroup]="characterForm" (submit)="createCharacter()" *ngIf="showCreateCharacterForm">
-        <!-- Nom -->
+    <form [formGroup]="characterForm()" (submit)="createCharacter()" *ngIf="showCreateCharacterForm()">
+
         <div class="avatar-name">
-            <label *ngIf="characterForm.get('name')?.invalid && characterForm.get('name')?.value"
+            <label *ngIf="characterForm().get('name')?.invalid && characterForm().get('name')?.value"
                 id="name-check-message">Nom invalide
             </label>
             <label for="name">Nom:
@@ -63,7 +64,7 @@
             </label>
         </div>
 
-        <!-- Sélection d'avatar -->
+
 
         <div class="avatar-selection">
             <div class="content-zone">
@@ -82,7 +83,7 @@
             <div class="avatar-stats">
                 <div class="avatar-stats-selectors content-zone">
 
-                    <!-- Bonus Vie ou Rapidité -->
+
                     <div class="sub-content-zone">
                         <h4>Bonus +2 (Vie ou Rapidité):</h4>
                         <div class="bonus">
@@ -100,7 +101,7 @@
 
                     </div>
 
-                    <!-- Attribution des dés -->
+
                     <div class="sub-content-zone">
                         <h4>Attribution des dés:</h4>
                         <div class="dices">
@@ -128,7 +129,7 @@
 
                 </div>
 
-                <!-- Aperçu des attributs -->
+
                 <div class="content-zone attributes-preview">
                     <div class="sub-content-zone">
                         <h3>Aperçu des attributs:</h3>
@@ -157,11 +158,11 @@
                     </div>
                 </div>
 
-                <!-- Boutons -->
+
                 <div class="button-group">
                     <button type="button" (click)="closeGameCreationForm()">Retour</button>
                     <button type="button" (click)="generateRandomCharacter()">Générer Personnage Aléatoire</button>
-                    <button type="submit" [disabled]="!characterForm.valid" routerLink="/waiting">Créer
+                    <button type="submit" [disabled]="!characterForm().valid" routerLink="/waiting">Créer
                         Personnage</button>
                 </div>
             </div>

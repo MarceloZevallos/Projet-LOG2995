@@ -1,18 +1,15 @@
-import { CourseController } from '@app/controllers/course/course.controller';
 import { DateController } from '@app/controllers/date/date.controller';
-import { ExampleController } from '@app/controllers/example/example.controller';
 import { GameController } from '@app/controllers/game/game.controller';
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { ChatGateway } from '@app/gateways/chat/chat.gateway';
-import { Course, courseSchema } from '@app/model/database/course';
 import { Game, GAME_SCHEMA } from '@app/model/database/game';
-import { CourseService } from '@app/services/course/course.service';
 
 import { DateService } from '@app/services/date/date.service';
-import { ExampleService } from '@app/services/example/example.service';
 import { GameService } from '@app/services/game/game.service';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { GridVerifier } from './controllers/game/grid.verifier';
 
 @Module({
     imports: [
@@ -25,11 +22,10 @@ import { MongooseModule } from '@nestjs/mongoose';
             }),
         }),
         MongooseModule.forFeature([
-            { name: Course.name, schema: courseSchema },
             { name: Game.name, schema: GAME_SCHEMA },
         ]),
     ],
-    controllers: [CourseController, DateController, ExampleController, GameController],
-    providers: [ChatGateway, CourseService, DateService, ExampleService, GameService, Logger],
+    controllers: [DateController, GameController],
+    providers: [AdminGateway, ChatGateway, DateService, GameService, Logger, GridVerifier],
 })
 export class AppModule {}
