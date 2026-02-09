@@ -19,6 +19,10 @@ export class GameService {
         return this.http.get<Game[]>(`${this.baseUrl}/games`);
     }
 
+    getVisibleGames(): Observable<Game[]> {
+        return this.http.get<Game[]>(`${this.baseUrl}/games/visible`);
+    }
+
     changeVisibility(game: Game): Observable<Game> {
         return this.http.patch<Game>(`${this.baseUrl}/games/${game._id}/visibility`,
             { isHidden: !game.isHidden },

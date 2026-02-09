@@ -2,11 +2,11 @@
 
     <h1>Administration des Jeux</h1>
     <div class="header-actions">
-        <p>Nombre de jeux : {{ gameList.length }}</p>
+        <p>Nombre de jeux : {{ length() }}</p>
     </div>
 
     <div class="games-list">
-        <div class="game" *ngFor="let game of gameList">
+        <div class="game" *ngFor="let game of gameList()">
             <div class="game-header">
                 <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
                     [title]="game.description">
