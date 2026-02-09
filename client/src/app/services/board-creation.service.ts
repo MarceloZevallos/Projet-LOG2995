@@ -4,6 +4,7 @@ import { GameState } from '@app/interfaces/game-state';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 import { Game } from '@common/game';
 
+
 @Injectable({ providedIn: 'root' })
 export class BoardCreationService {
     private newGameConfig: GameConfig | null = null;

@@ -18,9 +18,9 @@ import { GridService } from '@app/services/grid.service';
 import { SelectorService } from '@app/services/selector.service';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 
-import { GameService } from '@app/services/game/game.service';
-import { AppMaterialModule } from '@app/modules/material.module';
 import { MatDialog } from '@angular/material/dialog';
+import { AppMaterialModule } from '@app/modules/material.module';
+import { GameService } from '@app/services/game/game.service';
 
 type SpawnPoint = { row: number; col: number };
 

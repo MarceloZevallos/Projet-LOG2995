@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
 import { getSpawnLimitsByGridSize } from '@app/services/game/spawn-limits';
+import { Injectable } from '@nestjs/common';
 /*
  * Code crée par Marcelo servant à verfier des cas de la grille.
  * CE CODE CONSIDERE QUE LE GRID EST UN TABLEAU 2D DE INTEGER.
@@ -229,6 +229,8 @@ export class GridVerifier {
 
         return reasons;
     }
+
+
     private verifyAccessibility(grid: number[][], spawnPoints: SpawnPoint[]): InvalidReason[] {
         if (spawnPoints.length === 0) return [];
 
@@ -260,4 +262,3 @@ export class GridVerifier {
         return [];
     }
 }
-

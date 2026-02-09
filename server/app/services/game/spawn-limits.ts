@@ -1,4 +1,4 @@
-import { DEFAULT_SPAWN_LIMITS, SPAWN_LIMITS_BY_GRID_SIZE, SpawnLimits } from '@common/spawn-limits';
+import { SPAWN_LIMITS_BY_GRID_SIZE, SpawnLimits } from '@common/spawn-limits';
 
 const STANDARD_GRID_SIZES = Object.keys(SPAWN_LIMITS_BY_GRID_SIZE)
     .map(Number)
@@ -23,5 +23,5 @@ export const getSpawnLimitsByGridSize = (size: number): SpawnLimits => {
     if (exact) return exact;
 
     const nearest = getNearestStandardGridSize(size);
-    return SPAWN_LIMITS_BY_GRID_SIZE[nearest] ?? DEFAULT_SPAWN_LIMITS;
+    return SPAWN_LIMITS_BY_GRID_SIZE[nearest];
 };
