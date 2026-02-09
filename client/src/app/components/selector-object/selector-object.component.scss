@@ -44,7 +44,7 @@ $selector-item-width: 6vw;
 
 
 .active-item {
-    outline: 2px solid gold;
+    outline: 2px solid var(--color-primary);
 }
 
 .tooltip {

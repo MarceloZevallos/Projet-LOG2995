@@ -1,7 +1,7 @@
-import { Game as GameInterface} from '@common/game'
 import { GAME_NAME_MAX_LENGTH } from '@app/model/dto/game/game.dto.constants';
+import { Game as GameInterface } from '@common/game';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, isBoolean, IsInt, IsNotEmpty, IsNumber, IsString, MaxLength, Min } from 'class-validator';
+import { IsArray, IsInt, IsNotEmpty, IsNumber, IsString, MaxLength, Min } from 'class-validator';
 
 export class CreateGameDto implements GameInterface {
     @ApiProperty({ maxLength: GAME_NAME_MAX_LENGTH })

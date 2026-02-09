@@ -12,6 +12,32 @@
     box-sizing: border-box;
 }
 
+:root {
+
+    --color-primary: #f5cd38;
+    --color-accent-one:#ffb900;
+
+    --bg-high: rgba(90, 205, 254, 0.439);
+    --bg-middle: rgba(0,0,0,0);
+    --bg-low: rgba(90, 145, 246, 0.6);
+
+    --color-input-one:#e37400;
+    --color-input-two:#fd9800;
+    --color-input-three:#fd9900;
+    --color-input-disabled-one:rgba(245, 205, 56, 0.3);
+    --color-input-disabled-two:rgba(229, 180, 75, 0.7);
+
+    --color-container-bg:rgba(40, 37, 35, 0.6);
+    --color-sub-content-accent:#433425;
+    --color-sub-content-bg:rgba(40, 37, 35, 0.7);
+
+    --color-text-one:#e0dec1;
+    --color-text-two:#4A86B8;
+    --color-text-three:#385e7d;
+    --color-text-incorect:#a91515;
+
+}
+
 
 
 body {
@@ -33,9 +59,9 @@ body::before {
     z-index: -1;
     background-image:
     linear-gradient(
-        rgba(90, 205, 254, 0.439), 
-        rgba(0,0,0,0), 
-        rgba(90, 145, 246, 0.6)
+        var(--bg-high), 
+        var(--bg-middle), 
+        var(--bg-low)
     ),
     url(assets/background/background10.png);
 
@@ -53,7 +79,7 @@ h1 {
     text-align: center;
     font-size:350%;
     font-weight: bolder;
-    color: #f5cd38
+    color: var(--color-primary)
 }
 
 h3 {
@@ -68,7 +94,7 @@ h3,
 .team-members {
     font-size: 1.5rem;
     font-weight:lighter;
-    color:#f5cd38;
+    color:var(--color-primary)
 }
 
 input:not([type="radio"], [type="Checkbox"]),
@@ -76,15 +102,15 @@ select,
 button,
 textarea {
     text-align: center;
-    border: 2px solid #f5cd38;
-    background-image: 	linear-gradient(to right, #e37400, #fd9800);
+    border: 2px solid var(--color-primary);
+    background-image: 	linear-gradient(to right, var(--color-input-one), var(--color-input-two));
     
     white-space: nowrap;
     font-weight: bold;
     justify-self: center;
 
-    color: #4A86B8;
-    -webkit-text-stroke: 1px #385e7d;
+    color: var(--color-text-two);
+    -webkit-text-stroke: 1px var(--color-text-three);
     height: 40px;
     margin: 10px;
     width: max-content;
@@ -98,7 +124,7 @@ textarea {
 
 
 button:disabled, button:hover:disabled{
-    background-image: linear-gradient(to right, #d29346, #eac255);
+    background-image: linear-gradient(to right, var(--color-input-disabled-one), var(--color-input-disabled-two));
     transform: scale(1);
     cursor: default;
 }
@@ -112,17 +138,17 @@ input:valid,
 select:hover,
 select:focus,
 select:valid {
-    background-image: 	linear-gradient(to right, #fd9900, #ffb900);
+    background-image: 	linear-gradient(to right, var(--color-input-three), var(--color-accent-one));
     transform: scale(1.05);
 }
 
 button:active {
-    background-image: 	linear-gradient(to right, #fd9900, #ffb900);
-    border-color: #f1d279;
+    background-image: 	linear-gradient(to right, var(--color-input-three), var(--color-accent-one));
+    border-color: var(--color-accent-one);
 }
 
 input[type="radio"], input[type="Checkbox"] {
-    accent-color: #fd9900;
+    accent-color: var(--color-input-three);
     margin-left: 10px;
     margin-right: 10px;
     width: 30px;
@@ -132,8 +158,8 @@ input[type="radio"], input[type="Checkbox"] {
 
 
 .content-zone{
-    background-color: rgba(70, 63, 57, 0.7);
-    border: 2px solid #ba8c1a;
+    background-color: var(--color-container-bg);
+    border: 2px solid var(--color-input-disabled-one);
     backdrop-filter: blur(6px);
 
     border-radius: 15px;
@@ -143,15 +169,15 @@ input[type="radio"], input[type="Checkbox"] {
 }
 
 .content-zone:hover {
-    border: 2px solid #ffb900;
+    border: 2px solid var(--color-accent-one);
 }
 
 .sub-content-zone {
     justify-self: center;
     width: 450px;
-    border: 2px solid #474545;
+    border: 2px solid var(--color-sub-content-accent);
     border-radius: 8px;
-    background-color: rgba(49, 57, 63);
+    background-color: var(--color-sub-content-bg);
     margin: 10px;
     padding: 0px;
     font-size: small;
@@ -159,13 +185,13 @@ input[type="radio"], input[type="Checkbox"] {
 
 .sub-content-zone p, 
 .sub-content-zone label .sub-content-zone .attribute span::after {
-    color: #e0dec1;
+    color: var(--color-text-one);
     margin-left: 10px;
     font-size: small;
 }
 
 .sub-content-zone h4{
-    color: #f5cd38;
+    color: var(--color-primary);
     margin-left: 10px;
     font-size: medium;
 }
@@ -231,7 +257,7 @@ input[type="radio"], input[type="Checkbox"] {
     position: absolute;
     transform: translateY(-20vh);
     height: 25ch;
-    border-color: #f1d279;
+    border-color: var(--color-primary);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
