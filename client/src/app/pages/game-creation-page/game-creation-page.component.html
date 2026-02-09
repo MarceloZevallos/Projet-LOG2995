@@ -1,12 +1,12 @@
 <div class="container">
     <h1>Game Creation Page</h1>
-    <div *ngIf="showGameList">
+    <div *ngIf="showGameList()">
         <div class="header-actions">
-            <p>Nombre de jeux : {{ gameList.length }}</p>
+            <p>Nombre de jeux : {{ gameList().length }}</p>
         </div>
 
         <div class="games-list">
-            <div class="game" *ngFor="let game of gameList">
+            <div class="game" *ngFor="let game of gameList()">
                 <div class="game-header">
                     <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
                         [title]="game.description">
@@ -19,15 +19,15 @@
                 <p>Mode: {{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
                 <p>Date de dernière modification: {{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
                 <div class="buttons">
-                    <button class="btn-create" (click)="createGameCreationForm()"> + Créer un nouveau jeu</button>
+                    <button class="btn-create" (click)="createGameCreationForm(game)"> + Créer un nouveau jeu</button>
                 </div>
-                <div class="game create-game-button" *ngIf="game.name === gameList[gameList.length - 1].name">
+                <div class="game create-game-button" *ngIf="game.name === gameList()[gameList().length - 1].name">
                     <button type="button" routerLink="/home">Retour</button>
                 </div>
             </div>
         </div>
     </div>
-    <form [formGroup]="characterForm" (submit)="createCharacter()" *ngIf="showCreateCharacterForm">
+    <form [formGroup]="characterForm()" (submit)="createCharacter()" *ngIf="showCreateCharacterForm()">
         <!-- Nom -->
         <label for="name">Nom:</label>
         <input type="text" id="name" name="name" required formControlName="name" maxlength="32" />
@@ -102,7 +102,7 @@
         <div class="button-group">
             <button type="button" (click)="closeGameCreationForm()">Retour</button>
             <button type="button" (click)="generateRandomCharacter()">Générer Personnage Aléatoire</button>
-            <button type="submit" [disabled]="!characterForm.valid" routerLink="/waiting">Créer Personnage</button>
+            <button type="submit" [disabled]="!characterForm().valid" routerLink="/waiting">Créer Personnage</button>
         </div>
     </form>
 </div>
