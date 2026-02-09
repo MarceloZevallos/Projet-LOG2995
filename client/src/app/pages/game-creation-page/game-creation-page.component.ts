@@ -2,7 +2,18 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Constants, DiceType } from '@app/constant';
+import {
+    BASE_ATTACK, BASE_DEFENSE,
+    BASE_HEALTH, BASE_SPEED,
+    BONUS_HEALTH,
+    BONUS_SPEED,
+    BONUS_STAT_INCREASE,
+    BonusOption,
+    DICE_D4, DICE_D6,
+    DiceOption,
+    DiceType, MAX_NAME_LENGTH,
+    RANDOM_THRESHOLD,
+} from '@app/constant';
 import { GameService } from '@app/services/game/game.service';
 import { Character } from '@common/character';
 import { Game } from '@common/game';
@@ -32,7 +43,7 @@ export class GameCreationPageComponent {
 
     readonly characterForm = signal<FormGroup>(
         this.fb.group({
-            name: ['', Validators.compose([Validators.required, Validators.maxLength(Constants.MAX_NAME_LENGTH),
+            name: ['', Validators.compose([Validators.required, Validators.maxLength(MAX_NAME_LENGTH),
             Validators.pattern('^[a-zA-ZÀ-ÿ0-9]+(-[a-zA-ZÀ-ÿ0-9]+)*$')])],
             avatar: ['', Validators.required],
             bonusBase: ['', Validators.required],
@@ -107,14 +118,14 @@ export class GameCreationPageComponent {
             const character: Character = {
                 name: formData.name,
                 avatar: formData.avatar,
-                health: formData.bonusBase === Constants.BonusOption.HEALTH ? Constants.BONUS_HEALTH : Constants.BASE_HEALTH,
-                speed: formData.bonusBase === Constants.BonusOption.SPEED ? Constants.BONUS_SPEED : Constants.BASE_SPEED,
+                health: formData.bonusBase === BonusOption.HEALTH ? BONUS_HEALTH : BASE_HEALTH,
+                speed: formData.bonusBase === BonusOption.SPEED ? BONUS_SPEED : BASE_SPEED,
                 attack: {
-                    base: Constants.BASE_ATTACK,
+                    base: BASE_ATTACK,
                     dice: formData.attackDice,
                 },
                 defense: {
-                    base: Constants.BASE_DEFENSE,
+                    base: BASE_DEFENSE,
                     dice: formData.defenseDice,
                 },
             };
@@ -125,9 +136,9 @@ export class GameCreationPageComponent {
     generateRandomCharacter(): void {
         const randomName = this.randomNames[Math.floor(Math.random() * this.randomNames.length)];
         const randomAvatar = this.avatars[Math.floor(Math.random() * this.avatars.length)];
-        const randomBonus = Math.random() < Constants.RANDOM_THRESHOLD ? Constants.BonusOption.HEALTH : Constants.BonusOption.SPEED;
-        const randomAttackDice = [Constants.DiceOption.D4, Constants.DiceOption.D6][Math.floor(Math.random() * 2)];
-        const randomDefenseDice = randomAttackDice === Constants.DiceOption.D4 ? Constants.DiceOption.D6 : Constants.DiceOption.D4;
+        const randomBonus = Math.random() < RANDOM_THRESHOLD ? BonusOption.HEALTH : BonusOption.SPEED;
+        const randomAttackDice = [DiceOption.D4, DiceOption.D6][Math.floor(Math.random() * 2)];
+        const randomDefenseDice = randomAttackDice === DiceOption.D4 ? DiceOption.D6 : DiceOption.D4;
 
         this.characterForm().patchValue({
             name: randomName,
@@ -160,25 +171,25 @@ export class GameCreationPageComponent {
             return;
         }
 
-        const newDice = oldDice === Constants.DiceOption.D4 ? Constants.DiceOption.D6 : Constants.DiceOption.D4;
+        const newDice = oldDice === DiceOption.D4 ? DiceOption.D6 : DiceOption.D4;
         form.patchValue({ [d === DiceType.ATTACK ? DiceType.DEFENSE : DiceType.ATTACK]: newDice },
             { emitEvent: false });
     }
 
     calculateStat(statType: string): string {
         const bonusBase = this.characterForm().get('bonusBase')?.value;
-        const baseValue = statType === Constants.BonusOption.HEALTH ? Constants.BASE_HEALTH : Constants.BASE_SPEED;
-        return bonusBase === statType ? (baseValue + Constants.BONUS_STAT_INCREASE).toString() : baseValue.toString();
+        const baseValue = statType === BonusOption.HEALTH ? BASE_HEALTH : BASE_SPEED;
+        return bonusBase === statType ? (baseValue + BONUS_STAT_INCREASE).toString() : baseValue.toString();
     }
 
     calculateDiceStat(d: string): string {
-        const base = d === DiceType.ATTACK ? Constants.BASE_ATTACK : Constants.BASE_DEFENSE;
+        const base = d === DiceType.ATTACK ? BASE_ATTACK : BASE_DEFENSE;
         const oldDice = this.characterForm().get(d)?.value;
 
-        if (oldDice === Constants.DiceOption.D4) {
-            return `${base} + D4 (${base}-${base + Constants.DICE_D4})`;
-        } else if (oldDice === Constants.DiceOption.D6) {
-            return `${base} + D6 (${base}-${base + Constants.DICE_D6})`;
+        if (oldDice === DiceOption.D4) {
+            return `${base} + D4 (${base}-${base + DICE_D4})`;
+        } else if (oldDice === DiceOption.D6) {
+            return `${base} + D6 (${base}-${base + DICE_D6})`;
         }
         return base.toString();
     }

@@ -1,6 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { Constants, DiceType } from '@app/constant';
+import {
+    BASE_ATTACK, BASE_DEFENSE,
+    BASE_HEALTH, BASE_SPEED,
+    BONUS_HEALTH,
+    BONUS_SPEED,
+    BonusOption,
+    DICE_D4, DICE_D6,
+    DiceOption,
+    DiceType, MAX_NAME_LENGTH,
+} from '@app/constant';
 import { GameService } from '@app/services/game/game.service';
 import { Character } from '@common/character';
 import { Game } from '@common/game';
@@ -73,7 +82,7 @@ describe('GameCreationPageComponent', () => {
 
         it('should have maxLength validator on name field', () => {
             const nameControl = component.characterForm().get('name');
-            const longName = 'a'.repeat(Constants.MAX_NAME_LENGTH + 1);
+            const longName = 'a'.repeat(MAX_NAME_LENGTH + 1);
             nameControl?.setValue(longName);
             expect(nameControl?.valid).toBeFalsy();
             expect(nameControl?.errors?.maxlength).toBeTruthy();
@@ -90,13 +99,13 @@ describe('GameCreationPageComponent', () => {
     describe('ngOnInit', () => {
         it('should subscribe to attackDice value changes and call updateDice', () => {
             spyOn(component, 'updateDice');
-            component.characterForm().get('attackDice')?.setValue(Constants.DiceOption.D4);
+            component.characterForm().get('attackDice')?.setValue(DiceOption.D4);
             expect(component.updateDice).toHaveBeenCalledWith(DiceType.ATTACK);
         });
 
         it('should subscribe to defenseDice value changes and call updateDice', () => {
             spyOn(component, 'updateDice');
-            component.characterForm().get('defenseDice')?.setValue(Constants.DiceOption.D6);
+            component.characterForm().get('defenseDice')?.setValue(DiceOption.D6);
             expect(component.updateDice).toHaveBeenCalledWith(DiceType.DEFENSE);
         });
 
@@ -127,9 +136,9 @@ describe('GameCreationPageComponent', () => {
             component.characterForm().setValue({
                 name: 'Test-Character',
                 avatar: 'test-avatar.png',
-                bonusBase: Constants.BonusOption.HEALTH,
-                attackDice: Constants.DiceOption.D4,
-                defenseDice: Constants.DiceOption.D6,
+                bonusBase: BonusOption.HEALTH,
+                attackDice: DiceOption.D4,
+                defenseDice: DiceOption.D6,
             });
 
             component.createCharacter();
@@ -137,15 +146,15 @@ describe('GameCreationPageComponent', () => {
             const expectedCharacter: Character = {
                 name: 'Test-Character',
                 avatar: 'test-avatar.png',
-                health: Constants.BONUS_HEALTH,
-                speed: Constants.BASE_SPEED,
+                health: BONUS_HEALTH,
+                speed: BASE_SPEED,
                 attack: {
-                    base: Constants.BASE_ATTACK,
-                    dice: Constants.DiceOption.D4,
+                    base: BASE_ATTACK,
+                    dice: DiceOption.D4,
                 },
                 defense: {
-                    base: Constants.BASE_DEFENSE,
-                    dice: Constants.DiceOption.D6,
+                    base: BASE_DEFENSE,
+                    dice: DiceOption.D6,
                 },
             };
 
@@ -156,9 +165,9 @@ describe('GameCreationPageComponent', () => {
             component.characterForm().setValue({
                 name: 'Test-Character-Speed',
                 avatar: 'test-avatar2.png',
-                bonusBase: Constants.BonusOption.SPEED,
-                attackDice: Constants.DiceOption.D6,
-                defenseDice: Constants.DiceOption.D4,
+                bonusBase: BonusOption.SPEED,
+                attackDice: DiceOption.D6,
+                defenseDice: DiceOption.D4,
             });
 
             component.createCharacter();
@@ -166,15 +175,15 @@ describe('GameCreationPageComponent', () => {
             const expectedCharacter: Character = {
                 name: 'Test-Character-Speed',
                 avatar: 'test-avatar2.png',
-                health: Constants.BASE_HEALTH,
-                speed: Constants.BONUS_SPEED,
+                health: BASE_HEALTH,
+                speed: BONUS_SPEED,
                 attack: {
-                    base: Constants.BASE_ATTACK,
-                    dice: Constants.DiceOption.D6,
+                    base: BASE_ATTACK,
+                    dice: DiceOption.D6,
                 },
                 defense: {
-                    base: Constants.BASE_DEFENSE,
-                    dice: Constants.DiceOption.D4,
+                    base: BASE_DEFENSE,
+                    dice: DiceOption.D4,
                 },
             };
 
@@ -204,9 +213,9 @@ describe('GameCreationPageComponent', () => {
 
             expect(component.characterForm().get('name')?.value).toBe(component.randomNames[0]);
             expect(component.characterForm().get('avatar')?.value).toBe(component.avatars[0]);
-            expect(component.characterForm().get('bonusBase')?.value).toBe(Constants.BonusOption.HEALTH);
-            expect(component.characterForm().get('attackDice')?.value).toBe(Constants.DiceOption.D4);
-            expect(component.characterForm().get('defenseDice')?.value).toBe(Constants.DiceOption.D6);
+            expect(component.characterForm().get('bonusBase')?.value).toBe(BonusOption.HEALTH);
+            expect(component.characterForm().get('attackDice')?.value).toBe(DiceOption.D4);
+            expect(component.characterForm().get('defenseDice')?.value).toBe(DiceOption.D6);
         });
 
         it('should set random values with different random values', () => {
@@ -217,23 +226,23 @@ describe('GameCreationPageComponent', () => {
 
             expect(component.characterForm().get('name')?.value).toBe(component.randomNames[6]);
             expect(component.characterForm().get('avatar')?.value).toBe(component.avatars[6]);
-            expect(component.characterForm().get('bonusBase')?.value).toBe(Constants.BonusOption.SPEED);
-            expect(component.characterForm().get('attackDice')?.value).toBe(Constants.DiceOption.D6);
-            expect(component.characterForm().get('defenseDice')?.value).toBe(Constants.DiceOption.D4);
+            expect(component.characterForm().get('bonusBase')?.value).toBe(BonusOption.SPEED);
+            expect(component.characterForm().get('attackDice')?.value).toBe(DiceOption.D6);
+            expect(component.characterForm().get('defenseDice')?.value).toBe(DiceOption.D4);
         });
     });
 
     describe('updateDice', () => {
         it('should update defense dice when attack dice changes to D4', () => {
-            component.characterForm().patchValue({ attackDice: Constants.DiceOption.D4 });
+            component.characterForm().patchValue({ attackDice: DiceOption.D4 });
             component.updateDice(DiceType.ATTACK);
-            expect(component.characterForm().get('defenseDice')?.value).toBe(Constants.DiceOption.D6);
+            expect(component.characterForm().get('defenseDice')?.value).toBe(DiceOption.D6);
         });
 
         it('should update attack dice when defense dice changes to D6', () => {
-            component.characterForm().patchValue({ defenseDice: Constants.DiceOption.D6 });
+            component.characterForm().patchValue({ defenseDice: DiceOption.D6 });
             component.updateDice(DiceType.DEFENSE);
-            expect(component.characterForm().get('attackDice')?.value).toBe(Constants.DiceOption.D4);
+            expect(component.characterForm().get('attackDice')?.value).toBe(DiceOption.D4);
         });
 
         it('should not update if dice value is not set', () => {
@@ -245,42 +254,42 @@ describe('GameCreationPageComponent', () => {
 
     describe('calculateStat', () => {
         it('should return bonus health when bonusBase is health', () => {
-            component.characterForm().patchValue({ bonusBase: Constants.BonusOption.HEALTH });
-            expect(component.calculateStat(Constants.BonusOption.HEALTH)).toBe((Constants.BASE_HEALTH + 2).toString());
+            component.characterForm().patchValue({ bonusBase: BonusOption.HEALTH });
+            expect(component.calculateStat(BonusOption.HEALTH)).toBe((BASE_HEALTH + 2).toString());
         });
 
         it('should return base speed when bonusBase is health', () => {
-            component.characterForm().patchValue({ bonusBase: Constants.BonusOption.HEALTH });
-            expect(component.calculateStat(Constants.BonusOption.SPEED)).toBe(Constants.BASE_SPEED.toString());
+            component.characterForm().patchValue({ bonusBase: BonusOption.HEALTH });
+            expect(component.calculateStat(BonusOption.SPEED)).toBe(BASE_SPEED.toString());
         });
 
         it('should return bonus speed when bonusBase is speed', () => {
-            component.characterForm().patchValue({ bonusBase: Constants.BonusOption.SPEED });
-            expect(component.calculateStat(Constants.BonusOption.SPEED)).toBe((Constants.BASE_SPEED + 2).toString());
+            component.characterForm().patchValue({ bonusBase: BonusOption.SPEED });
+            expect(component.calculateStat(BonusOption.SPEED)).toBe((BASE_SPEED + 2).toString());
         });
 
         it('should return base health when bonusBase is speed', () => {
-            component.characterForm().patchValue({ bonusBase: Constants.BonusOption.SPEED });
-            expect(component.calculateStat(Constants.BonusOption.HEALTH)).toBe(Constants.BASE_HEALTH.toString());
+            component.characterForm().patchValue({ bonusBase: BonusOption.SPEED });
+            expect(component.calculateStat(BonusOption.HEALTH)).toBe(BASE_HEALTH.toString());
         });
     });
 
     describe('calculateDiceStat', () => {
         it('should return correct stat for attack D4', () => {
-            component.characterForm().patchValue({ attackDice: Constants.DiceOption.D4 });
-            expect(component.calculateDiceStat(DiceType.ATTACK)).toBe(`${Constants.BASE_ATTACK} + 
-                D4 (${Constants.BASE_ATTACK}-${Constants.BASE_ATTACK + Constants.DICE_D4})`);
+            component.characterForm().patchValue({ attackDice: DiceOption.D4 });
+            expect(component.calculateDiceStat(DiceType.ATTACK)).toBe(`${BASE_ATTACK} + 
+                D4 (${BASE_ATTACK}-${BASE_ATTACK + DICE_D4})`);
         });
 
         it('should return correct stat for defense D6', () => {
-            component.characterForm().patchValue({ defenseDice: Constants.DiceOption.D6 });
-            expect(component.calculateDiceStat(DiceType.DEFENSE)).toBe(`${Constants.BASE_DEFENSE} + 
-                D6 (${Constants.BASE_DEFENSE}-${Constants.BASE_DEFENSE + Constants.DICE_D6})`);
+            component.characterForm().patchValue({ defenseDice: DiceOption.D6 });
+            expect(component.calculateDiceStat(DiceType.DEFENSE)).toBe(`${BASE_DEFENSE} + 
+                D6 (${BASE_DEFENSE}-${BASE_DEFENSE + DICE_D6})`);
         });
 
         it('should return base value when dice is not set', () => {
             component.characterForm().patchValue({ attackDice: '' });
-            expect(component.calculateDiceStat(DiceType.ATTACK)).toBe(Constants.BASE_ATTACK.toString());
+            expect(component.calculateDiceStat(DiceType.ATTACK)).toBe(BASE_ATTACK.toString());
         });
     });
 
