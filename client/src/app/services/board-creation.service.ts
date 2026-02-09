@@ -3,6 +3,8 @@ import { GAME_SIZES, GameConfig } from '@app/interfaces/game-config';
 import { GameState } from '@app/interfaces/game-state';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 import { Game } from '@common/game';
+import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
+
 
 @Injectable({ providedIn: 'root' })
 export class BoardCreationService {
@@ -39,12 +41,15 @@ export class BoardCreationService {
             .map(() => new Array(size).fill(null).map(() => ({ type: 'terrain' as const, object: undefined })));
         const limits = getSpawnLimitsByGridSize(size);
 
+        const limits = getSpawnLimitsByGridSize(size);
+
         return {
             grid: { size, cells },
             selectedTool: 'terrain',
             spawnCount: 0,
             maxSpawns: limits.max,
         };
+
     }
 
     setCreatedGame(game: Game | null): void {

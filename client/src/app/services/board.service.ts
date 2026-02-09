@@ -236,7 +236,7 @@ export class BoardService {
 
     validateBoard(board: Board): BoardValidation {
         if (!board)
-            return { isValid: false, message: 'L\'état du jeu est invalide.' };
+            return { isValid: false, message: 'L\'ÃƒÂ©tat du jeu est invalide.' };
 
         const isAllCellsReachable = this.isAllCellsReachable(board.grid);
         const isHalfTerrain = this.isHalfTerrain(board.grid);
@@ -247,27 +247,27 @@ export class BoardService {
         if (currentSpawns < limits.min) {
             return {
                 isValid: false,
-                message: `Vous devez placer ${limits.min} points de dÃ©part.\nActuellement: ${currentSpawns}`,
+                message: `Vous devez placer ${limits.min} points de depart.\nActuellement: ${currentSpawns}`,
             };
         }
         if (currentSpawns > limits.max) {
             return {
                 isValid: false,
-                message: `Vous avez dÃ©passÃ© le maximum de ${limits.max} points de dÃ©part.`,
+                message: `Vous avez depasse le maximum de ${limits.max} points de depart.`,
             };
         }
 
         if (!isAllCellsReachable) {
             return {
                 isValid: false,
-                message: `Toutes les tuiles de terrain doivent être atteignable`,
+                message: `Toutes les tuiles de terrain doivent etre atteignable`,
             };
         }
 
         if (!isHalfTerrain) {
             return {
                 isValid: false,
-                message: `Plus de 50% de la surface de la carte doit être occupée par des tuiles de terrain`,
+                message: `Plus de 50% de la surface de la carte doit etre occupee par des tuiles de terrain`,
             };
         }
         if (!board.grid.cells || board.grid.cells.length === 0) {

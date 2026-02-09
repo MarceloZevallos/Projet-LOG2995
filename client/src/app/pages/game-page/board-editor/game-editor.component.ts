@@ -107,12 +107,12 @@ export class GameEditorComponent implements OnInit {
             alert(`Erreur de sauvegarde: ${validation.message}`);
             return;
         }
-        alert('Jeu sauvegardé avec succès!');
+        alert('Jeu sauvegarde avec succes!');
     }
 
     private validateGame(): { isValid: boolean; message: string } {
         if (!this.gameState) {
-            return { isValid: false, message: 'L\'état du jeu est invalide.' };
+            return { isValid: false, message: 'L\'etat du jeu est invalide.' };
         }
 
         const currentSpawns = this.gameState.spawnCount;
@@ -121,16 +121,17 @@ export class GameEditorComponent implements OnInit {
         if (currentSpawns < limits.min) {
             return {
                 isValid: false,
-                message: `Vous devez placer au minimum ${limits.min} points de départ (actuellement ${currentSpawns}).`,
+                message: `Vous devez placer au minimum ${limits.min} points de depart (actuellement ${currentSpawns}).`,
             };
         }
 
         if (currentSpawns > limits.max) {
             return {
                 isValid: false,
-                message: `Vous avez dépassé le maximum de ${limits.max} points de départ.`,
+                message: `Vous avez depasse le maximum de ${limits.max} points de depart.`,
             };
         }
+
 
         return { isValid: true, message: '' };
     }

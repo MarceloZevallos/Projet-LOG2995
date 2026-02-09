@@ -1,24 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-
-import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
-import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
 
 import { Cell } from '@app/classes/cell';
 import { Grid, SIZES } from '@app/classes/grid';
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
-import { SelectorItem } from '@app/interfaces/selector-item';
-
+import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
+import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
 import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME, PREVIEW_SCALE, TILE_WATER } from '@app/constants/consts';
+import { SelectorItem } from '@app/interfaces/selector-item';
+import { GameService } from '@app/services/game/game.service';
 import { GridService } from '@app/services/grid.service';
 import { SelectorService } from '@app/services/selector.service';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
-
-import { GameService } from '@app/services/game/game.service';
 
 type CreateGamePayload = {
   name: string;
@@ -167,6 +164,7 @@ export class EditorPageComponent implements OnInit {
     if (n > limits.max) return { isValid: false, message: `Max ${limits.max} spawns depasse.` };
     return { isValid: true, message: '' };
   }
+
 
   private buildSaveRequest(name: string, description: string): CreateGamePayload {
     const cells = this.grid.cells;

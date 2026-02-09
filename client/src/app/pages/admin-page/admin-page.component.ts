@@ -8,6 +8,9 @@ import { GridUtilsService } from '@app/services/grid-utils.service';
 import { Game } from '@common/game';
 import { Subscription } from 'rxjs';
 
+const NOT_FOUND = 404;
+const CONFLICT = 409;
+
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
@@ -27,10 +30,14 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.loadGames();
+        this.gamesUpdatedSubscription = this.adminSocketService.onGamesUpdated().subscribe(() => this.loadGames());
+    }
 
-        this.gamesUpdatedSubscription = this.adminSocketService.onGamesUpdated().subscribe(() => {
-            this.loadGames();
-        });
+    ngOnDestroy(): void {
+        if (this.gamesUpdatedSubscription) {
+            this.gamesUpdatedSubscription.unsubscribe();
+        }
+        this.adminSocketService.disconnect();
     }
 
     loadGames(): void {
@@ -50,7 +57,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     }
 
     enterEditionMode(): void {
-        this.router.navigate([`editor/`]);
+        this.router.navigate(['/editor']);
     }
 
     changeVisibility(game: Game): void {
@@ -67,39 +74,34 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     }
 
     deleteGame(game: Game): void {
-        const confirmation = confirm(`Êtes-vous sûr de vouloir supprimer le jeu "${game.name}" ?`);
-        if (confirmation) {
+        const confirmation = confirm('Etes-vous sur de vouloir supprimer le jeu "' + game.name + '" ?');
+        if (!confirmation) return;
 
-            this.gameService.deleteGame(game).subscribe({
-
-                next: () => {
-                    this.gameList.set(this.gameList().filter(g => g._id !== game._id));
-                    this.length.set(this.gameList().length);
-                },
-                error: () => {
+        this.gameService.deleteGame(game).subscribe({
+            next: () => {
+                const updatedList = this.gameList().filter((g) => g._id !== game._id);
+                this.gameList.set(updatedList);
+                this.length.set(updatedList.length);
+            },
+            error: (error) => {
+                if (error?.status === NOT_FOUND) {
+                    alert('Jeu introuvable. Rafraichis la liste et reessaie.');
                     return;
-                },
-
-            });
-
-        }
+                }
+                if (error?.status === CONFLICT) {
+                    alert("Suppression impossible: le jeu est en cours d'utilisation.");
+                    return;
+                }
+                alert('Impossible de supprimer le jeu. Verifie ta connexion et reessaie.');
+            },
+        });
     }
+
     openCreateGameForm(): void {
         this.router.navigate(['/board-creation']);
     }
 
     goToHome(): void {
         this.router.navigate(['/home']);
-    }
-
-    goToEditor(): void {
-        this.router.navigate(['/editor/']);
-    }
-
-    ngOnDestroy(): void {
-        if (this.gamesUpdatedSubscription) {
-            this.gamesUpdatedSubscription.unsubscribe();
-        }
-        this.adminSocketService.disconnect();
     }
 }
