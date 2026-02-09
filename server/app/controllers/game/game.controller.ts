@@ -38,6 +38,25 @@ export class GameController {
     }
 
     @ApiOkResponse({
+        description: 'Returns visible games',
+        type: Game,
+        isArray: true,
+    })
+    @ApiInternalServerErrorResponse({
+        description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
+    })
+    @Get('/visible')
+    async visibleGames(@Res() response: Response) {
+        try {
+            const games = await this.gamesService.getVisibleGames();
+            response.status(HttpStatus.OK).json(games);
+        } catch (error) {
+            if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
+            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(String(error));
+        }
+    }
+
+    @ApiOkResponse({
         description: 'Get game by id',
         type: Game,
     })

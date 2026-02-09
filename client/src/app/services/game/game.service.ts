@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Game } from '@common/game';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 
@@ -20,8 +20,7 @@ export class GameService {
     }
 
     getVisibleGames(): Observable<Game[]> {
-        return this.http.get<Game[]>(`${this.baseUrl}/games`).pipe(
-            map(games => games.filter(game => !game.isHidden)));
+        return this.http.get<Game[]>(`${this.baseUrl}/games/visible`);
     }
 
     changeVisibility(game: Game): Observable<Game> {

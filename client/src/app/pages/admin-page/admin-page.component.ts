@@ -1,5 +1,5 @@
 ﻿import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CONFLICT, NOT_FOUND } from '@app/constants/consts';
@@ -22,8 +22,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     private readonly adminSocketService = inject(AdminSocketService);
     private readonly gridUtilsService = inject(GridUtilsService);
 
-    gameList: Game[] = [];
-    length: number = 0;
+    gameList = signal<Game[]>([]);
+    length = signal<number>(0);
     private gamesUpdatedSubscription?: Subscription;
 
     newGame: Game = {
@@ -50,10 +50,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     loadGames(): void {
         this.gameService.getAllGames().subscribe({
             next: (games) => {
-                if (games) {
-                    this.gameList = games;
-                    this.length = games.length;
-                }
+                this.gameList.set(games || []);
+                this.length.set(games?.length || 0);
             },
             error: () => {
                 alert('Impossible de charger la liste des jeux. Verifie ta connexion et reessaie.');
@@ -87,8 +85,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         if (confirmation) {
             this.gameService.deleteGame(game).subscribe({
                 next: () => {
-                    this.gameList = this.gameList.filter(g => g._id !== game._id);
-                    this.length = this.gameList.length;
+                    this.gameList.set(this.gameList().filter(g => g._id !== game._id));
+                    this.length.set(this.gameList().length);
                 },
                 error: (error) => {
                     if (error?.status === NOT_FOUND) {

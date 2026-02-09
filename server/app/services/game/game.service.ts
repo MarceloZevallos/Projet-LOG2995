@@ -87,6 +87,10 @@ export class GameService implements OnModuleInit {
         return this.gameModel.find({ deletedAt: { $exists: false } }).sort({ listIndex: 1 });
     }
 
+    async getVisibleGames(): Promise<Game[]> {
+        return this.gameModel.find({ deletedAt: { $exists: false }, isHidden: false }).sort({ listIndex: 1 });
+    }
+
     async getGame(id: string): Promise<Game> {
         const game = await this.gameModel.findOne({ _id: id, deletedAt: { $exists: false } });
         if (!game) throw new NotFoundException('Game not found');
