@@ -1,6 +1,7 @@
-﻿import { Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { getSpawnLimitsByGridSize } from '@app/services/game/spawn-limits';
 /*
- * Code crÃ©e par Marcelo servant Ã  verfier des cas de la grille.
+ * Code crée par Marcelo servant à verfier des cas de la grille.
  * CE CODE CONSIDERE QUE LE GRID EST UN TABLEAU 2D DE INTEGER.
  */
 enum TileType {
@@ -42,7 +43,7 @@ const WALK_DIRECTIONS: [number, number][] = [
 ];
 
 function isTerrain(tile: number): boolean {
-    return tile === TileType.Terrain;
+    return tile !== TileType.Wall;
 }
 
 function getGridDimensions(grid: number[][]): { rows: number; cols: number } {
@@ -182,7 +183,7 @@ export class GridVerifier {
         const total = grid.length * grid[0].length;
         if (!total) return [{ code: 'grid_invalid', detail: 'empty grid' }];
 
-        const terrainCount = grid.flat().filter((v) => v === 1).length;
+        const terrainCount = grid.flat().filter((v) => isTerrain(v)).length;
         const ratio = terrainCount / total;
         const HALF = 0.5;
         const ROUND = 100;
@@ -196,15 +197,16 @@ export class GridVerifier {
 
     private verifySpawns(grid: number[][], spawnPoints: SpawnPoint[]): InvalidReason[] {
         const number = spawnPoints.length;
-        const MIN = 2;
-        const MAX = 4;
+        const limits = getSpawnLimitsByGridSize(grid.length);
+        const min = limits.min;
+        const max = limits.max;
 
         const size = grid.length;
         const seen = new Set<string>();
 
         const countReasons =
-            number < MIN || number > MAX
-                ? [{ code: 'spawn_count', detail: `got=${number}, expected=[2..4]` }]
+            number < min || number > max
+                ? [{ code: 'spawn_count', detail: `got=${number}, expected=[${min}..${max}]` }]
                 : [];
 
         let reasons = [...countReasons];
@@ -217,7 +219,7 @@ export class GridVerifier {
             const onWall = !outOfBounds && isWall(grid, sp.row, sp.col);
 
             const spawnIssues = [
-                ...(outOfBounds ? [{ code: 'spawn_out_of_bounds', detail: `row=${sp.row}, col${sp.col}` }] : []),
+                ...(outOfBounds ? [{ code: 'spawn_out_of_bounds', detail: `row=${sp.row}, col=${sp.col}` }] : []),
                 ...(isDuplicate ? [{ code: 'spawn_out_of_bounds', detail: `row=${sp.row}` }] : []),
                 ...(onWall ? [{ code: 'spawn_on_wall', detail: key }] : []),
             ];
@@ -258,3 +260,4 @@ export class GridVerifier {
         return [];
     }
 }
+

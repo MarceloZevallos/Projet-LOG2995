@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { Component, inject, signal, TemplateRef, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -21,7 +20,7 @@ type GameInvalidResponse = {
     selector: 'app-material-page',
     templateUrl: './material-page.component.html',
     styleUrls: ['./material-page.component.scss'],
-    imports: [AppMaterialModule, FormsModule, NgClass],
+    imports: [AppMaterialModule, FormsModule],
 })
 
 export class MaterialPageComponent {

@@ -4,11 +4,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
-import { MIN_SPAWNS } from '@app/constants/consts';
 import { GAME_SIZES } from '@app/interfaces/game-config';
 import { GameState } from '@app/interfaces/game-state';
 import { BoardCreationService } from '@app/services/board-creation.service';
 import { GameGridService } from '@app/services/game-grid.service';
+import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 
 @Component({
     selector: 'app-game-editor',
@@ -24,9 +24,9 @@ export class GameEditorComponent implements OnInit {
     isShiftPressed = false;
 
     constructor(
-        private gameGridService: GameGridService,
-        private boardCreationService: BoardCreationService,
-        private router: Router,
+        private readonly gameGridService: GameGridService,
+        private readonly boardCreationService: BoardCreationService,
+        private readonly router: Router,
     ) {}
 
     ngOnInit(): void {
@@ -88,7 +88,7 @@ export class GameEditorComponent implements OnInit {
         if (this.gameState.selectedTool === 'spawn') {
             this.gameGridService.placeObject(x, y);
         } else {
-            this.gameGridService.placeTile(x, y, this.gameState.selectedTool as 'terrain' | 'wall');
+            this.gameGridService.placeTile(x, y, this.gameState.selectedTool);
         }
     }
 
@@ -115,20 +115,20 @@ export class GameEditorComponent implements OnInit {
             return { isValid: false, message: 'L\'état du jeu est invalide.' };
         }
 
-        const maxSpawns = this.gameState.maxSpawns;
         const currentSpawns = this.gameState.spawnCount;
+        const limits = getSpawnLimitsByGridSize(this.gridSize);
 
-        if (currentSpawns < MIN_SPAWNS) {
+        if (currentSpawns < limits.min) {
             return {
                 isValid: false,
-                message: `Vous devez placer au minimum ${MIN_SPAWNS} points de départ (actuellement ${currentSpawns}).`,
+                message: `Vous devez placer au minimum ${limits.min} points de départ (actuellement ${currentSpawns}).`,
             };
         }
 
-        if (currentSpawns > maxSpawns) {
+        if (currentSpawns > limits.max) {
             return {
                 isValid: false,
-                message: `Vous avez dépassé le maximum de ${maxSpawns} points de départ.`,
+                message: `Vous avez dépassé le maximum de ${limits.max} points de départ.`,
             };
         }
 
