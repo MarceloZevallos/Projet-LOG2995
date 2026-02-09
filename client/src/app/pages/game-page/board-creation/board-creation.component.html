@@ -6,66 +6,61 @@
         <div class="selectors">
             <div class="mode-selection content-zone">
                 <h2>Sélectionner le mode de jeu</h2>
-                <mat-radio-group [(ngModel)]="selectedMode" class="radio-group">
-                    <mat-radio-button value="classic">
-                        <label>Mode Classique</label>
-                    </mat-radio-button>
-                    <mat-radio-button value="ctf" disabled>
-                        <label>Mode CTF (À venir)</label>
-                    </mat-radio-button>
-                </mat-radio-group>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="gameMode" [(ngModel)]="selectedMode" value="classic" />
+                        Mode Classique
+                    </label>
+
+                    <label>
+                        <input type="radio" name="gameMode" [(ngModel)]="selectedMode" value="ctf" disabled />
+                        Mode CTF (À venir)
+                    </label>
+                </div>
             </div>
 
             <!-- Size Selection -->
             <div class="size-selection content-zone">
                 <h2>Sélectionner la taille de la carte</h2>
-                <mat-radio-group [(ngModel)]="selectedSize" class="radio-group">
+                <div class="radio-group">
                     @for (size of sizeKeys; track size) {
-                    <mat-radio-button [value]="size" class="size-option">
-                        <label>{{ gameSizes[size].name }} ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize
-                            }}, {{
-                            gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs, {{
-                            gameSizes[size].cells
-                            }}
-                            cases)</label>
-                    </mat-radio-button>
+                    <label class="size-option">
+                        <input type="radio" name="gameSize" [(ngModel)]="selectedSize" [value]="size" />
+
+                        {{ gameSizes[size].name }}
+                        ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }},
+                        {{ gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs,
+                        {{ gameSizes[size].cells }} cases)
+                    </label>
                     }
-                    <!-- <mat-radio-button @for="let size of sizeKeys" [value]="size" class="size-option">
-                    {{ gameSizes[size].name }} ({{ gameSizes[size].gridSize }}x{{ gameSizes[size].gridSize }}, {{ gameSizes[size].minPlayers }}-{{ gameSizes[size].maxPlayers }} joueurs, {{ gameSizes[size].cells }} cases)
-                </mat-radio-button> -->
-                </mat-radio-group>
+                </div>
             </div>
         </div>
 
 
         <!-- Selected Impact Display -->
         <div class="content-zone impact-zone" *ngIf="selectedSizeInfo">
-            <mat-card-header>
-                <mat-card-title>Aperçu du choix</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-                <div class="impact-content">
-                    <div class="sub-content-zone">
-                        <h4>Mode :</h4> <label for="mode">{{ selectedMode === 'classic' ? 'Classique' : 'CTF' }}</label>
-                    </div>
-                    <div class="sub-content-zone">
-                        <h4>Taille :</h4>
-                        <label for="size">{{ selectedSizeInfo.name }} ({{ selectedSizeInfo.gridSize }}x{{
-                            selectedSizeInfo.gridSize }})
-                        </label>
-                    </div>
-                    <div class="sub-content-zone">
-                        <h4>Nombre cases :</h4>
-                        <label for="n-tiles">{{ selectedSizeInfo.cells }}</label>
-                    </div>
-                    <div class="sub-content-zone">
-                        <h4>Nombre joueurs :</h4> <label for="n-players">{{ selectedSizeInfo.minPlayers }}-{{
-                            selectedSizeInfo.maxPlayers }}</label>
-                    </div>
+
+            <h2>Aperçu du choix</h2>
+            <div class="impact-content">
+                <div class="sub-content-zone">
+                    <h4>Mode :</h4> <label for="mode">{{ selectedMode === 'classic' ? 'Classique' : 'CTF' }}</label>
                 </div>
-            </mat-card-content>
-
-
+                <div class="sub-content-zone">
+                    <h4>Taille :</h4>
+                    <label for="size">{{ selectedSizeInfo.name }} ({{ selectedSizeInfo.gridSize }}x{{
+                        selectedSizeInfo.gridSize }})
+                    </label>
+                </div>
+                <div class="sub-content-zone">
+                    <h4>Nombre cases :</h4>
+                    <label for="n-tiles">{{ selectedSizeInfo.cells }}</label>
+                </div>
+                <div class="sub-content-zone">
+                    <h4>Nombre joueurs :</h4> <label for="n-players">{{ selectedSizeInfo.minPlayers }}-{{
+                        selectedSizeInfo.maxPlayers }}</label>
+                </div>
+            </div>
         </div>
     </div>
 
