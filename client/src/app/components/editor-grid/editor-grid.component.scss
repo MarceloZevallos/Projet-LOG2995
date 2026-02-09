@@ -1,33 +1,24 @@
-@use '../../pages/editor-page/editor-page.component.scss';
-@use '../editor-selector/editor-selector.component.scss';
-
-$container-width: 100vw - 2 * editor-selector.$selector-width - editor-page.$input-container-width;
+@use "../../pages/editor-page/editor-page.component.scss";
+@use "../editor-selector/editor-selector.component.scss";
 
 $small-repeat: 10;
 $medium-repeat: 15;
 $large-repeat: 20;
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
 
-.container {
-    min-width:  $container-width;
-    min-height: 100vh;
-    max-height: 100%;
-    aspect-ratio: 1 / 1;
-    background-color: lightsalmon;
+.content-zone {
+    width: 100%;
+    
+    padding: 2vw;
     display: flex;
     justify-content: center;
     align-items: center;
+    margin: 0px;
 }
 
 .grid {
     width: 100%;
-    aspect-ratio: 1 / 1;
-    max-height: 100vh;
+    outline: 1px solid black;
     display: grid;
 
     &[size='Small'] {
@@ -68,6 +59,5 @@ $large-repeat: 20;
 }
 
 .cell:hover {
-    background-color: green;
     cursor: pointer;
 }

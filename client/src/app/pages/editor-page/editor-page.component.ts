@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
 import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
@@ -36,7 +37,7 @@ type GameInvalidResponse = { message: string; reasons?: InvalidReason[] };
 @Component({
   selector: 'app-editor-page',
   standalone: true,
-  imports: [EditorGridComponent, EditorSelectorComponent, CommonModule, ReactiveFormsModule],
+  imports: [EditorGridComponent, EditorSelectorComponent, CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './editor-page.component.html',
   styleUrl: './editor-page.component.scss',
 })
