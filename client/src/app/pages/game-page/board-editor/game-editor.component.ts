@@ -85,10 +85,11 @@ export class GameEditorComponent implements OnInit {
 
     private placeTileOrObject(x: number, y: number): void {
         if (!this.gameState) return;
-        if (this.gameState.selectedTool === 'spawn') {
+        const selectedTool = this.gameState.selectedTool;
+        if (selectedTool === 'spawn') {
             this.gameGridService.placeObject(x, y);
         } else {
-            this.gameGridService.placeTile(x, y, this.gameState.selectedTool);
+            this.gameGridService.placeTile(x, y, selectedTool);
         }
     }
 

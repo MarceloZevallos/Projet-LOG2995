@@ -236,7 +236,7 @@ export class BoardService {
 
     validateBoard(board: Board): BoardValidation {
         if (!board)
-            return { isValid: false, message: 'L\'ÃƒÂ©tat du jeu est invalide.' };
+            return { isValid: false, message: 'L\'etat du jeu est invalide.' };
 
         const isAllCellsReachable = this.isAllCellsReachable(board.grid);
         const isHalfTerrain = this.isHalfTerrain(board.grid);
