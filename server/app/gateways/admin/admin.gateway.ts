@@ -6,7 +6,7 @@ import { AdminEvents } from './admin.gateway.events';
 @WebSocketGateway({ cors: true })
 @Injectable()
 export class AdminGateway implements OnGatewayConnection, OnGatewayDisconnect {
-    @WebSocketServer() private server: Server;
+    @WebSocketServer() private readonly server: Server;
 
     constructor(private readonly logger: Logger) {}
 
