@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -19,6 +19,12 @@ import { SelectorService } from '@app/services/selector.service';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 
 import { GameService } from '@app/services/game/game.service';
+import { AppMaterialModule } from '@app/modules/material.module';
+import { MatDialog } from '@angular/material/dialog';
+
+type SpawnPoint = { row: number; col: number };
+
+type SpawnPayload = { spawn: SpawnPoint[] };
 
 type CreateGamePayload = {
   name: string;
@@ -26,10 +32,11 @@ type CreateGamePayload = {
   size: number;
   mode: number;
   grid: number[][];
-  objects: { spawn: { row: number; col: number }[]; };
+  objects: SpawnPayload;
   previewImage: string;
 };
 
+type CellClickEvent = { cell: Cell; event: MouseEvent };
 
 type InvalidReason = { code: string; detail?: string };
 
@@ -38,7 +45,7 @@ type GameInvalidResponse = { message: string; reasons?: InvalidReason[] };
 @Component({
   selector: 'app-editor-page',
   standalone: true,
-  imports: [EditorGridComponent, EditorSelectorComponent, CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [EditorGridComponent, EditorSelectorComponent, CommonModule, ReactiveFormsModule, RouterLink, AppMaterialModule],
   templateUrl: './editor-page.component.html',
   styleUrl: './editor-page.component.scss',
 })
@@ -47,12 +54,18 @@ export class EditorPageComponent implements OnInit {
   private readonly gridService = inject(GridService);
   private readonly selectorService = inject(SelectorService);
   private readonly gameService = inject(GameService);
+  private readonly matDialog = inject(MatDialog);
 
   grid!: Grid;
   tiles!: SelectorTile[];
   objects!: SelectorObject[];
 
   isSaving = false;
+  dialogMessage = '';
+
+  @ViewChild('infoDialogContent')
+  private readonly infoDialogContentRef!: TemplateRef<HTMLElement>;
+
   private isMouseDown = false;
   private activeButton: number | null = null;
   private isShiftPressed = false;
@@ -62,13 +75,13 @@ export class EditorPageComponent implements OnInit {
     description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_LENGTH_DESCRIPTION)] }),
   });
 
-  onItemClick(item: SelectorItem) {
+  onItemClick(item: SelectorItem): void {
     this.selectorService.deactivateItems();
     item.isActive = true;
   }
 
-  onCellClick(data: { cell: Cell, event: MouseEvent }) {
-    const { cell, event } = data;
+  onCellClick(eventData: CellClickEvent): void {
+    const { cell, event } = eventData;
     event.preventDefault();
     this.isMouseDown = true;
     this.activeButton = event.button;
@@ -118,7 +131,7 @@ export class EditorPageComponent implements OnInit {
     this.resetBoard();
   }
 
-  resetBoard() {
+  resetBoard(): void {
     this.grid = this.gridService.createGrid();
     this.selectorService.initItems(this.grid.size);
     this.tiles = this.selectorService.tiles;
@@ -129,7 +142,7 @@ export class EditorPageComponent implements OnInit {
     if (this.isSaving) return;
     if (this.metaForm.invalid) {
       this.metaForm.markAllAsTouched();
-      alert('Veuillez remplir un nom et une description valides.');
+      this.openDialog('Veuillez remplir un nom et une description valides.');
       return;
     }
 
@@ -138,7 +151,7 @@ export class EditorPageComponent implements OnInit {
 
     const validation = this.validateSpawns(payload.objects.spawn.length);
     if (!validation.isValid) {
-      alert(`Erreur de sauvegarde: ${validation.message}`);
+      this.openDialog(`Erreur de sauvegarde: ${validation.message}`);
       return;
     }
 
@@ -147,31 +160,31 @@ export class EditorPageComponent implements OnInit {
     this.gameService.createGame(payload).subscribe({
       next: () => {
         this.isSaving = false;
-        alert('Jeu sauvegardé avec succès!');
+        this.openDialog('Jeu sauvegardé avec succès!');
       },
 
       error: (err: HttpErrorResponse) => {
         this.isSaving = false;
         const body = err.error as Partial<GameInvalidResponse> | undefined;
         const msg = body?.message ?? (typeof err.error === 'string' ? err.error : null) ?? `Erreur HTTP ${err.status}`;
-        alert(`Erreur de sauvegarde: ${msg}`);
+        this.openDialog(`Erreur de sauvegarde: ${msg}`);
       },
     });
   }
 
-  private validateSpawns(n: number): { isValid: boolean; message: string } {
+  private validateSpawns(spawnCount: number): { isValid: boolean; message: string } {
     const gridSize = SIZES.get(this.grid.size) ?? this.grid.cells.length;
     const limits = getSpawnLimitsByGridSize(gridSize);
 
-    if (n < limits.min) return { isValid: false, message: `Min ${limits.min} spawns requis (actuellement ${n}).` };
-    if (n > limits.max) return { isValid: false, message: `Max ${limits.max} spawns depasse.` };
+    if (spawnCount < limits.min) return { isValid: false, message: `Min ${limits.min} spawns requis (actuellement ${spawnCount}).` };
+    if (spawnCount > limits.max) return { isValid: false, message: `Max ${limits.max} spawns depasse.` };
     return { isValid: true, message: '' };
   }
 
   private buildSaveRequest(name: string, description: string): CreateGamePayload {
     const cells = this.grid.cells;
     const grid: number[][] = [];
-    const payloadObjects = { spawn: [] as { row: number; col: number }[] };
+    const payloadObjects: SpawnPayload = { spawn: [] };
 
     for (let row = 0; row < cells.length; row++) {
       grid[row] = [];
@@ -203,19 +216,24 @@ export class EditorPageComponent implements OnInit {
     const ctx = canvas.getContext('2d');
     if (!ctx) return '';
 
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const v = grid[r][c];
+    for (let rowIndex = 0; rowIndex < size; rowIndex++) {
+      for (let columnIndex = 0; columnIndex < size; columnIndex++) {
+        const tileCode = grid[rowIndex][columnIndex];
 
-        if (v === 2) ctx.fillStyle = '#3b3b3b';
-        else if (v === TILE_WATER) ctx.fillStyle = '#4aa3df';
-        else if (v === 1) ctx.fillStyle = '#6dbf4b';
+        if (tileCode === 2) ctx.fillStyle = '#3b3b3b';
+        else if (tileCode === TILE_WATER) ctx.fillStyle = '#4aa3df';
+        else if (tileCode === 1) ctx.fillStyle = '#6dbf4b';
         else ctx.fillStyle = '#f0f0f0';
 
-        ctx.fillRect(c * PREVIEW_SCALE, r * PREVIEW_SCALE, PREVIEW_SCALE, PREVIEW_SCALE);
+        ctx.fillRect(columnIndex * PREVIEW_SCALE, rowIndex * PREVIEW_SCALE, PREVIEW_SCALE, PREVIEW_SCALE);
       }
     }
     return canvas.toDataURL('image/png');
+  }
+
+  private openDialog(message: string): void {
+    this.dialogMessage = message;
+    this.matDialog.open(this.infoDialogContentRef);
   }
 
   private textureToServerCode(texture: string): number {
