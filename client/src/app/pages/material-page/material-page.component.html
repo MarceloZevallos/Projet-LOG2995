@@ -1,0 +1,45 @@
+<section class="material-page">
+  <h1>Material Page</h1>
+
+  <div>
+    <label for="game-name">Nom</label>
+    <input id="game-name" type="text" [(ngModel)]="name" />
+  </div>
+
+  <div>
+    <label for="game-description">Description</label>
+    <textarea id="game-description" [(ngModel)]="description"></textarea>
+  </div>
+
+  <div>
+    <label for="favorite-theme">Theme</label>
+    <select id="favorite-theme" [(ngModel)]="favoriteTheme">
+      @for (theme of themes; track theme.value) {
+        <option [value]="theme.value">{{ theme.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="actions">
+    <button type="button" (click)="onLikeTheme()">Like Theme</button>
+    <button type="button" (click)="onSave()">Save</button>
+    <button type="button" (click)="onBack()">Back</button>
+  </div>
+
+  @if (saveStatus()) {
+    <p>{{ saveStatus() }}</p>
+  }
+
+  @if (invalidReasons().length) {
+    <ul>
+      @for (reason of invalidReasons(); track reason.code + (reason.details ?? '')) {
+        <li>{{ reason.code }} @if (reason.details) { - {{ reason.details }} }</li>
+      }
+    </ul>
+  }
+</section>
+
+<ng-template #merciDialogContent>
+  <h2>Merci</h2>
+  <p>Theme liked.</p>
+</ng-template>

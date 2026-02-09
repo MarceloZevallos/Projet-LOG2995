@@ -8,14 +8,15 @@ import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.com
 import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
 
 import { Cell } from '@app/classes/cell';
-import { Grid } from '@app/classes/grid';
+import { Grid, SIZES } from '@app/classes/grid';
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
 import { SelectorItem } from '@app/interfaces/selector-item';
 
-import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME, MAX_SPAWNS, MIN_SPAWNS, PREVIEW_SCALE, TILE_WATER } from '@app/constants/consts';
+import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME, PREVIEW_SCALE, TILE_WATER } from '@app/constants/consts';
 import { GridService } from '@app/services/grid.service';
 import { SelectorService } from '@app/services/selector.service';
+import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 
 import { GameService } from '@app/services/game/game.service';
 
@@ -159,8 +160,11 @@ export class EditorPageComponent implements OnInit {
   }
 
   private validateSpawns(n: number): { isValid: boolean; message: string } {
-    if (n < MIN_SPAWNS) return { isValid: false, message: `Min ${MIN_SPAWNS} spawns requis (actuellement ${n}).` };
-    if (n > MAX_SPAWNS) return { isValid: false, message: `Max ${MAX_SPAWNS} spawns depasse.` };
+    const gridSize = SIZES.get(this.grid.size) ?? this.grid.cells.length;
+    const limits = getSpawnLimitsByGridSize(gridSize);
+
+    if (n < limits.min) return { isValid: false, message: `Min ${limits.min} spawns requis (actuellement ${n}).` };
+    if (n > limits.max) return { isValid: false, message: `Max ${limits.max} spawns depasse.` };
     return { isValid: true, message: '' };
   }
 

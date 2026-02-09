@@ -1,18 +1,9 @@
 import { SelectorItem } from '@app/interfaces/selector-item';
 import { TERRAIN } from '@app/constants/board.constants';
 import { Cell } from './cell';
-import { SizeKey } from './grid';
+import { SIZES, SizeKey } from './grid';
 import { SPAWN } from '@app/interfaces/board-payload';
-
-const SPAWN_AMOUNT_SMALL = 2;
-const SPAWN_AMOUNT_MEDIUM = SPAWN_AMOUNT_SMALL + SPAWN_AMOUNT_SMALL;
-const SPAWN_AMOUNT_LARGE = SPAWN_AMOUNT_SMALL + SPAWN_AMOUNT_MEDIUM;
-
-export const SPAWN_AMOUNTS = new Map<SizeKey, number>([
-    ['Small', SPAWN_AMOUNT_SMALL],
-    ['Medium', SPAWN_AMOUNT_MEDIUM],
-    ['Large', SPAWN_AMOUNT_LARGE],
-]);
+import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 
 export class SelectorObject implements SelectorItem {
     path: string;
@@ -30,8 +21,13 @@ export class SelectorObject implements SelectorItem {
         this.description = description;
         this.isActive = false;
         this.placedAmount = 0;
-        if (texture === SPAWN)
-            this.maxAmount = SPAWN_AMOUNTS.get(gridSize) ?? 0;
+        if (texture === SPAWN) {
+            const gridSizeValue = SIZES.get(gridSize) ?? 0;
+            const limits = getSpawnLimitsByGridSize(gridSizeValue);
+            this.maxAmount = limits.max;
+        } else {
+            this.maxAmount = 0;
+        }
     }
 
     apply(cell: Cell): void {

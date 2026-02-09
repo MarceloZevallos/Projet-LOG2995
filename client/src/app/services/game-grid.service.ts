@@ -1,22 +1,24 @@
 import { Injectable } from '@angular/core';
-import { GameGrid, GameState, TileType } from '@app/interfaces/grid-config';
+import { GameGrid, GameState, TileType } from '@app/interfaces/game-state';
+import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GameGridService {
-    private gameStateSubject = new BehaviorSubject<GameState | null>(null);
+    private readonly gameStateSubject = new BehaviorSubject<GameState | null>(null);
     gameState$ = this.gameStateSubject.asObservable();
 
     initializeGrid(size: number): void {
         const grid: GameGrid = {
             size,
-            cells: Array(size)
+            cells: new Array(size)
                 .fill(null)
-                .map(() => Array(size).fill(null).map(() => ({ type: 'terrain' as TileType }))),
+                .map(() => new Array(size).fill(null).map(() => ({ type: 'terrain' as TileType }))),
         };
-        const state: GameState = { grid, selectedTool: 'terrain', spawnCount: 0, maxSpawns: 2 };
+        const limits = getSpawnLimitsByGridSize(size);
+        const state: GameState = { grid, selectedTool: 'terrain', spawnCount: 0, maxSpawns: limits.max };
         this.gameStateSubject.next(state);
     }
 
@@ -80,7 +82,9 @@ export class GameGridService {
     }
 
     loadState(state: GameState): void {
-        const clonedGrid = state.grid.cells.map((row) => row.map((cell) => ({ ...cell })));
+        const clonedGrid = state.grid.cells.map((row: GameGrid['cells'][number]) =>
+            row.map((cell: GameGrid['cells'][number][number]) => ({ ...cell })),
+        );
         this.gameStateSubject.next({ ...state, grid: { ...state.grid, cells: clonedGrid } });
     }
 }
