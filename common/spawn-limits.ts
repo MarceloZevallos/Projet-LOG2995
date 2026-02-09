@@ -5,5 +5,3 @@ export const SPAWN_LIMITS_BY_GRID_SIZE: Record<number, SpawnLimits> = {
     15: { min: 1, max: 4 },
     20: { min: 1, max: 6 },
 };
-
-export const DEFAULT_SPAWN_LIMITS: SpawnLimits = { min: 2, max: 4 };
