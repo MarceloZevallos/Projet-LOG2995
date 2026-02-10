@@ -14,7 +14,7 @@ import { SelectorTile } from '@app/classes/selector-tile';
 import { SelectorItem } from '@app/interfaces/selector-item';
 
 import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME, PREVIEW_SCALE, TILE_WATER } from '@app/constants/consts';
-import { GridService } from '@app/services/grid.service';
+import { GridService } from '@app/services/game/grid/grid.service';
 import { SelectorService } from '@app/services/selector.service';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 

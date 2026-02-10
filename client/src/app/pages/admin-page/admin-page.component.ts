@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminSocketService } from '@app/services/admin-socket.service';
 import { GameService } from '@app/services/game/game.service';
-import { GridUtilsService } from '@app/services/grid-utils.service';
+import { GridUtilsService } from '@app/services/game/grid/grid-utils.service';
 import { Game } from '@common/game';
 import { Subscription } from 'rxjs';
 

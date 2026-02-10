@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { GridUtilsService } from '@app/services/grid-utils.service';
+import { GridUtilsService } from '@app/services/game/grid/grid-utils.service';
 import { Game } from '@common/game';
 
 describe('GridUtilsService', () => {
