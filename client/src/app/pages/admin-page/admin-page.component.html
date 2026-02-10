@@ -10,7 +10,8 @@
             <div class="game-header">
                 <div class="game-grid" [style.grid-template-columns]="'repeat(' + game.size + ', 1fr)'"
                     [title]="game.description">
-                    <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div>
+                    <img class="preview" [src]="game.previewImage">
+                    <!-- <div class="grid-square" *ngFor="let grid of createGrid(game); let i = index"></div> -->
                 </div>
             </div>
             <h3>{{ game.name }}</h3>
@@ -22,7 +23,7 @@
 
             <button (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
             <button (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
-            <button (click)="enterEditionMode()">Éditer la partie</button>
+            <button (click)="enterEditionMode(game._id)">Éditer la partie</button>
             <button (click)="deleteGame(game)">Supprimer</button>
         </div>
 

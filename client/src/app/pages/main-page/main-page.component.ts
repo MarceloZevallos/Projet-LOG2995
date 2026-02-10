@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommunicationService } from '@app/services/communication.service';
+import { EditBoardService } from '@app/services/edit-board.service';
 import { Message } from '@common/message';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -15,8 +16,15 @@ import { map } from 'rxjs/operators';
 export class MainPageComponent {
     readonly title: string = 'Glory of the Mystics';
     message: BehaviorSubject<string> = new BehaviorSubject<string>('');
+    private readonly communicationService = inject(CommunicationService);
+    editService = inject(EditBoardService);
 
-    constructor(private readonly communicationService: CommunicationService) {}
+    constructor() {}
+
+    ngOnInit(): void {
+        sessionStorage.clear();
+        this.editService.boardId = null;
+    }
 
     sendTimeToServer(): void {
         const newTimeMessage: Message = {

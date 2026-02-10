@@ -1,28 +1,29 @@
 <div class="main-container" (contextmenu)="preventContext($event)">
     <div class="editor-container">
-        <form class="input-container" [formGroup]="metaForm">
+        <div class="input-container">
             <h3>Informations de la partie</h3>
 
             <div class="name-container">
                 <label for="name">Nom : </label>
-                <input class="name-input" id="name" placeholder="Entrer..." formControlName="name" maxlength="20">
+                <input class="name-input" id="name" placeholder="Entrer..." [(ngModel)]="board.name" maxlength="20">
             </div>
 
             <div class="description-container">
                 <label for="description">Description : </label>
-                <textarea class="description-input" id="description" placeholder="Entrer..." formControlName="description" maxlength="200"></textarea>
+                <textarea class="description-input" id="description"name=" name" placeholder="Entrer..." [(ngModel)]="board.description" maxlength="200"></textarea>
             </div>
 
-            <button type="button" class="save-button" [disabled]="isSaving" (click)="saveGame()">Sauvegarder</button>
-            <button type="button" class="reset-button" [disabled]="isSaving" (click)="resetBoard()">Reinitialiser</button>
-        </form>
+            <button type="submit" class="save-button" [disabled]="isSaving" (click)="saveBoard()">Sauvegarder</button>
+            <button type="reset" class="reset-button" [disabled]="isSaving">Reinitialiser</button>
+        </div>
 
         <app-editor-selector (itemClicked)="onItemClick($event)" [items]="tiles"
             [title]="'Selecteur de tuile'"></app-editor-selector>
 
-        <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid" (cellMouseEnter)="onCellMouseEnter($event)" (cellUnclicked)="onCellUnclick()"></app-editor-grid>
+        <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="board.grid" (cellMouseEnter)="onCellMouseEnter($event)" (cellUnclicked)="onCellUnclick()"></app-editor-grid>
 
         <app-editor-selector (itemClicked)="onItemClick($event)" [items]="objects"
             [title]="'Selecteur d\'objet'"></app-editor-selector>
     </div>
+    <div id="loading-container" [class.active]="isLoading">En chargement...</div>
 </div>

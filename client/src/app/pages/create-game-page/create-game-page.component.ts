@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CREATE_GAME_MAX_DESCRIPTION_LENGTH, CREATE_GAME_MAX_NAME_LENGTH, CREATE_GAME_MIN_NAME_LENGTH } from '@app/constants/consts';
+import { EditBoardService } from '@app/services/edit-board.service';
 import { GameTransferService } from '@app/services/game-transfer/game-transfer.service';
 import { GameService } from '@app/services/game/game.service';
 import { Game } from '@common/game';
@@ -19,6 +20,7 @@ export class CreateGamePageComponent {
     readonly minNameLength = CREATE_GAME_MIN_NAME_LENGTH;
     errorMessage = '';
     showError = false;
+    editService = inject(EditBoardService);
 
     newGame: Game = {
         name: '',
@@ -38,6 +40,10 @@ export class CreateGamePageComponent {
         private readonly router: Router,
         private readonly gameService: GameService,
     ) {}
+
+    ngOnInit(): void {
+        this.editService.boardId = null;
+    }
 
     displayError(message: string): void {
         this.errorMessage = message;

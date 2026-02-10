@@ -3,30 +3,35 @@ import { Cell } from '@app/classes/cell';
 import { Grid, SizeKey, SIZES } from '@app/classes/grid';
 import { SPAWN_AMOUNTS } from '@app/classes/selector-object';
 import { TERRAIN } from '@app/constants/board.constants';
+// import { OBJECT_DESCRIPTIONS, OBJECT_NAMES_ENGLISH, OBJECT_NAMES_FRENCH } from '@app/constants/consts';
 import { Board } from '@app/interfaces/board';
+import { BoardPayload, ObjectsPayload, SPAWN } from '@app/interfaces/board-payload';
 import { BoardValidation } from '@app/interfaces/board-validation';
 import { GridConfig } from '@app/interfaces/grid-config';
-import { BoardPayload, ObjectsPayload, SPAWN } from '@app/interfaces/board-payload';
+// import { GameObjects } from '@common/game';
+import { TILE_ID_TO_NAME } from './edit-board.service';
 
-const SIZE_ID_SMALL = 1;
-const SIZE_ID_MEDIUM = 2;
-const SIZE_ID_LARGE = SIZE_ID_SMALL + SIZE_ID_MEDIUM;
+const SIZE_IDS: { [key: string]: number } = {
+    Small: 10,
+    Medium: 15,
+    Large: 20,
+}
 
-const SIZE_IDS = new Map<string, number>([
-    ['small', SIZE_ID_SMALL],
-    ['medium', SIZE_ID_MEDIUM],
-    ['large', SIZE_ID_LARGE],
-]);
+const SIZE_ID_TO_NAME: { [key: number]: SizeKey } = {
+    10: 'Small',
+    15: 'Medium',
+    20: 'Large',
+}
 
 const TILE_IDS: { [key: string]: number } = {
-  base: 0,
-  water: 1,
-  ice: 2,
-  wall: 3,
+    base: 0,
+    water: 1,
+    ice: 2,
+    wall: 3,
 };
 
 const BASE = 'base';
-const WATER ='water';
+const WATER = 'water';
 const ICE = 'ice';
 const WALL = 'wall';
 
@@ -308,6 +313,25 @@ export class BoardService {
         return numGrid;
     }
 
+    gameToBoardGrid(numGrid: number[][], size: number): Grid {
+        const sizeKey = SIZE_ID_TO_NAME[size] ?? 'Small';
+        const grid: Grid = new Grid(sizeKey, false);
+        const nRows = numGrid.length;
+
+        for (let row = 0; row < nRows; ++row) {
+            const cellRow: Cell[] = [];
+            for (let col = 0; col < nRows; ++col) {
+                const cell = new Cell(col, row);
+                const tileNum = numGrid[row]?.[col] ?? TILE_IDS[BASE];
+                const texture = TILE_ID_TO_NAME[tileNum] ?? BASE;
+                cell.updateTexture(texture);
+                cellRow.push(cell);
+            }
+            grid.cells.push(cellRow);
+        }
+        return grid;
+    }
+
     getObjectsPayload(grid: Grid): ObjectsPayload {
         const payload: ObjectsPayload = {
             spawn: [],
@@ -319,7 +343,7 @@ export class BoardService {
                         row: cell.x,
                         col: cell.y,
                     };
-                    
+
                     if (cell.object.texture === SPAWN)
                         payload.spawn.push(obj);
                 }
@@ -335,7 +359,7 @@ export class BoardService {
         const payload: BoardPayload = {
             name: board.name,
             description: board.description,
-            size: SIZE_IDS.get(String(board.size).toLowerCase()) ?? 0,
+            size: SIZE_IDS[board.size] ?? 0,
             mode: modeNum,
             grid: numGrid,
             objects: this.getObjectsPayload(board.grid),
@@ -345,28 +369,28 @@ export class BoardService {
     }
 
     private buttonPreviewImage(grid: number[][]): string {
-    const size = grid.length;
-    const scale = 8;
-    const canvas = document.createElement('canvas');
+        const size = grid.length;
+        const scale = 8;
+        const canvas = document.createElement('canvas');
 
-    canvas.width = size * scale;
-    canvas.height = size * scale;
+        canvas.width = size * scale;
+        canvas.height = size * scale;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
 
-    for (let row = 0; row < size; row++) {
-      for (let col = 0; col < size; col++) {
-        const val = grid[row][col];
+        for (let row = 0; row < size; row++) {
+            for (let col = 0; col < size; col++) {
+                const val = grid[row][col];
 
-        if (val === TILE_IDS[WALL]) ctx.fillStyle = WALL_COLOR;
-        else if (val === TILE_IDS[WATER]) ctx.fillStyle = WATER_COLOR;
-        else if (val === TILE_IDS[BASE]) ctx.fillStyle = BASE_COLOR;
-        else if (val === TILE_IDS[ICE]) ctx.fillStyle = ICE_COLOR;
+                if (val === TILE_IDS[WALL]) ctx.fillStyle = WALL_COLOR;
+                else if (val === TILE_IDS[WATER]) ctx.fillStyle = WATER_COLOR;
+                else if (val === TILE_IDS[BASE]) ctx.fillStyle = BASE_COLOR;
+                else if (val === TILE_IDS[ICE]) ctx.fillStyle = ICE_COLOR;
 
-        ctx.fillRect(col * scale, row * scale, scale, scale);
-      }
+                ctx.fillRect(col * scale, row * scale, scale, scale);
+            }
+        }
+        return canvas.toDataURL('image/png');
     }
-    return canvas.toDataURL('image/png');
-  }
 }

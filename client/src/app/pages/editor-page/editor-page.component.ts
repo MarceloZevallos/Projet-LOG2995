@@ -1,64 +1,114 @@
-import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-
-import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
-import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
-
+import { ChangeDetectorRef, Component, HostListener, inject, OnInit } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, Validators } from '@angular/forms';
 import { Cell } from '@app/classes/cell';
-import { Grid } from '@app/classes/grid';
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
+import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
+import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
+import { Board } from '@app/interfaces/board';
 import { SelectorItem } from '@app/interfaces/selector-item';
-
-import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME, MAX_SPAWNS, MIN_SPAWNS, PREVIEW_SCALE, TILE_WATER } from '@app/constants/consts';
-import { GridService } from '@app/services/grid.service';
+import { BoardService } from '@app/services/board.service';
+import { EditBoardService } from '@app/services/edit-board.service';
+import { GameService } from '@app/services/game/game.service';
 import { SelectorService } from '@app/services/selector.service';
 
-import { GameService } from '@app/services/game/game.service';
-
-type CreateGamePayload = {
-  name: string;
-  description: string;
-  size: number;
-  mode: number;
-  grid: number[][];
-  objects: { spawn: { row: number; col: number }[]; };
-  previewImage: string;
-};
-
+const MAX_LENGTH_NAME = 50;
+const MAX_LENGTH_DESCRIPTION = 500;
 
 type InvalidReason = { code: string; detail?: string };
-
 type GameInvalidResponse = { message: string; reasons?: InvalidReason[] };
 
 @Component({
   selector: 'app-editor-page',
-  standalone: true,
-  imports: [EditorGridComponent, EditorSelectorComponent, CommonModule, ReactiveFormsModule],
+  imports: [EditorGridComponent, EditorSelectorComponent, FormsModule],
   templateUrl: './editor-page.component.html',
   styleUrl: './editor-page.component.scss',
 })
 
 export class EditorPageComponent implements OnInit {
-  private readonly gridService = inject(GridService);
   private readonly selectorService = inject(SelectorService);
   private readonly gameService = inject(GameService);
+  private readonly boardService = inject(BoardService);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  editService = inject(EditBoardService);
 
-  grid!: Grid;
-  tiles!: SelectorTile[];
-  objects!: SelectorObject[];
+  board: Board = this.boardService.createBoard();
 
   isSaving = false;
-  private isMouseDown = false;
-  private activeButton: number | null = null;
-  private isShiftPressed = false;
+  isLeftMouseDown: boolean;
+  isRightMouseDown: boolean;
+  isShiftDown: boolean;
+  lastCellHovered: Cell;
+  isLoading = true;
 
   metaForm = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_LENGTH_NAME)] }),
     description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_LENGTH_DESCRIPTION)] }),
   });
+
+  async ngOnInit() {
+    try {
+      const id = this.getEditBoardId();
+      this.isLoading = true;
+      if (!id) {
+        Cell.nextId = 0;
+        this.selectorService.initItems(this.board.grid.size);
+        this.isSaving = false;
+      } else {
+        sessionStorage.setItem('id', id);
+        this.editService.boardId = id;
+        const board = await this.editService.getBoard();
+        if (board) {
+          this.board = board;
+          const objects = this.editService.objects ?? { spawn: [] };
+          this.selectorService.initItemsEdit(this.board, objects);
+          this.changeDetectorRef.markForCheck();
+        }
+      }
+    } catch (err) {
+      alert('Failed to load board');
+      this.isLoading = false;
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  getEditBoardId(): string | null {
+    let id = this.editService.boardId;
+    if (id) return id;
+    else id = sessionStorage.getItem('id')
+    if (id !== 'undefined') return id;
+    return null
+  }
+
+  get tiles(): SelectorTile[] {
+    return this.selectorService.tiles;
+  }
+
+  get objects(): SelectorObject[] {
+    return this.selectorService.objects;
+  }
+
+  @HostListener('mouseup')
+  onMouseUp() {
+    this.isLeftMouseDown = false;
+    this.isRightMouseDown = false;
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onShiftDown(event: KeyboardEvent) {
+    if (event.key === 'Shift') {
+      this.isShiftDown = true;
+    }
+  }
+
+  @HostListener('window:keyup', ['$event'])
+  handleKeyUp(event: KeyboardEvent) {
+    if (event.key === 'Shift') {
+      this.isShiftDown = false;
+    }
+  }
 
   onItemClick(item: SelectorItem) {
     this.selectorService.deactivateItems();
@@ -68,80 +118,69 @@ export class EditorPageComponent implements OnInit {
   onCellClick(data: { cell: Cell, event: MouseEvent }) {
     const { cell, event } = data;
     event.preventDefault();
-    this.isMouseDown = true;
-    this.activeButton = event.button;
-    this.isShiftPressed = event.shiftKey;
+    const button = event.button;
+    this.lastCellHovered = cell;
 
     const activeItem = this.selectorService.getActiveItem();
-    const button = event.button;
-
     if (button === 0) {
+      this.isLeftMouseDown = true;
       if (activeItem)
         activeItem.apply(cell);
     } else if (button === 2) {
-      if (this.isShiftPressed)
-        cell.resetObject();
-      else
+      this.isRightMouseDown = true;
+      if (!this.isShiftDown)
         cell.resetTile();
+      else {
+        cell.resetObject();
+      }
     }
   }
 
   onCellMouseEnter(cell: Cell): void {
-    if (!this.isMouseDown || this.activeButton === null) return;
-    const activeItem = this.selectorService.getActiveItem();
-    if (this.activeButton === 0) {
-      if (activeItem)
-        activeItem.apply(cell);
-      return;
+    if (this.isLeftMouseDown || this.isRightMouseDown) {
+      const activeItem = this.selectorService.getActiveItem();
+      const hoveredCells = this.boardService.getCellLine(this.board.grid, this.lastCellHovered, cell);
+      if (this.isLeftMouseDown) {
+        if (activeItem) {
+          if (this.selectorService.isTile(activeItem))
+            for (const c of hoveredCells)
+              activeItem?.apply(c);
+        }
+      } else if (this.isRightMouseDown) {
+        if (!this.isShiftDown) {
+          for (const c of hoveredCells)
+            c.resetTile();
+        } else {
+          for (const c of hoveredCells)
+            c.resetObject();
+        }
+      }
     }
-    if (this.activeButton === 2) {
-      if (this.isShiftPressed)
-        cell.resetObject();
-      else
-        cell.resetTile();
-    }
-  }
-
-  onCellUnclick(): void {
-    this.isMouseDown = false;
-    this.activeButton = null;
-    this.isShiftPressed = false;
-  }
-
-  preventContext(event: MouseEvent): void {
-    event.preventDefault();
-  }
-
-  ngOnInit(): void {
-    this.resetBoard();
+    this.lastCellHovered = cell;
   }
 
   resetBoard() {
-    this.grid = this.gridService.createGrid();
-    this.selectorService.initItems(this.grid.size);
-    this.tiles = this.selectorService.tiles;
-    this.objects = this.selectorService.objects;
+    this.selectorService.reset();
   }
 
-  saveGame(): void {
-    if (this.isSaving) return;
-    if (this.metaForm.invalid) {
-      this.metaForm.markAllAsTouched();
-      alert('Veuillez remplir un nom et une description valides.');
-      return;
-    }
+  onCellUnclick(): void {
+    this.isLeftMouseDown = false;
+    this.isRightMouseDown = false;
+    this.isShiftDown = false;
+  }
 
-    const { name, description } = this.metaForm.getRawValue();
-    const payload = this.buildSaveRequest(name.trim(), description.trim());
-
-    const validation = this.validateSpawns(payload.objects.spawn.length);
-    if (!validation.isValid) {
-      alert(`Erreur de sauvegarde: ${validation.message}`);
-      return;
-    }
-
-
+  saveBoard(): void {
     this.isSaving = true;
+
+    const validation = this.boardService.validateBoard(this.board);
+    if (!validation.isValid) {
+      alert(`Validation échouée:\n${validation.message}`);
+      this.isSaving = false;
+      return;
+    }
+
+    const payload = this.boardService.getBoardPayload(this.board);
+
     this.gameService.createGame(payload).subscribe({
       next: () => {
         this.isSaving = false;
@@ -155,81 +194,12 @@ export class EditorPageComponent implements OnInit {
         alert(`Erreur de sauvegarde: ${msg}`);
       },
     });
+
+    alert('Jeu enregistré avec succès!');
+    this.isSaving = false;
   }
 
-  private validateSpawns(n: number): { isValid: boolean; message: string } {
-    if (n < MIN_SPAWNS) return { isValid: false, message: `Min ${MIN_SPAWNS} spawns requis (actuellement ${n}).` };
-    if (n > MAX_SPAWNS) return { isValid: false, message: `Max ${MAX_SPAWNS} spawns depasse.` };
-    return { isValid: true, message: '' };
-  }
-
-  private buildSaveRequest(name: string, description: string): CreateGamePayload {
-    const cells = this.grid.cells;
-    const grid: number[][] = [];
-    const payloadObjects = { spawn: [] as { row: number; col: number }[] };
-
-    for (let row = 0; row < cells.length; row++) {
-      grid[row] = [];
-      for (let col = 0; col < cells[row].length; col++) {
-        const cell = cells[row][col];
-
-        const code = this.textureToServerCode(cell.texture);
-        grid[row][col] = code;
-
-        if (this.isSpawn(cell)) payloadObjects.spawn.push({ row, col });
-      }
-    }
-
-    const size = cells.length;
-    const mode = this.gridService.mode === 'ctf' ? 2 : 1;
-    const previewImage = this.buttonPreviewImage(grid);
-
-    return { name, description, grid, size, mode, objects: payloadObjects, previewImage };
-  }
-
-  // JUSTE UN TEST -Marcelo
-  private buttonPreviewImage(grid: number[][]): string {
-    const size = grid.length;
-    const canvas = document.createElement('canvas');
-
-    canvas.width = size * PREVIEW_SCALE;
-    canvas.height = size * PREVIEW_SCALE;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
-
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const v = grid[r][c];
-
-        if (v === 2) ctx.fillStyle = '#3b3b3b';
-        else if (v === TILE_WATER) ctx.fillStyle = '#4aa3df';
-        else if (v === 1) ctx.fillStyle = '#6dbf4b';
-        else ctx.fillStyle = '#f0f0f0';
-
-        ctx.fillRect(c * PREVIEW_SCALE, r * PREVIEW_SCALE, PREVIEW_SCALE, PREVIEW_SCALE);
-      }
-    }
-    return canvas.toDataURL('image/png');
-  }
-
-  private textureToServerCode(texture: string): number {
-
-
-    switch (texture.toLowerCase()) {
-      case 'wall':
-        return 2;
-      case 'empty':
-      case 'none':
-        return 0;
-      case 'water':
-        return TILE_WATER;
-      case 'terrain':
-      default:
-        return 1;
-    }
-  }
-  private isSpawn(cell: Cell): boolean {
-    return cell.object?.texture === 'spawn';
+  preventContext(event: MouseEvent) {
+    event.preventDefault();
   }
 }
