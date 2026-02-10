@@ -14,7 +14,8 @@
 
                 <div class="game-header">
                     <h3>{{ game.name }}</h3>
-                    <img [src]="game.previewImage" [alt]="game.name + ' preview'" class="game-preview-image">
+                    <img [src]="game.previewImage" [alt]="game.name + ' preview'"
+                        class="game-preview-image tooltip-sibling">
                     <div class="sub-content-zone tooltip">
                         <h4>Description: </h4>
                         <p>{{ game.description }}</p>
@@ -35,14 +36,19 @@
                         <p>{{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
                     </div>
                 </div>
-                <button class="btn-create" (click)="createGameCreationForm(game)">
-                    <label>+ Créer une</label>
-                    <label for=""> nouvelle partie</label> </button>
+                <button class="btn-create" (click)="createGameCreationForm(game)"> + Créer une nouvelle
+                    partie</button>
             </div>
+
+
+
+
         </div>
         }
-
     </div>
+
+
+
     <div class="bottom-buttons">
         <button type=" button" routerLink=" /home">Retour</button>
     </div>

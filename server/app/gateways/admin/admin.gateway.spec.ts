@@ -28,7 +28,7 @@ describe('AdminGateway', () => {
 
         gateway = module.get<AdminGateway>(AdminGateway);
         logger = module.get<Logger>(Logger);
-        gateway['server'] = mockServer as Server;
+        Object.defineProperty(gateway, 'server', { value: mockServer as Server });
     });
 
     it('should be defined', () => {

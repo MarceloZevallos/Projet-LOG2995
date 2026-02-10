@@ -1,6 +1,6 @@
 .grid-container{
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 2fr 1fr;
     align-items: center;
     justify-content: center;
     height: 60vh;
@@ -9,12 +9,15 @@
     padding: 0 2vw;
 }
 
+h1{
+    font-size: 5vh;
+}
+
 .input-container {
-    height: 100%;
     padding: 2vh 3vw;
-    display: grid;
-    grid-template-rows: 2fr 3fr 2fr;
-    gap: 5vh;
+    display: flex;
+    flex-direction: column;
+    gap: 2vh;
     width: 100%
 }
 
@@ -25,20 +28,21 @@
     align-items: center;
 }
 
-textarea {
-    height: 60%;
-    width: 100%;
-}
+
 
 .main-container {
+    aspect-ratio: 16/9;
+    padding: 2vh 2vw;
     width: 100vw;
-    position: fixed;
-    display: grid;
-    grid-template-rows: 1fr 5fr 1fr;
+    height: 100vh;
+    // position: fixed;
+    // display: grid;
+    // grid-template-rows: 1fr 4fr 1fr;
 }
 
 .selectors-container {
     display: flex;
     flex-direction: column;
-    gap: 10vh;
+    gap: 5vh;
 }
+

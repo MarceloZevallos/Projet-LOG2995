@@ -85,12 +85,26 @@
 }
 
 .create-game-button{
+    display: flex;
+    flex-direction: row;
+    gap: 1vw;
     justify-self: center;
+    margin: 2vh 0; 
+
+    button {
+        width: 20vw;
+    }
 }
 
 @media screen and (max-width: 1000px){
     .button-container{
         grid-template-columns: 1fr 1fr;
+    }
+
+    .game-grid {
+        grid-template-columns: 1fr 1fr;
+        width: max-content;
+        justify-self: center;
     }
 }
 
@@ -100,4 +114,14 @@
 .game-buttons {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 1vh 1vw;
+    button {
+        width: 100%;
+    }   
 }
+
+
+.tooltip {
+   width: 20vw; 
+}
+

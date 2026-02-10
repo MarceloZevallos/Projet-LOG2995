@@ -12,7 +12,8 @@
 
                 <div class="game-header">
                     <h3>{{ game.name }}</h3>
-                    <img [src]="game.previewImage" [alt]="game.name + ' preview'" class="game-preview-image">
+                    <img [src]="game.previewImage" [alt]="game.name + ' preview'"
+                        class="game-preview-image tooltip-sibling">
                     <div class="sub-content-zone tooltip">
                         <h4>Description: </h4>
                         <p>{{ game.description }}</p>
@@ -53,9 +54,8 @@
         }
     </div>
 
-    <div class="game create-game-button">
+    <div class="create-game-button">
         <button class="btn-create" (click)="openCreateGameForm()">+ Créer un nouveau jeu</button>
         <button type="button" class="btn-secondary" (click)="goToHome()">Retour</button>
-
     </div>
 </div>

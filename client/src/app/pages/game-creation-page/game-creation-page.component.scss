@@ -1,6 +1,3 @@
-// .container {
-//     padding: 20px;
-// }
 
 h1 {
     margin-bottom: 1vh;
@@ -15,19 +12,20 @@ h1 {
 
 .avatar-grid {
     display: grid block;
-    grid-template-columns: repeat(4, 23%);
+    grid-template-columns: repeat(4, min(15vw, 15vh));
     gap: 2vw;
     padding: 0 3vw;
     justify-content: center;
+    width: 100%;
 }
 
 .avatar-grid img {
-    width: 80%;
+    width: 100%;
     height: auto;
     cursor: pointer;
     border-radius: 8px;
     transition: transform 0.3s ease;
-    padding: 20px;
+    padding: 1vh 1vw;
 }
 
 .avatar-grid img:hover {
@@ -58,7 +56,6 @@ h1 {
 .game-grid {
     display: grid;
     width: 100%;
-    max-width: 300px;
     aspect-ratio: 1;
     border: 1.5px solid black;
     margin: 0 auto;
@@ -76,6 +73,7 @@ h1 {
 .game {
     display: grid;
     grid-template-columns: 1fr;
+    width: 25vw;;
 }
 
 
@@ -91,12 +89,22 @@ h1 {
         font-weight: bolder;
         
     }
+
+    #name {
+        min-width: 10vw;
+        padding: 0 1vw;
+        field-sizing: content;
+    }
 }
 
 .button-group {
     display: flex;
     flex-direction: row;
     justify-content: center;
+    gap: 1vw;
+    button{
+        min-width: 30%
+    }
 }
 
 
@@ -136,13 +144,19 @@ h1 {
 
 .avatar-selection {
     display: grid;
-    grid-template-columns: 3fr 4fr;
-    gap: 5vw;
+    grid-template-columns: 5fr 3fr;
+    gap: 2vw;
     padding: 5vh 5vw;
+    
+}
+
+.avatar-selection> .content-zone{
+    display: block;
 }
 
 
 .attributes-preview{
+    color: var(--color-text-one);
     display: flex;
     .sub-content-zone{
         width: 100%;
@@ -171,4 +185,6 @@ h1 {
 
 .tooltip {
     transform: translateY(-10vh);
+    width: 20vw; 
 }
+
