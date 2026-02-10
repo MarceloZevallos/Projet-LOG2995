@@ -7,7 +7,7 @@ $large-repeat: 20;
 
 
 .content-zone {
-    width: 100%;
+    width: min(60vh, 30vw);
     
     padding: 2vw;
     display: flex;

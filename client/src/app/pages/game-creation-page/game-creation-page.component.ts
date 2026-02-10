@@ -12,6 +12,7 @@ import {
     DICE_D4, DICE_D6,
     DiceOption,
     DiceType, MAX_NAME_LENGTH,
+    MIN_NAME_LENGTH,
     RANDOM_THRESHOLD,
 } from '@app/constants/game-creation-page.constants';
 import { GameService } from '@app/services/game/game.service';
@@ -42,8 +43,8 @@ export class GameCreationPageComponent implements OnInit {
 
     readonly characterForm = signal<FormGroup>(
         this.fb.group({
-            name: ['', Validators.compose([Validators.required, Validators.maxLength(MAX_NAME_LENGTH),
-            Validators.pattern('^[a-zA-ZÀ-ÿ0-9]+(-[a-zA-ZÀ-ÿ0-9]+)*$')])],
+            name: ['', Validators.compose([Validators.required, Validators.minLength(MIN_NAME_LENGTH), Validators.maxLength(MAX_NAME_LENGTH),
+            Validators.pattern('^[a-zA-ZÀ-ÿ0-9_-]+$')])],
             avatar: ['', Validators.required],
             bonusBase: ['', Validators.required],
             attackDice: ['', Validators.required],

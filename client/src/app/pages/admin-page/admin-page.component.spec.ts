@@ -96,7 +96,7 @@ describe('AdminPageComponent', () => {
 
     it('should navigate to editor when calling enterEditionMode', () => {
         component.enterEditionMode();
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['editor/']);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/editor']);
     });
 
     it('should call changeVisibility when changing game visibility', () => {
@@ -152,7 +152,7 @@ describe('AdminPageComponent', () => {
 
     it('should navigate to game creation page when calling openCreateGameForm', () => {
         component.openCreateGameForm();
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['/administrator/game-creation']);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/board-creation']);
     });
 
     it('should navigate to home when calling goToHome', () => {

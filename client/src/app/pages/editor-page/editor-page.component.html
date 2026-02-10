@@ -1,5 +1,5 @@
 <div class="main-container" (contextmenu)="preventContext($event)">
-    <h1>Informations de la partie</h1>
+
     <div class="grid-container">
         <form class="content-zone input-container" [formGroup]="metaForm">
 
@@ -13,17 +13,22 @@
                 <textarea class="description-input" id="description" name="name" placeholder="Entrer..."
                     formControlName="description" maxlength="200"></textarea>
             </div>
-            <div class="bottom-buttons">
 
-                <button type="submit" class="save-button" [disabled]="isSaving"
-                    (click)="saveGame()">Sauvegarder</button>
-                <button type="reset" class="reset-button" [disabled]="isSaving"
-                    (click)="resetBoard()">Reinitialiser</button>
-            </div>
+            <button type=" submit" class="save-button" [disabled]="isSaving" (click)="saveGame()">
+                Sauvegarder</button>
+            <button type="reset" class="reset-button" [disabled]="isSaving"
+                (click)="resetBoard()">Reinitialiser</button>
         </form>
+        <div class="middle">
+            <h1>Informations de la partie</h1>
+            <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid"
+                (cellMouseEnter)="onCellMouseEnter($event)" (cellUnclicked)="onCellUnclick()"
+                class="grid"></app-editor-grid>
+            <div class="bottom-buttons">
+                <button routerLink="/home">Retour</button>
+            </div>
+        </div>
 
-        <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid" (cellMouseEnter)="onCellMouseEnter($event)"
-            (cellUnclicked)="onCellUnclick()"></app-editor-grid>
 
         <div class="selectors-container">
 
@@ -34,7 +39,7 @@
                 [title]="'Selecteur d\'objet'"></app-editor-selector>
         </div>
     </div>
-    <button class="button" routerLink="/home">Retour</button>
+
 
 
 </div>

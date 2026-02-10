@@ -9,6 +9,7 @@ export const BONUS_STAT_INCREASE = 2;
 export const BONUS_HEALTH = BASE_HEALTH + BONUS_STAT_INCREASE;
 export const BONUS_SPEED = BASE_SPEED + BONUS_STAT_INCREASE;
 export const MAX_NAME_LENGTH = 32;
+export const MIN_NAME_LENGTH = 2;
 
 export enum BonusOption {
     HEALTH = 'health',
