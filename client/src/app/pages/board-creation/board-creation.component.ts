@@ -8,9 +8,9 @@ import { Router } from '@angular/router';
 import { SizeKey } from '@app/classes/grid';
 import { GAME_SIZES, type GameSize } from '@app/interfaces/game-config';
 import { BoardCreationService } from '@app/services/board-creation.service';
-import { GameTransferService } from '@app/services/game-transfer/game-transfer.service';
+import { GameTransferService } from '@app/services/game/game-transfer/game-transfer.service';
 import { GameService } from '@app/services/game/game.service';
-import { GridService } from '@app/services/grid.service';
+import { GridService } from '@app/services/game/grid/grid.service';
 import { Game } from '@common/game';
 
 @Component({

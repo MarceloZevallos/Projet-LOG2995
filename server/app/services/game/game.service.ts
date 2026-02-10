@@ -15,9 +15,9 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-
 type InvalidReason = { code: string; detail?: string };
-
+const DUPLICATE_KEY = 11000;
+const SAMPLE_GAME_LIST_INDEX = 999;
 
 function hasMongoErrorCode(e: unknown): e is { code: number } {
     if (typeof e !== 'object' || e === null) return false;
@@ -51,7 +51,7 @@ export class GameService implements OnModuleInit {
         await this.start();
     }
 
-    async start() {
+    async start(): Promise<void> {
         if ((await this.gameModel.countDocuments()) === 0) {
             await this.populateDB();
         }
@@ -70,7 +70,7 @@ export class GameService implements OnModuleInit {
                 ],
                 isDeleted: false,
                 lastModified: new Date(),
-                listIndex: 999,
+                listIndex: SAMPLE_GAME_LIST_INDEX,
                 isHidden: false,
                 objects: {
                     spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
@@ -98,9 +98,6 @@ export class GameService implements OnModuleInit {
     }
 
     async addGame(game: CreateGameDto): Promise<Game> {
-
-        const DUPLICATE_KEY = 11000;
-
         const listIndex = await this.nextListIndex();
 
         const reasons = this.validateGame(game);
@@ -195,7 +192,7 @@ export class GameService implements OnModuleInit {
     }
 
     async getGameByName(name: string): Promise<Game> {
-        return await this.gameModel.findOne({ name, deletedAt: { $exists: false } });
+        return this.gameModel.findOne({ name, deletedAt: { $exists: false } });
     }
 
     private validateGame(dto: Partial<CreateGameDto>): InvalidReason[] {

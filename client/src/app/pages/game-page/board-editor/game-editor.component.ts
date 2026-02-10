@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 import { GAME_SIZES } from '@app/interfaces/game-config';
 import { GameState } from '@app/interfaces/game-state';
 import { BoardCreationService } from '@app/services/board-creation.service';
-import { GameGridService } from '@app/services/game-grid.service';
+import { GameGridService } from '@app/services/game/grid/game-grid.service';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 
 @Component({

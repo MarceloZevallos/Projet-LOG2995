@@ -7,10 +7,12 @@ import { ArrayMaxSize, IsArray, IsInt, IsNotEmpty, IsNumber, IsOptional, IsStrin
 const ARRAY_MAX_SIZE = 6;
 
 class CoordDto {
-    @IsInt() @Min(0)
+    @IsInt()
+    @Min(0)
     row: number;
 
-    @IsInt() @Min(0)
+    @IsInt()
+    @Min(0)
     col: number;
 }
 
