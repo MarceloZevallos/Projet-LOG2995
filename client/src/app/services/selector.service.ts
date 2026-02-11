@@ -11,6 +11,8 @@ import {
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
 import { SelectorItem } from '@app/interfaces/selector-item';
+import { GameObjects } from '@common/game';
+import { Board } from '@app/interfaces/board';
 
 @Injectable({
     providedIn: 'root',
@@ -66,5 +68,20 @@ export class SelectorService {
 
     reset(): void {
         this.deactivateItems();
+    }
+
+    initItemsEdit(board: Board, gameObjects: GameObjects): void {
+        this.initItems(board.size);
+        const cells = board.grid.cells;
+        this.objects.forEach(obj => {
+            const objPositions = gameObjects[obj.texture];
+            if (objPositions) {
+                objPositions.forEach(coord => {
+                    const row = coord.row;
+                    const col = coord.col;
+                    obj.apply(cells[col][row]);
+                });
+            }
+        });
     }
 }

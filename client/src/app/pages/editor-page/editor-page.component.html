@@ -14,16 +14,14 @@
                     formControlName="description" maxlength="200"></textarea>
             </div>
 
-            <button type=" submit" class="save-button" [disabled]="isSaving" (click)="saveGame()">
+            <button type=" submit" class="save-button" [disabled]="isSaving" (click)="saveBoard()">
                 Sauvegarder</button>
             <button type="reset" class="reset-button" [disabled]="isSaving"
-                (click)="resetBoard()">Reinitialiser</button>
+                (click)="reset()">Reinitialiser</button>
         </form>
         <div class="middle">
             <h1>Informations de la partie</h1>
-            <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="grid"
-                (cellMouseEnter)="onCellMouseEnter($event)" (cellUnclicked)="onCellUnclick()"
-                class="grid"></app-editor-grid>
+            <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="board.grid" (cellMouseEnter)="onCellMouseEnter($event)" (cellUnclicked)="onCellUnclick()"></app-editor-grid>
             <div class="bottom-buttons">
                 <button routerLink="/home">Retour</button>
             </div>
