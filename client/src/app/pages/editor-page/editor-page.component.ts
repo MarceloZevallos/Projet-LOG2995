@@ -1,28 +1,40 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, HostListener, inject, OnInit } from '@angular/core';
-import { FormControl, FormGroup, FormsModule, Validators } from '@angular/forms';
+import { ChangeDetectorRef, Component, HostListener, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { Cell } from '@app/classes/cell';
-import { SelectorObject } from '@app/classes/selector-object';
-import { SelectorTile } from '@app/classes/selector-tile';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+
 import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
 import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
+
+import { SelectorObject } from '@app/classes/selector-object';
+import { SelectorTile } from '@app/classes/selector-tile';
 import { Board } from '@app/interfaces/board';
 import { SelectorItem } from '@app/interfaces/selector-item';
 import { BoardService } from '@app/services/board.service';
 import { EditBoardService } from '@app/services/edit-board.service';
+
+import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME } from '@app/constants/consts';
+import { AppMaterialModule } from '@app/modules/material.module';
 import { GameService } from '@app/services/game/game.service';
 import { SelectorService } from '@app/services/selector.service';
 import { Game } from '@common/game';
+import { CommonModule } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
 
-const MAX_LENGTH_NAME = 50;
-const MAX_LENGTH_DESCRIPTION = 500;
+type CellClickEvent = { cell: Cell; event: MouseEvent };
 
 type InvalidReason = { code: string; detail?: string };
 type GameInvalidResponse = { message: string; reasons?: InvalidReason[] };
 
+enum MouseButton {
+  Primary = 0,
+  Secondary = 2,
+}
+
 @Component({
   selector: 'app-editor-page',
-  imports: [EditorGridComponent, EditorSelectorComponent, FormsModule],
+  imports: [EditorGridComponent, EditorSelectorComponent, CommonModule, ReactiveFormsModule, RouterLink, AppMaterialModule],
   templateUrl: './editor-page.component.html',
   styleUrl: './editor-page.component.scss',
 })
@@ -33,6 +45,7 @@ export class EditorPageComponent implements OnInit {
   private readonly boardService = inject(BoardService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   editService = inject(EditBoardService);
+  private readonly matDialog = inject(MatDialog);
 
   board: Board = this.boardService.createBoard();
   isSaving = false;
@@ -41,6 +54,7 @@ export class EditorPageComponent implements OnInit {
   isShiftDown: boolean;
   lastCellHovered: Cell;
   isLoading = true;
+  dialogMessage = '';
 
   metaForm = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_LENGTH_NAME)] }),
@@ -110,23 +124,26 @@ export class EditorPageComponent implements OnInit {
     }
   }
 
+  @ViewChild('infoDialogContent')
+  private readonly infoDialogContentRef!: TemplateRef<HTMLElement>;
+
   onItemClick(item: SelectorItem) {
     this.selectorService.deactivateItems();
     item.isActive = true;
   }
 
-  onCellClick(data: { cell: Cell, event: MouseEvent }) {
-    const { cell, event } = data;
+  onCellClick(eventData: CellClickEvent): void {
+    const { cell, event } = eventData;
     event.preventDefault();
     const button = event.button;
     this.lastCellHovered = cell;
 
     const activeItem = this.selectorService.getActiveItem();
-    if (button === 0) {
+    if (button === MouseButton.Primary) {
       this.isLeftMouseDown = true;
       if (activeItem)
         activeItem.apply(cell);
-    } else if (button === 2) {
+    } else if (button === MouseButton.Secondary) {
       this.isRightMouseDown = true;
       if (!this.isShiftDown)
         cell.resetTile();
@@ -192,10 +209,19 @@ export class EditorPageComponent implements OnInit {
 
   saveBoard(): void {
     this.isSaving = true;
+    if (this.metaForm.invalid) {
+      this.metaForm.markAllAsTouched();
+      this.openDialog('Veuillez remplir un nom et une description valides.');
+      return;
+    }
+
+    const { name, description } = this.metaForm.getRawValue();
+    this.board.name = name;
+    this.board.description = description;
 
     const validation = this.boardService.validateBoard(this.board);
     if (!validation.isValid) {
-      alert(`Validation échouée:\n${validation.message}`);
+      this.openDialog(`Erreur de sauvegarde: ${validation.message}`);
       this.isSaving = false;
       return;
     }
@@ -211,13 +237,13 @@ export class EditorPageComponent implements OnInit {
           this.editService.boardId = newBoardId;
           if (newBoardId) sessionStorage.setItem('id', newBoardId);
           this.isSaving = false;
-          alert('Jeu sauvegardé avec succès!');
+          this.openDialog('Jeu sauvegardé avec succès!');
         },
         error: (err: HttpErrorResponse) => {
           this.isSaving = false;
           const body = err.error as Partial<GameInvalidResponse> | undefined;
           const msg = body?.message ?? (typeof err.error === 'string' ? err.error : null) ?? `Erreur HTTP ${err.status}`;
-          alert(`Erreur de sauvegarde: ${msg}`);
+          this.openDialog(`Erreur de sauvegarde: ${msg}`);
         },
       });
     } else {
@@ -225,13 +251,13 @@ export class EditorPageComponent implements OnInit {
       response.subscribe({
         next: () => {
           this.isSaving = false;
-          alert('Jeu enregistré avec succès!');
+          this.openDialog('Jeu sauvegardé avec succès!');
         },
         error: (err: HttpErrorResponse) => {
           this.isSaving = false;
           const body = err.error as Partial<GameInvalidResponse> | undefined;
           const msg = body?.message ?? (typeof err.error === 'string' ? err.error : null) ?? `Erreur HTTP ${err.status}`;
-          alert(`Erreur de sauvegarde: ${msg}`);
+          this.openDialog(`Erreur de sauvegarde: ${msg}`);
         },
       });
     }
@@ -240,4 +266,10 @@ export class EditorPageComponent implements OnInit {
   preventContext(event: MouseEvent) {
     event.preventDefault();
   }
+
+  private openDialog(message: string): void {
+    this.dialogMessage = message;
+    this.matDialog.open(this.infoDialogContentRef);
+  }
+
 }

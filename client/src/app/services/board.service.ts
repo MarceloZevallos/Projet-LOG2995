@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Cell } from '@app/classes/cell';
 import { Grid, SizeKey, SIZES } from '@app/classes/grid';
-import { SPAWN_AMOUNTS } from '@app/classes/selector-object';
 import { TERRAIN } from '@app/constants/board.constants';
 // import { OBJECT_DESCRIPTIONS, OBJECT_NAMES_ENGLISH, OBJECT_NAMES_FRENCH } from '@app/constants/consts';
 import { Board } from '@app/interfaces/board';
@@ -10,6 +9,7 @@ import { BoardValidation } from '@app/interfaces/board-validation';
 import { GridConfig } from '@app/interfaces/grid-config';
 // import { GameObjects } from '@common/game';
 import { TILE_ID_TO_NAME } from './edit-board.service';
+import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 
 const SIZE_IDS: { [key: string]: number } = {
     Small: 10,
@@ -159,80 +159,65 @@ export class BoardService {
     }
 
     bfs(grid: Grid): number {
+        this.resetVisitedCells(grid);
+
+        const startingCell = this.findFirstWalkableCell(grid);
+        if (!startingCell) return -1;
+
+        return this.countReachableCells(grid, startingCell);
+    }
+
+    private resetVisitedCells(grid: Grid): void {
         for (const row of grid.cells) {
             for (const cell of row) {
                 cell.visited = false;
             }
         }
-        let nReachable = 0;
-        let queue: Cell[] = [];
-        let startingX = 0;
-        let startingY = 0;
+    }
+
+    private findFirstWalkableCell(grid: Grid): Cell | null {
         const nRows = SIZES.get(grid.size) ?? 0;
-
-        let startingCell = grid.cells[startingY][startingX];
-        while (true) {
-            startingCell = grid.cells[startingY][startingX];
-            if (startingCell.texture === WALL) {
-                if (startingX < nRows - 1)
-                    startingX++;
-                else {
-                    startingY++;
-                    if (startingY >= nRows)
-                        return -1;
-                    startingX = 0;
-                }
-            } else break;
+        for (let y = 0; y < nRows; y++) {
+            for (let x = 0; x < nRows; x++) {
+                const cell = grid.cells[y][x];
+                if (cell.texture !== WALL) return cell;
+            }
         }
+        return null;
+    }
 
-        queue.push(startingCell);
+    private countReachableCells(grid: Grid, startingCell: Cell): number {
+        let nReachable = 0;
+        const queue: Cell[] = [startingCell];
 
         while (queue.length > 0) {
             const currentCell = queue.shift();
-            if (currentCell) {
-                if (currentCell.visited) continue;
-                currentCell.visited = true;
-                nReachable++;
-                queue = this.bfsVisitCell(grid, currentCell, queue);
-            }
+            if (!currentCell || currentCell.visited) continue;
+
+            currentCell.visited = true;
+            nReachable++;
+            this.bfsVisitCell(grid, currentCell, queue);
         }
+
         return nReachable;
     }
 
-    private bfsVisitCell(grid: Grid, cell: Cell, queue: Cell[]): Cell[] {
-        cell.visited = true;
+    private bfsVisitCell(grid: Grid, cell: Cell, queue: Cell[]): void {
         const x = cell.x;
         const y = cell.y;
+        this.tryEnqueueNeighbor(grid, x, y - 1, queue);
+        this.tryEnqueueNeighbor(grid, x, y + 1, queue);
+        this.tryEnqueueNeighbor(grid, x + 1, y, queue);
+        this.tryEnqueueNeighbor(grid, x - 1, y, queue);
+    }
 
-        // For cell over
-        if (this.isValidCellPosition(grid, x, y - 1)) {
-            const upCell = grid.cells[y - 1][x];
-            if (!upCell.visited && upCell.texture !== WALL) {
-                queue.push(upCell);
-            }
+    private tryEnqueueNeighbor(grid: Grid, x: number, y: number, queue: Cell[]): void {
+        if (!this.isValidCellPosition(grid, x, y)) return;
+
+        const neighborCell = grid.cells[y][x];
+        if (!neighborCell.visited && neighborCell.texture !== WALL) {
+            queue.push(neighborCell);
         }
-        // For cell under
-        if (this.isValidCellPosition(grid, x, y + 1)) {
-            const underCell = grid.cells[y + 1][x];
-            if (!underCell.visited && underCell.texture !== WALL) {
-                queue.push(underCell);
-            }
-        }
-        // For cell to the right
-        if (this.isValidCellPosition(grid, x + 1, y)) {
-            const rightCell = grid.cells[y][x + 1];
-            if (!rightCell.visited && rightCell.texture !== WALL) {
-                queue.push(rightCell);
-            }
-        }
-        // For cell to the left
-        if (this.isValidCellPosition(grid, x - 1, y)) {
-            const leftCell = grid.cells[y][x - 1];
-            if (!leftCell.visited && leftCell.texture !== WALL) {
-                queue.push(leftCell);
-            }
-        }
-        return queue;
     }
 
     private isValidCellPosition(grid: Grid, x: number, y: number): boolean {
@@ -262,7 +247,7 @@ export class BoardService {
                 const newCell = new Cell(x, y);
                 newCell.texture = originalCell.texture;
                 newCell.path = originalCell.path;
-                newCell.object = originalCell.object ? originalCell.object : null;
+                newCell.object = originalCell.object ?? null;
                 newCell.objectPath = originalCell.objectPath;
                 newCell.visited = originalCell.visited;
                 newCell.id = originalCell.id;
@@ -276,30 +261,38 @@ export class BoardService {
 
     validateBoard(board: Board): BoardValidation {
         if (!board)
-            return { isValid: false, message: 'L\'état du jeu est invalide.' };
+            return { isValid: false, message: 'L\'etat du jeu est invalide.' };
 
         const isAllCellsReachable = this.isAllCellsReachable(board.grid);
         const isHalfTerrain = this.isHalfTerrain(board.grid);
-        const nSpawnsNeeded = SPAWN_AMOUNTS.get(board.grid.size) ?? 0;
+        const gridSize = SIZES.get(board.grid.size) ?? board.grid.cells.length;
+        const limits = getSpawnLimitsByGridSize(gridSize);
         const currentSpawns = this.getSpawnCount(board.grid);
+
+        if (currentSpawns < limits.min) {
+            return {
+                isValid: false,
+                message: `Vous devez placer ${limits.min} points de depart.\nActuellement: ${currentSpawns}`,
+            };
+        }
+        if (currentSpawns > limits.max) {
+            return {
+                isValid: false,
+                message: `Vous avez depasse le maximum de ${limits.max} points de depart.`,
+            };
+        }
 
         if (!isAllCellsReachable) {
             return {
                 isValid: false,
-                message: `Toutes les tuiles de terrain doivent être atteignable`,
+                message: `Toutes les tuiles de terrain doivent etre atteignable`,
             };
         }
 
         if (!isHalfTerrain) {
             return {
                 isValid: false,
-                message: `Plus de 50% de la surface de la carte doit être occupée par des tuiles de terrain`,
-            };
-        }
-        if (currentSpawns < nSpawnsNeeded) {
-            return {
-                isValid: false,
-                message: `Vous devez placer ${nSpawnsNeeded} points de départ.\nActuellement: ${currentSpawns}`,
+                message: `Plus de 50% de la surface de la carte doit etre occupee par des tuiles de terrain`,
             };
         }
         if (!board.grid.cells || board.grid.cells.length === 0) {
@@ -313,7 +306,7 @@ export class BoardService {
         let n = 0;
         grid.cells.forEach(row => {
             row.forEach(cell => {
-                if (cell.object && cell.object.texture === SPAWN)
+                if (cell.object?.texture === SPAWN)
                     ++n;
             });
         });

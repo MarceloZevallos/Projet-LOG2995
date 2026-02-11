@@ -1,8 +1,6 @@
-﻿import { Injectable } from '@nestjs/common';
-/*
- * Code crÃ©e par Marcelo servant Ã  verfier des cas de la grille.
- * CE CODE CONSIDERE QUE LE GRID EST UN TABLEAU 2D DE INTEGER.
- */
+import { getSpawnLimitsByGridSize } from '@app/services/game/spawn-limits';
+import { Injectable } from '@nestjs/common';
+
 enum TileType {
     Empty = 0,
     Terrain = 1,
@@ -30,6 +28,8 @@ type SpawnPoint = { row: number; col: number };
 type GameObjects = { spawn: SpawnPoint[] };
 
 const SAMPLE_LIMIT = 5;
+const MIN_TERRAIN_RATIO = 0.5;
+const PERCENT_SCALE = 100;
 const DIRECTIONS: Coord[] = [
     { r: -1, c: 0 },
     { r: 1, c: 0 },
@@ -44,7 +44,7 @@ const WALK_DIRECTIONS: [number, number][] = [
 ];
 
 function isTerrain(tile: number): boolean {
-    return TERRAIN.includes(tile);
+    return tile !== TileType.Wall;
 }
 
 function getGridDimensions(grid: number[][]): { rows: number; cols: number } {
@@ -117,6 +117,7 @@ function visitPath(ctx: BfsContext, directions: Coord[]): void {
     const { grid, visited, queue, rows, cols } = ctx;
     while (queue.length > 0) {
         const current = queue.shift();
+        if (!current) continue;
 
         for (const dir of directions) {
             const neighborR = current.r + dir.r;
@@ -146,8 +147,7 @@ export function validateTerrainCoverage(grid: number[][]): { ok: boolean; covera
     }
 
     const coverage = terrainCount / total;
-    const half = 0.5;
-    return { ok: coverage > half, coverage };
+    return { ok: coverage > MIN_TERRAIN_RATIO, coverage };
 }
 
 export function validateTerrainAccessibility(grid: number[][]): { ok: boolean; unreachableCount: number; sample?: Coord[] } {
@@ -184,13 +184,11 @@ export class GridVerifier {
         const total = grid.length * grid[0].length;
         if (!total) return [{ code: 'grid_invalid', detail: 'empty grid' }];
 
-        const terrainCount = grid.flat().filter((v) => TERRAIN.includes(v)).length;
+        const terrainCount = grid.flat().filter((v) => isTerrain(v)).length;
         const ratio = terrainCount / total;
-        const HALF = 0.5;
-        const ROUND = 100;
 
-        if (ratio < HALF) {
-            return [{ code: 'grid_terrain_coverage', detail: `terrain=${Math.round(ratio * ROUND)}% (<50%)` }];
+        if (ratio < MIN_TERRAIN_RATIO) {
+            return [{ code: 'grid_terrain_coverage', detail: `terrain=${Math.round(ratio * PERCENT_SCALE)}% (<50%)` }];
         }
 
         return [];
@@ -198,15 +196,16 @@ export class GridVerifier {
 
     private verifySpawns(grid: number[][], spawnPoints: SpawnPoint[]): InvalidReason[] {
         const number = spawnPoints.length;
-        const MIN = 2;
-        const MAX = 6;
+        const limits = getSpawnLimitsByGridSize(grid.length);
+        const min = limits.min;
+        const max = limits.max;
 
         const size = grid.length;
         const seen = new Set<string>();
 
         const countReasons =
-            number < MIN || number > MAX
-                ? [{ code: 'spawn_count', detail: `got=${number}, expected=[2..6]` }]
+            number < min || number > max
+                ? [{ code: 'spawn_count', detail: `got=${number}, expected=[${min}..${max}]` }]
                 : [];
 
         let reasons = [...countReasons];
@@ -219,7 +218,7 @@ export class GridVerifier {
             const onWall = !outOfBounds && isWall(grid, sp.row, sp.col);
 
             const spawnIssues = [
-                ...(outOfBounds ? [{ code: 'spawn_out_of_bounds', detail: `row=${sp.row}, col${sp.col}` }] : []),
+                ...(outOfBounds ? [{ code: 'spawn_out_of_bounds', detail: `row=${sp.row}, col=${sp.col}` }] : []),
                 ...(isDuplicate ? [{ code: 'spawn_out_of_bounds', detail: `row=${sp.row}` }] : []),
                 ...(onWall ? [{ code: 'spawn_on_wall', detail: key }] : []),
             ];
@@ -229,6 +228,8 @@ export class GridVerifier {
 
         return reasons;
     }
+
+
     private verifyAccessibility(grid: number[][], spawnPoints: SpawnPoint[]): InvalidReason[] {
         if (spawnPoints.length === 0) return [];
 
@@ -246,7 +247,7 @@ export class GridVerifier {
         return this.verifyGridAccessibility(size, walkable, visited);
     }
 
-    verifyGridAccessibility(size: number, walkable: (r: number, c: number) => boolean, visited: boolean[][]) {
+    private verifyGridAccessibility(size: number, walkable: (r: number, c: number) => boolean, visited: boolean[][]): InvalidReason[] {
         let unreachable = 0;
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {

@@ -1,9 +1,10 @@
-<div class="container" (mouseenter)="onGridMouseEnter()" (mouseleave)="onGridMouseLeave()">
+<div class="content-zone" (mouseenter)="onGridMouseEnter()" (mouseleave)="onGridMouseLeave()">
     <div class="grid" [attr.size]="grid.size">
         @for (row of grid.cells; track $index) {
         <div class="row" [attr.size]="grid.size">
             @for (cell of row; track cell.id) {
-                <app-grid-cell [cell]="cell" (mousedown)="onCellClick(cell, $event)" (contextmenu)="$event.preventDefault()" (mouseenter)="onCellMouseEnter(cell)" (mouseup)="onCellUnclick()"></app-grid-cell>
+            <app-grid-cell [cell]="cell" (mousedown)="onCellClick(cell, $event)" (contextmenu)="$event.preventDefault()"
+                (mouseenter)="onCellMouseEnter(cell)" (mouseup)="onCellUnclick()"></app-grid-cell>
             }
         </div>
         }

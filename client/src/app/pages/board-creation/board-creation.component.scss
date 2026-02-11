@@ -1,33 +1,33 @@
 .board-creation {
-    max-width: 800px;
     margin: 0 auto;
     padding: 2rem;
-    background-color: #f5f1e8;
     min-height: 100vh;
-
-    h1 {
-        text-align: center;
-        margin-bottom: 2rem;
-        color: #2c3e50;
-        font-size: 2rem;
-        border-bottom: 3px solid #8b4513;
-        padding-bottom: 1rem;
-    }
 }
 
 .creation-section {
+    display: grid block;
+    grid-template-columns: 3fr 2fr;
+    justify-content: center;
+    gap: 5vw;
+    padding: 0 10vw;
+}
+
+.selectors {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 5vh;
 }
 
 .mode-selection,
-.size-selection {
+.size-selection,
+.impact-zone {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
     h2 {
-        font-size: 1rem;
-        margin-bottom: 1rem;
-        color: #2c3e50;
-        border-left: 4px solid #8b4513;
+        font-size: 1.2rem;
+
         padding-left: 0.5rem;
     }
 }
@@ -42,47 +42,41 @@
     margin-bottom: 0.25rem;
 }
 
-.impact-card {
-    margin-top: 1.5rem;
-    background-color: #fff9f0;
-    border: 2px solid #8b4513;
-    border-radius: 4px;
 
-    mat-card-header {
-        margin-bottom: 1rem;
-    }
-
-    mat-card-title {
-        font-size: 1rem;
-        color: #2c3e50;
-    }
-
-    .impact-content {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.75rem;
-
-        .impact-item {
-            padding: 0.75rem;
-            background-color: #f5f1e8;
-            border-left: 3px solid #d4a574;
-
-            strong {
-                display: block;
-                margin-bottom: 0.25rem;
-                color: #8b4513;
-            }
-        }
-    }
+.content-zone{
+    padding: 2vw;
 }
 
-.actions {
+
+.impact-content {
+    margin-top: 5vh;
     display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 2rem;
-
-    button {
-        min-width: 150px;
-    }
+    flex-direction: column;
+    gap: 0.75rem;
 }
+
+
+
+.impact-zone:hover {
+    border: 2px solid var(--color-input-disabled-one);
+}
+
+.sub-content-zone {
+    min-height: 5vh;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1vh;
+    padding: 1vh 2vw;
+}
+
+h4 {
+    margin:0;
+}
+
+label {
+    font-size: 1.5em;
+    color: var(--color-text-one);
+}
+

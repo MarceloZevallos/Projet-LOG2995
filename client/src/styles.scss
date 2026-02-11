@@ -1,81 +1,302 @@
-// Custom Theming for Angular Material
-// For more information: https://material.angular.io/guide/theming
-@use '@angular/material' as mat;
-@use './app/pages/material-page/material-page.component.theme' as material-page;
-// Plus imports for other components in your app.
 
-// Include the common styles for Angular Material. We include this here so that you only
-// have to load a single css file for Angular Material in your app.
-// Be sure that you only ever include this mixin once!
-@include mat.elevation-classes();
-@include mat.app-background();
 
-$indigo-pink-theme: mat.m2-define-light-theme(
-    (
-        color: (
-            primary: mat.m2-define-palette(mat.$m2-indigo-palette),
-            accent: mat.m2-define-palette(mat.$m2-pink-palette, A200, A100, A400),
-            warn: mat.m2-define-palette(mat.$m2-red-palette),
-        ),
-    )
-);
+/* Import a Greek-style font */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap');
 
-// Include theme styles for core and each component used in your app.
-// Alternatively, you can import and @include the theme mixins for each component
-// that you are using.
-@include mat.all-component-themes($indigo-pink-theme);
-@include material-page.theme($indigo-pink-theme);
-
-.indigo-pink-theme {
-    // Nothing to do. This is the default theme
-}
-
-.deeppurple-amber-theme {
-    $deeppurple-amber-theme: mat.m2-define-light-theme(
-        (
-            color: (
-                primary: mat.m2-define-palette(mat.$m2-deep-purple-palette),
-                accent: mat.m2-define-palette(mat.$m2-amber-palette, A200, A100, A400),
-            ),
-        )
-    );
-    @include mat.all-component-colors($deeppurple-amber-theme);
-    @include material-page.theme($deeppurple-amber-theme);
-}
-
-.pink-bluegrey-theme {
-    $pink-bluegrey-theme: mat.m2-define-dark-theme(
-        (
-            color: (
-                primary: mat.m2-define-palette(mat.$m2-pink-palette, 700, 500, 900),
-                accent: mat.m2-define-palette(mat.$m2-blue-grey-palette, A200, A100, A400),
-            ),
-        )
-    );
-    @include mat.all-component-colors($pink-bluegrey-theme);
-    @include material-page.theme($pink-bluegrey-theme);
-}
-
-.purple-green-theme {
-    $purple-green-theme: mat.m2-define-dark-theme(
-        (
-            color: (
-                primary: mat.m2-define-palette(mat.$m2-purple-palette, 700, 500, 800),
-                accent: mat.m2-define-palette(mat.$m2-green-palette, A200, A100, A400),
-            ),
-        )
-    );
-    @include mat.all-component-colors($purple-green-theme);
-    @include material-page.theme($purple-green-theme);
-}
 
 /* You can add global styles to this file, and also import other style files */
 
-html,
-body {
-    height: 100%;
+*{
+    font-size: clamp(0.75rem, 1vw, 1rem);
+    font-family: 'Cinzel';
+    box-sizing: border-box;
+    user-select: none;
 }
+
+:root {
+
+    --color-primary: #f5cd38;
+    --color-accent-one:#ffb900;
+
+    --bg-high: rgba(90, 205, 254, 0.439);
+    --bg-middle: rgba(0,0,0,0);
+    --bg-low: rgba(90, 145, 246, 0.6);
+
+    --color-input-one:#e37400;
+    --color-input-two:#fd9800;
+    --color-input-three:#fd9900;
+    --color-input-disabled-one:rgba(245, 205, 56, 0.3);
+    --color-input-disabled-two:rgba(229, 180, 75, 0.7);
+
+    --color-container-bg:rgba(40, 37, 35, 0.6);
+    --color-sub-content-accent:#433425;
+    --color-sub-content-bg:rgba(40, 37, 35, 0.7);
+    --color-tooltip-bg:rgba(40, 37, 35, 0.9);
+
+    --color-text-one:#e0dec1;
+    --color-text-two:#36537d;
+    --color-text-three:#385e7d;
+    --color-text-incorect:#a91515;
+
+}
+
+
+.app-root {
+    aspect-ratio: 16 / 9;
+    max-width: 100vw;
+    max-height: 100vh;
+    margin: auto;
+}
+
+
+
 body {
+    background-attachment: fixed;
+    background-image: url(assets/background/background04.png);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     margin: 0;
-    font-family: Roboto, 'Helvetica Neue', sans-serif;
 }
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    background-image:
+    linear-gradient(
+        var(--bg-high), 
+        var(--bg-middle), 
+        var(--bg-low)
+    ),
+    url(assets/background/background10.png);
+
+    background-blend-mode: multiply;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+h1 {
+    font-size: 5vh;
+    justify-content: center;
+    text-align: center;
+    font-weight: bolder;
+    color: var(--color-primary)
+}
+
+h3 {
+    justify-content: center;
+    text-align: center;
+}
+
+mat-card-title, 
+h2, 
+h3, 
+.team-name, 
+.team-members {
+    font-weight:lighter;
+    color:var(--color-primary)
+}
+
+
+
+option {
+    background-color: var(--color-input-one);
+    color: var(--color-sub-content-accent);
+}
+
+
+button:hover {
+    background-image: 	linear-gradient(to right, var(--color-input-three), var(--color-accent-one));
+    transform: scale(1.05);
+}
+
+button:disabled, button:hover:disabled{
+    background-image: linear-gradient(to right, var(--color-input-disabled-one), var(--color-input-disabled-two));
+    transform: scale(1);
+    cursor: default;
+}
+
+button:active {
+    background-image: 	linear-gradient(to right, var(--color-input-three), var(--color-input-two));
+    border-color: var(--color-accent-one);
+}
+
+input[type="radio"]{
+    accent-color: var(--color-input-three);
+}
+
+input,
+textarea,
+button {
+    border-radius: 10px;
+    border: 2px solid var(--color-text-three);
+}
+
+input,
+textarea {
+    background-color: var(--color-sub-content-bg);
+    color: var(--color-text-two);
+    text-align: center;
+    cursor: pointer;
+}
+
+textarea {
+    min-height: 6lh; 
+    resize: none;
+}
+
+select,
+button {
+    color: var(--color-text-two);
+    font-weight: bolder;
+    border: 2px solid var(--color-accent-one);
+    max-width: 20vw;
+    max-height: 10vh;
+    background-image: 	linear-gradient(to right, var(--color-input-one), var(--color-input-two));
+    
+    min-height: 3em;
+    width: max-content;
+    align-self: center;
+    justify-self: center;
+    cursor: pointer;
+}
+
+select {
+    border-radius: 10px;
+}
+
+
+
+
+.content-zone{
+    background-color: var(--color-container-bg);
+    border: 2px solid var(--color-input-disabled-one);
+    backdrop-filter: blur(6px);
+
+    border-radius: 15px;
+    max-width: 85vw;
+    justify-self: center;
+    
+}
+
+.content-zone:hover {
+    border: 2px solid var(--color-accent-one);
+}
+
+.sub-content-zone {
+    justify-self: center;
+    border: 2px solid var(--color-sub-content-accent);
+    border-radius: 8px;
+    background-color: var(--color-sub-content-bg);
+    padding: 0px;
+    overflow-wrap: anywhere;
+}
+
+.sub-content-zone p, 
+.sub-content-zone label .sub-content-zone .attribute span::after {
+    color: var(--color-text-one);
+    margin-left: 1vw;
+    font-size: clamp(0.75rem, 1vw, 1rem);
+}
+
+.sub-content-zone h4{
+    color: var(--color-primary);
+    margin-left: 1vw;
+    font-size: clamp(0.85rem, 1.2vw, 1.1rem);
+}
+
+
+
+
+.game-presentation {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3vh;
+    align-items: start;
+}
+
+.game-header{
+    margin: 0px;
+    display: flex;
+    flex-direction: column;
+    gap: 1vh;
+    width: 100%;
+    h3{
+        align-self: center;
+    }
+}
+
+.game-grid{
+    max-width: 15vw;
+    width: 80%;
+}
+
+
+
+.games-list {
+    display: grid block;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0 5vw;
+}
+
+
+
+.game-presentation > .sub-content-zone{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.game {
+    margin-bottom: 5vh;
+    padding-bottom: 3vh;
+    display: block;
+    padding: 2vh 2vw;
+    width: 25vw;;
+}
+
+.tooltip {
+    background-color: var(--color-tooltip-bg);
+    position: absolute;
+    transform: translateY(-20vh);
+    height: 25ch;
+    border-color: var(--color-primary);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 1;
+    justify-items: center;
+    padding: 1vh 1vw;
+}
+
+.tooltip-sibling:hover + .tooltip{
+    position: absolute;
+
+    opacity: 1;
+    visibility: visible;
+}
+
+
+
+
+.bottom-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    margin-bottom: 1vw;
+    button {
+        width: 20vw;
+    }
+}
+

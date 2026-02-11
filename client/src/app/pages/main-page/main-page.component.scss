@@ -1,7 +1,8 @@
+
+
 .container {
     min-height: 100vh;
     height: auto;
-    background-color: rgb(224,221,213);
 }
 
 .justified {
@@ -9,51 +10,22 @@
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
+    gap: 1vh;
 }
 
 .button {
-    margin-top: 10px;
-    text-align: center;
-    border: none;
-    // background-color: rgba(205, 154, 67, 0.9);
-    background-color: 	rgb(198,147,75);
-    border-radius: 10px;
-    padding:5px;
-    width: 300px;
-    height: 40px;
-    font-weight: bold;
+    min-width: 20vw;
+    min-height: 5vh;
 }
 
-.button:hover {
-    background-color: 	rgb(186, 134, 63);
-}
 
-.button:focus {
-    background-color: 	rgb(172, 122, 52);
-    
-}
-.team-name {
-    margin-top: 0.25em;
-    margin-bottom: 0.25em;
-    font-weight: bold;
-    color: rgb(198,147,75);
-}
 
-.header-item {
-    justify-content: center;
-    text-align: center;
-}
+
 
 .footer-item {
     text-align: center;
     font-weight: bold;
-}
-
-.footer-item p :nth-child(even) {
-    color: rgb(46,53,70);
-}
-.footer-item p :nth-child(odd) {
-    color: rgb(112,53,41);
+    
 }
 
 .server-message {
@@ -62,7 +34,26 @@
     min-width: min-content;
 }
 
-img {
-    width: 300px;
-    height: auto;
+h1{
+    font-size: 4em;
+    display: flex;
+    flex-direction: row;
+    gap: 1rem
 }
+
+img {
+    width: 60px;
+    height: auto;
+    align-self: center;
+}
+
+
+.team-members, .team-members:hover{
+    max-width: none;
+    padding: 20px;
+
+    margin-left: 10px;
+    margin-right: 10px;
+    border: 2px solid var(--color-input-disabled-two);
+}
+

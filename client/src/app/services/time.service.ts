@@ -19,7 +19,7 @@ export class TimeService {
     }
 
     stopTimer() {
-        clearInterval(this.interval);
+        globalThis.clearInterval(this.interval);
         this.interval = undefined;
     }
 
@@ -33,7 +33,7 @@ export class TimeService {
     stopTimerFor(id: string): void {
         const timer = this.extraTimers.get(id);
         if (!timer) return;
-        clearInterval(timer.interval);
+        globalThis.clearInterval(timer.interval);
         timer.interval = undefined;
         this.extraTimers.delete(id);
     }

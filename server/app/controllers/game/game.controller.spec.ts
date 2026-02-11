@@ -8,7 +8,6 @@ import { Response } from 'express';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { GameController } from './game.controller';
 import * as gridVerifier from './grid.verifier';
-import { GridVerifier } from './grid.verifier';
 
 
 const makeCreateGameDto = (o: Partial<CreateGameDto> = {}): CreateGameDto => ({
@@ -42,7 +41,6 @@ describe('GameController', () => {
             controllers: [GameController],
             providers: [
                 { provide: GameService, useValue: gameService },
-                { provide: GridVerifier, useValue: { verify: () => [] } },
                 { provide: AdminGateway, useValue: { notifyGamesUpdated: mockNotifyGamesUpdated } },
             ],
         }).compile();

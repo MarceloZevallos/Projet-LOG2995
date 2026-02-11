@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { GAME_SIZES, GameConfig } from '@app/interfaces/game-config';
 import { GameState } from '@app/interfaces/game-state';
+import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 import { Game } from '@common/game';
+
 
 @Injectable({ providedIn: 'root' })
 export class BoardCreationService {
@@ -33,19 +35,20 @@ export class BoardCreationService {
 
     createSampleExistingState(): GameState {
         const size = GAME_SIZES.medium.gridSize;
-        const cells = Array(size)
+        const cells = new Array(size)
             .fill(null)
-            .map(() => Array(size).fill(null).map(() => ({ type: 'terrain' as const, object: undefined })));
+            .map(() => new Array(size).fill(null).map(() => ({ type: 'terrain' as const, object: undefined })));
+        const limits = getSpawnLimitsByGridSize(size);
 
         return {
             grid: { size, cells },
             selectedTool: 'terrain',
-            spawnCount: 2,
-            maxSpawns: 2,
+            spawnCount: 0,
+            maxSpawns: limits.max,
         };
     }
 
-    setCreatedGame(game: Game): void {
+    setCreatedGame(game: Game | null): void {
         this.createdGame = game;
     }
 

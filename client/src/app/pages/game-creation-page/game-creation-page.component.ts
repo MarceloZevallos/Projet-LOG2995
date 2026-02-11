@@ -12,6 +12,7 @@ import {
     DICE_D4, DICE_D6,
     DiceOption,
     DiceType, MAX_NAME_LENGTH,
+    MIN_NAME_LENGTH,
     RANDOM_THRESHOLD,
 } from '@app/constants/game-creation-page.constants';
 import { EditBoardService } from '@app/services/edit-board.service';
@@ -23,6 +24,7 @@ import { Game } from '@common/game';
     selector: 'app-game-creation-page',
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
+    standalone: true,
     imports: [CommonModule, ReactiveFormsModule, RouterLink],
 })
 export class GameCreationPageComponent implements OnInit {
@@ -44,8 +46,8 @@ export class GameCreationPageComponent implements OnInit {
 
     readonly characterForm = signal<FormGroup>(
         this.fb.group({
-            name: ['', Validators.compose([Validators.required, Validators.maxLength(MAX_NAME_LENGTH),
-            Validators.pattern('^[a-zA-ZÀ-ÿ0-9]+(-[a-zA-ZÀ-ÿ0-9]+)*$')])],
+            name: ['', Validators.compose([Validators.required, Validators.minLength(MIN_NAME_LENGTH), Validators.maxLength(MAX_NAME_LENGTH),
+            Validators.pattern('^[a-zA-ZÀ-ÿ0-9_-]+$')])],
             avatar: ['', Validators.required],
             bonusBase: ['', Validators.required],
             attackDice: ['', Validators.required],
@@ -164,18 +166,18 @@ export class GameCreationPageComponent implements OnInit {
         this._selectedGame.set(null);
     }
 
-    updateDice(d: DiceType): void {
+    updateDice(dice: DiceType): void {
         const form = this.characterForm();
         const defenseDice = form.get(DiceType.DEFENSE)?.value;
         const attackDice = form.get(DiceType.ATTACK)?.value;
-        const oldDice = d === DiceType.ATTACK ? attackDice : defenseDice;
+        const oldDice = dice === DiceType.ATTACK ? attackDice : defenseDice;
 
         if (!oldDice) {
             return;
         }
 
         const newDice = oldDice === DiceOption.D4 ? DiceOption.D6 : DiceOption.D4;
-        form.patchValue({ [d === DiceType.ATTACK ? DiceType.DEFENSE : DiceType.ATTACK]: newDice },
+        form.patchValue({ [dice === DiceType.ATTACK ? DiceType.DEFENSE : DiceType.ATTACK]: newDice },
             { emitEvent: false });
     }
 
@@ -185,9 +187,9 @@ export class GameCreationPageComponent implements OnInit {
         return bonusBase === statType ? (baseValue + BONUS_STAT_INCREASE).toString() : baseValue.toString();
     }
 
-    calculateDiceStat(d: string): string {
-        const base = d === DiceType.ATTACK ? BASE_ATTACK : BASE_DEFENSE;
-        const oldDice = this.characterForm().get(d)?.value;
+    calculateDiceStat(dice: string): string {
+        const base = dice === DiceType.ATTACK ? BASE_ATTACK : BASE_DEFENSE;
+        const oldDice = this.characterForm().get(dice)?.value;
 
         if (oldDice === DiceOption.D4) {
             return `${base} + D4 (${base}-${base + DICE_D4})`;

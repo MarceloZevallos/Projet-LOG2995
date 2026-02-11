@@ -1,13 +1,15 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { CONFLICT, NOT_FOUND } from '@app/constants/consts';
 import { AdminSocketService } from '@app/services/admin-socket.service';
 import { EditBoardService } from '@app/services/edit-board.service';
 import { GameService } from '@app/services/game/game.service';
-import { GridUtilsService } from '@app/services/grid-utils.service';
+import { GridUtilsService } from '@app/services/game/grid/grid-utils.service';
 import { Game } from '@common/game';
 import { Subscription } from 'rxjs';
+
+const NOT_FOUND = 404;
+const CONFLICT = 409;
 
 @Component({
     selector: 'app-admin-page',
@@ -27,25 +29,16 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     length = signal<number>(0);
     private gamesUpdatedSubscription?: Subscription;
 
-    newGame: Game = {
-        name: '',
-        description: '',
-        size: 10,
-        mode: 1,
-        grid: [[]],
-        isHidden: false,
-        lastModified: new Date(0),
-        listIndex: 0,
-        objects: { spawn: [] },
-        previewImage: '',
-    };
-
     ngOnInit(): void {
         this.loadGames();
+        this.gamesUpdatedSubscription = this.adminSocketService.onGamesUpdated().subscribe(() => this.loadGames());
+    }
 
-        this.gamesUpdatedSubscription = this.adminSocketService.onGamesUpdated().subscribe(() => {
-            this.loadGames();
-        });
+    ngOnDestroy(): void {
+        if (this.gamesUpdatedSubscription) {
+            this.gamesUpdatedSubscription.unsubscribe();
+        }
+        this.adminSocketService.disconnect();
     }
 
     loadGames(): void {
@@ -83,44 +76,34 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     }
 
     deleteGame(game: Game): void {
-        const confirmation = confirm(`Etes-vous sur de vouloir supprimer le jeu "${game.name}" ?`);
-        if (confirmation) {
-            this.gameService.deleteGame(game).subscribe({
-                next: () => {
-                    this.gameList.set(this.gameList().filter(g => g._id !== game._id));
-                    this.length.set(this.gameList().length);
-                },
-                error: (error) => {
-                    if (error?.status === NOT_FOUND) {
-                        alert('Jeu introuvable. Rafraichis la liste et reessaie.');
-                        return;
-                    }
-                    if (error?.status === CONFLICT) {
-                        alert('Suppression impossible: le jeu est en cours d\'utilisation.');
-                        return;
-                    }
-                    alert('Impossible de supprimer le jeu. Verifie ta connexion et reessaie.');
-                },
-            });
-        }
+        const confirmation = confirm('Etes-vous sur de vouloir supprimer le jeu "' + game.name + '" ?');
+        if (!confirmation) return;
+
+        this.gameService.deleteGame(game).subscribe({
+            next: () => {
+                const updatedList = this.gameList().filter((g) => g._id !== game._id);
+                this.gameList.set(updatedList);
+                this.length.set(updatedList.length);
+            },
+            error: (error) => {
+                if (error?.status === NOT_FOUND) {
+                    alert('Jeu introuvable. Rafraichis la liste et reessaie.');
+                    return;
+                }
+                if (error?.status === CONFLICT) {
+                    alert("Suppression impossible: le jeu est en cours d'utilisation.");
+                    return;
+                }
+                alert('Impossible de supprimer le jeu. Verifie ta connexion et reessaie.');
+            },
+        });
     }
 
     openCreateGameForm(): void {
-        this.router.navigate(['/administrator/game-creation']);
+        this.router.navigate(['/board-creation']);
     }
 
     goToHome(): void {
         this.router.navigate(['/home']);
-    }
-
-    goToEditor(): void {
-        this.router.navigate(['/editor/']);
-    }
-
-    ngOnDestroy(): void {
-        if (this.gamesUpdatedSubscription) {
-            this.gamesUpdatedSubscription.unsubscribe();
-        }
-        this.adminSocketService.disconnect();
     }
 }
