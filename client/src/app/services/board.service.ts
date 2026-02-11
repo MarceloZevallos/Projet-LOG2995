@@ -354,7 +354,7 @@ export class BoardService {
         const payload: CreateGamePayload = {
             name: board.name,
             description: board.description,
-            size: SIZE_IDS[board.size],
+            size: SIZE_IDS[(board.size).toLowerCase()],
             mode: MODE_IDS[board.mode],
             grid: numberGrid,
             previewImage: this.buttonPreviewImage(numberGrid),
