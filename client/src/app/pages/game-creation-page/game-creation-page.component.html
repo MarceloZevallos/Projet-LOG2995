@@ -59,13 +59,25 @@
     <form [formGroup]="characterForm()" (submit)="createCharacter()">
 
         <div class="avatar-name">
-            @if (characterForm().get('name')?.invalid && characterForm().get('name')?.value) {
-            <label id="name-check-message">Le nom doit contenir un minimum de 2 charctères
+            @if(characterForm().get('name')?.touched){
+            @if(characterForm().get('name')?.errors?.required){
+            <label class="name-check-message">Le nom ne peut pas être vide
             </label>
+            }
+            @else if(characterForm().get('name')?.errors?.['pattern']){
+            <label class="name-check-message">Seuls les chiffres, lettres et tirets sont permis dans ce champ
+            </label>
+            }
+            @else if (characterForm().get('name')?.errors?.['minlength'] ||
+            characterForm().get('name')?.errors?.['maxlength']) {
+            <label class="name-check-message">Le nom doit contenir entre 2 et 32 charctères
+            </label>
+            }
             }
             <label for="name">Nom:
                 <input type="text" id="name" name="name" required formControlName="name" maxlength="32" />
             </label>
+
         </div>
 
         <div class="avatar-selection">
