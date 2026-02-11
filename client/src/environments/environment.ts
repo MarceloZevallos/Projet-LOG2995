@@ -5,6 +5,7 @@
 export const environment = {
     production: false,
     serverUrl: 'http://localhost:3000/api',
+    wsUrl: 'http://localhost:3000',
 };
 
 /*
