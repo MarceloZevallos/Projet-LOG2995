@@ -1,8 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommunicationService } from '@app/services/communication.service';
-import { EditBoardService } from '@app/services/edit-board.service';
 import { Message } from '@common/message';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -13,15 +12,10 @@ import { map } from 'rxjs/operators';
     styleUrls: ['./main-page.component.scss'],
     imports: [RouterLink],
 })
-export class MainPageComponent implements OnInit {
+export class MainPageComponent {
     readonly title: string = 'Glory of the Mystics';
     message: BehaviorSubject<string> = new BehaviorSubject<string>('');
     private readonly communicationService = inject(CommunicationService);
-    editService = inject(EditBoardService);
-
-    ngOnInit(): void {
-        this.editService.resetId();
-    }
 
     sendTimeToServer(): void {
         const newTimeMessage: Message = {
