@@ -8,8 +8,6 @@ enum TileType {
     Water = 3,
 }
 
-const TERRAIN = [0, 1, 2];
-
 type Coord = {
     r: number;
     c: number;

@@ -83,7 +83,7 @@ export class EditorPageComponent implements OnInit {
       }
       this.isLoading = false;
     } catch (err) {
-      alert('Failed to load board');
+      alert(`Failed to load board: ${err}`);
       this.isLoading = false;
     }
   }
@@ -93,7 +93,7 @@ export class EditorPageComponent implements OnInit {
     if (id) return id;
     else id = sessionStorage.getItem('id') ?? undefined;
     if (id !== 'undefined') return id;
-    return undefined
+    return undefined;
   }
 
   get tiles(): SelectorTile[] {

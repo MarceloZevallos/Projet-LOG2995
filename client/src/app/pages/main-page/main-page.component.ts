@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommunicationService } from '@app/services/communication.service';
 import { EditBoardService } from '@app/services/edit-board.service';
@@ -13,13 +13,11 @@ import { map } from 'rxjs/operators';
     styleUrls: ['./main-page.component.scss'],
     imports: [RouterLink],
 })
-export class MainPageComponent {
+export class MainPageComponent implements OnInit {
     readonly title: string = 'Glory of the Mystics';
     message: BehaviorSubject<string> = new BehaviorSubject<string>('');
     private readonly communicationService = inject(CommunicationService);
     editService = inject(EditBoardService);
-
-    constructor() {}
 
     ngOnInit(): void {
         sessionStorage.clear();

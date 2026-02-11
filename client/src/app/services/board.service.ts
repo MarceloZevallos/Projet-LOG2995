@@ -4,29 +4,23 @@ import { Grid, SizeKey, SIZES } from '@app/classes/grid';
 import { TERRAIN } from '@app/constants/board.constants';
 // import { OBJECT_DESCRIPTIONS, OBJECT_NAMES_ENGLISH, OBJECT_NAMES_FRENCH } from '@app/constants/consts';
 import { Board } from '@app/interfaces/board';
-import { BoardPayload, ObjectsPayload, SPAWN } from '@app/interfaces/board-payload';
+import { SPAWN } from '@app/interfaces/board-payload';
 import { BoardValidation } from '@app/interfaces/board-validation';
 import { GridConfig } from '@app/interfaces/grid-config';
 // import { GameObjects } from '@common/game';
-import { TILE_ID_TO_NAME } from './edit-board.service';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
+import { SIZE_ID_TO_STRING, TILE_ID_TO_NAME } from './edit-board.service';
 
 const SIZE_IDS: { [key: string]: number } = {
-    Small: 10,
-    Medium: 15,
-    Large: 20,
-}
-
-const SIZE_ID_TO_NAME: { [key: number]: SizeKey } = {
-    10: 'Small',
-    15: 'Medium',
-    20: 'Large',
-}
+    small: 10,
+    medium: 15,
+    large: 20,
+};
 
 const MODE_IDS: { [key: string]: number } = {
     classic: 1,
     ctf: 2,
-}
+};
 
 const TILE_IDS: { [key: string]: number } = {
     base: 0,
@@ -40,13 +34,13 @@ type SpawnPoint = { row: number; col: number };
 type SpawnPayload = { spawn: SpawnPoint[] };
 
 type CreateGamePayload = {
-  name: string;
-  description: string;
-  size: number;
-  mode: number;
-  grid: number[][];
-  objects: SpawnPayload;
-  previewImage: string;
+    name: string;
+    description: string;
+    size: number;
+    mode: number;
+    grid: number[][];
+    objects: SpawnPayload;
+    previewImage: string;
 };
 
 
@@ -327,7 +321,7 @@ export class BoardService {
     }
 
     gameGridToBoardGrid(numGrid: number[][], size: number): Grid {
-        const sizeKey = SIZE_ID_TO_NAME[size] ?? 'Small';
+        const sizeKey = SIZE_ID_TO_STRING.get(size) ?? 'Small';
         const grid: Grid = new Grid(sizeKey, false);
         const nRows = numGrid.length;
 
@@ -336,34 +330,13 @@ export class BoardService {
             for (let col = 0; col < nRows; ++col) {
                 const cell = new Cell(col, row);
                 const tileNum = numGrid[row]?.[col] ?? TILE_IDS[BASE];
-                const texture = TILE_ID_TO_NAME[tileNum] ?? BASE;
+                const texture = TILE_ID_TO_NAME.get(tileNum) ?? BASE;
                 cell.updateTexture(texture);
                 cellRow.push(cell);
             }
             grid.cells.push(cellRow);
         }
         return grid;
-    }
-
-    getObjectsPayload(grid: Grid): ObjectsPayload {
-        const payload: ObjectsPayload = {
-            spawn: [],
-        };
-        grid.cells.forEach(row => {
-            row.forEach(cell => {
-                if (cell.object) {
-                    const obj = {
-                        row: cell.x,
-                        col: cell.y,
-                    };
-
-                    if (cell.object.texture === SPAWN)
-                        payload.spawn.push(obj);
-                }
-            });
-        });
-
-        return payload;
     }
 
     boardToPayload(board: Board): CreateGamePayload {
@@ -386,21 +359,6 @@ export class BoardService {
             grid: numberGrid,
             previewImage: this.buttonPreviewImage(numberGrid),
             objects: { spawn: spawns },
-        };
-        return payload;
-    }
-
-    getBoardPayload(board: Board): BoardPayload {
-        const numGrid = this.tilesToNumbers(board.grid);
-        const modeNum = board.mode === 'classic' ? 1 : 2;
-        const payload: BoardPayload = {
-            name: board.name,
-            description: board.description,
-            size: SIZE_IDS[board.size] ?? 0,
-            mode: modeNum,
-            grid: numGrid,
-            objects: this.getObjectsPayload(board.grid),
-            previewImage: this.buttonPreviewImage(numGrid),
         };
         return payload;
     }

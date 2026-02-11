@@ -59,7 +59,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     enterEditionMode(_id: string | undefined): void {
         if (_id) this.editService.boardId = _id;
-        this.router.navigate([`/editor`, ]);
+        this.router.navigate([`/editor`]);
     }
 
     changeVisibility(game: Game): void {
