@@ -97,8 +97,7 @@ export class GameCreationPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadGames();
-        this.editService.boardId = undefined;
-        sessionStorage.clear();
+        this.editService.resetId();
     }
 
     loadGames(): void {

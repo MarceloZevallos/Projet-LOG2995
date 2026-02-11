@@ -21,6 +21,7 @@ import { SelectorService } from '@app/services/selector.service';
 import { Game } from '@common/game';
 import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
+import { SizeKey } from '@app/classes/grid';
 
 type CellClickEvent = { cell: Cell; event: MouseEvent };
 
@@ -47,7 +48,7 @@ export class EditorPageComponent implements OnInit {
   editService = inject(EditBoardService);
   private readonly matDialog = inject(MatDialog);
 
-  board: Board = this.boardService.createBoard();
+  board: Board;
   isSaving = false;
   isLeftMouseDown: boolean;
   isRightMouseDown: boolean;
@@ -66,6 +67,13 @@ export class EditorPageComponent implements OnInit {
       const id = this.getEditBoardId();
       this.isLoading = true;
       if (!id) {
+        const isDefaultConfig = this.boardService.config.size === 'Small' && this.boardService.config.mode === 'classic';
+        if (isDefaultConfig) {
+          const storageSize = sessionStorage.getItem('size') as SizeKey;
+          const storageMode = sessionStorage.getItem('mode') ?? 'classic';
+          this.boardService.setConfig(storageMode, storageSize);
+        }
+        this.board = this.boardService.createBoard();
         Cell.nextId = 0;
         this.selectorService.initItems(this.board.grid.size);
         this.isSaving = false;
@@ -221,7 +229,7 @@ export class EditorPageComponent implements OnInit {
 
     const validation = this.boardService.validateBoard(this.board);
     if (!validation.isValid) {
-      this.openDialog(`Erreur de sauvegarde: ${validation.message}`);
+      this.openDialog(`Erreur de sauvegarde ici: ${validation.message}`);
       this.isSaving = false;
       return;
     }

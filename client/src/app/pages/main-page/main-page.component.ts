@@ -20,8 +20,7 @@ export class MainPageComponent implements OnInit {
     editService = inject(EditBoardService);
 
     ngOnInit(): void {
-        sessionStorage.clear();
-        this.editService.boardId = undefined;
+        this.editService.resetId();
     }
 
     sendTimeToServer(): void {

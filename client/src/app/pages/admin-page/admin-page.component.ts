@@ -100,6 +100,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     }
 
     openCreateGameForm(): void {
+        this.editService.resetId();
         this.router.navigate(['/board-creation']);
     }
 
