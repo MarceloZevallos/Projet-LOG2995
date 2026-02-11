@@ -43,6 +43,7 @@ export class CreateGamePageComponent {
 
     ngOnInit(): void {
         this.editService.boardId = undefined;
+        sessionStorage.clear();
     }
 
     displayError(message: string): void {

@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min, ValidateNested } from 'class-validator';
 
-const ARRAY_MAX_SIZE = 4;
+const ARRAY_MAX_SIZE = 6;
 
 class CoordDto {
     @IsInt() @Min(0)

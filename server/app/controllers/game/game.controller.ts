@@ -84,7 +84,6 @@ export class GameController {
     async modifyGame(@Param('id') id: string, @Body() gameDto: UpdateGameDto, @Res() response: Response) {
         try {
             const reasons: { code: string; details?: string }[] = [];
-
             if (gameDto.grid) {
                 const result = validateTerrainCoverage(gameDto.grid);
                 if (!result.ok) {

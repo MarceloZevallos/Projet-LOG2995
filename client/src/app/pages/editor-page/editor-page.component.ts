@@ -209,7 +209,7 @@ export class EditorPageComponent implements OnInit {
         next: (game: Game) => {
           const newBoardId = game._id;
           this.editService.boardId = newBoardId;
-          sessionStorage.set('id', newBoardId);
+          if (newBoardId) sessionStorage.setItem('id', newBoardId);
           this.isSaving = false;
           alert('Jeu sauvegardé avec succès!');
         },
@@ -221,10 +221,20 @@ export class EditorPageComponent implements OnInit {
         },
       });
     } else {
-      this.gameService.updateGame(boardId, payload);
+      const response = this.gameService.updateGame(boardId, payload);
+      response.subscribe({
+        next: () => {
+          this.isSaving = false;
+          alert('Jeu enregistré avec succès!');
+        },
+        error: (err: HttpErrorResponse) => {
+          this.isSaving = false;
+          const body = err.error as Partial<GameInvalidResponse> | undefined;
+          const msg = body?.message ?? (typeof err.error === 'string' ? err.error : null) ?? `Erreur HTTP ${err.status}`;
+          alert(`Erreur de sauvegarde: ${msg}`);
+        },
+      });
     }
-    alert('Jeu enregistré avec succès!');
-    this.isSaving = false;
   }
 
   preventContext(event: MouseEvent) {

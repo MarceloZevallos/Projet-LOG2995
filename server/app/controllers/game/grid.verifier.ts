@@ -146,7 +146,6 @@ export function validateTerrainCoverage(grid: number[][]): { ok: boolean; covera
     }
 
     const coverage = terrainCount / total;
-    console.log("coverage: ", coverage);
     const half = 0.5;
     return { ok: coverage > half, coverage };
 }
@@ -200,14 +199,14 @@ export class GridVerifier {
     private verifySpawns(grid: number[][], spawnPoints: SpawnPoint[]): InvalidReason[] {
         const number = spawnPoints.length;
         const MIN = 2;
-        const MAX = 4;
+        const MAX = 6;
 
         const size = grid.length;
         const seen = new Set<string>();
 
         const countReasons =
             number < MIN || number > MAX
-                ? [{ code: 'spawn_count', detail: `got=${number}, expected=[2..4]` }]
+                ? [{ code: 'spawn_count', detail: `got=${number}, expected=[2..6]` }]
                 : [];
 
         let reasons = [...countReasons];
