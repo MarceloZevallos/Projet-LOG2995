@@ -1,19 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, HostListener, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { Cell } from '@app/classes/cell';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-
+import { Cell } from '@app/classes/cell';
 import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
 import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
-
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
 import { Board } from '@app/interfaces/board';
 import { SelectorItem } from '@app/interfaces/selector-item';
 import { BoardService } from '@app/services/board.service';
 import { EditBoardService } from '@app/services/edit-board.service';
-
 import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME } from '@app/constants/consts';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameService } from '@app/services/game/game.service';
@@ -84,6 +81,10 @@ export class EditorPageComponent implements OnInit {
         const board = await this.editService.getBoard();
         if (board) {
           this.board = board;
+          this.metaForm.patchValue({
+            name: board.name,
+            description: board.description,
+          });
           const objects = this.editService.objects ?? { spawn: [] };
           this.selectorService.initItemsEdit(this.board, objects);
           this.changeDetectorRef.markForCheck();
@@ -192,6 +193,10 @@ export class EditorPageComponent implements OnInit {
       const board = await this.editService.getBoard();
       if (board) {
         this.board = board;
+        this.metaForm.patchValue({
+          name: board.name,
+          description: board.description,
+        });
         const objects = this.editService.objects ?? { spawn: [] };
         this.selectorService.initItemsEdit(this.board, objects);
         this.changeDetectorRef.markForCheck();

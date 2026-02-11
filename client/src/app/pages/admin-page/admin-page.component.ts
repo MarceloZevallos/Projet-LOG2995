@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
+import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { GAME_SIZES } from '@app/interfaces/game-config';
 import { AdminSocketService } from '@app/services/admin-socket.service';
 import { EditBoardService } from '@app/services/edit-board.service';
 import { GameService } from '@app/services/game/game.service';
@@ -8,8 +10,6 @@ import { GridUtilsService } from '@app/services/game/grid/grid-utils.service';
 import { Game } from '@common/game';
 import { Subscription } from 'rxjs';
 
-const NOT_FOUND = 404;
-const CONFLICT = 409;
 
 @Component({
     selector: 'app-admin-page',
@@ -57,6 +57,18 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         return this.gridUtilsService.createGrid(game);
     }
 
+    getSizeLabel(size: number): string {
+        if (size === GAME_SIZES.small.gridSize) {
+            return GAME_SIZES.small.name;
+        } else if (size === GAME_SIZES.medium.gridSize) {
+            return GAME_SIZES.medium.name;
+        } else if (size === GAME_SIZES.large.gridSize) {
+            return GAME_SIZES.large.name;
+        }
+        alert('Taille de jeu inconnue: ');
+        return 'Inconnue';
+    }
+
     enterEditionMode(_id: string | undefined): void {
         if (_id) this.editService.boardId = _id;
         this.router.navigate([`/editor`]);
@@ -86,11 +98,11 @@ export class AdminPageComponent implements OnInit, OnDestroy {
                 this.length.set(updatedList.length);
             },
             error: (error) => {
-                if (error?.status === NOT_FOUND) {
+                if (error?.status === HttpStatusCode.NotFound) {
                     alert('Jeu introuvable. Rafraichis la liste et reessaie.');
                     return;
                 }
-                if (error?.status === CONFLICT) {
+                if (error?.status === HttpStatusCode.Conflict) {
                     alert("Suppression impossible: le jeu est en cours d'utilisation.");
                     return;
                 }

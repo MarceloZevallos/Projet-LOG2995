@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { environment } from '@environments/environment';
 import { Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
@@ -9,7 +10,7 @@ export class AdminSocketService {
     private readonly socket: Socket;
 
     constructor() {
-        this.socket = io('http://localhost:3000', {
+        this.socket = io(environment.wsUrl, {
             transports: ['websocket'],
         });
     }
