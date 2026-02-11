@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { SizeKey } from '@app/classes/grid';
 import { GAME_SIZES, type GameSize } from '@app/interfaces/game-config';
 import { BoardCreationService } from '@app/services/board-creation.service';
+import { BoardService } from '@app/services/board.service';
 import { GameTransferService } from '@app/services/game/game-transfer/game-transfer.service';
 import { GameService } from '@app/services/game/game.service';
 import { GridService } from '@app/services/game/grid/grid.service';
@@ -28,6 +29,7 @@ export class BoardCreationComponent {
 
     boardCreationService = inject(BoardCreationService);
     gridService = inject(GridService);
+    boardService = inject(BoardService);
     constructor(private router: Router, private gameTransferService: GameTransferService, private gameService: GameService) {}
 
     get selectedSizeInfo(): GameSize | null {
@@ -36,6 +38,7 @@ export class BoardCreationComponent {
 
     proceedToEditor(): void {
         this.gridService.setConfig(this.selectedMode, this.selectedSize);
+        this.boardService.setConfig(this.selectedMode, this.selectedSize);
         const game: Game | null = this.gameTransferService.getGame();
 
         if (game && game._id) {
