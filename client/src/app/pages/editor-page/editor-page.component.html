@@ -14,7 +14,7 @@
             </div>
 
             <button type="submit" class="save-button" [disabled]="isSaving" (click)="saveBoard()">Sauvegarder</button>
-            <button type="reset" class="reset-button" [disabled]="isSaving">Reinitialiser</button>
+            <button type="reset" class="reset-button" [disabled]="isSaving" (click)="reset()">Reinitialiser</button>
         </div>
 
         <app-editor-selector (itemClicked)="onItemClick($event)" [items]="tiles"

@@ -106,6 +106,7 @@ export class GameService implements OnModuleInit {
         const reasons = this.validateGame(game);
 
         if (reasons.length > 0) {
+            console.log(reasons);
             throw new BadRequestException({ message: 'GAME_INVALID', reasons });
         }
 
@@ -200,6 +201,7 @@ export class GameService implements OnModuleInit {
 
     private validateGame(dto: Partial<CreateGameDto>): InvalidReason[] {
         const reasons: InvalidReason[] = [];
+        console.log(dto);
 
         if (!dto.name?.trim()) reasons.push({ code: 'name_required' });
         if (!dto.description?.trim()) reasons.push({ code: 'description_required' });
@@ -212,7 +214,6 @@ export class GameService implements OnModuleInit {
 
         const objects = dto.objects ?? { spawn: [] };
         reasons.push(...this.gridVerifier.verify(dto.grid, objects));
-
         return reasons;
     }
 

@@ -23,7 +23,7 @@ export class MainPageComponent {
 
     ngOnInit(): void {
         sessionStorage.clear();
-        this.editService.boardId = null;
+        this.editService.boardId = undefined;
     }
 
     sendTimeToServer(): void {

@@ -31,7 +31,7 @@ export class EditBoardService {
     gameService = inject(GameService);
     boardService = inject(BoardService);
 
-    boardId: string | null;
+    boardId: string | undefined;
     objects: GameObjects | undefined;
 
     async getBoard(): Promise<Board | null> {
@@ -54,7 +54,7 @@ export class EditBoardService {
 
     gameToBoard(game: Game): Board {
         const size = SIZE_ID_TO_STRING[game.size];
-        const grid: Grid = this.boardService.gameToBoardGrid(game.grid, game.size);
+        const grid: Grid = this.boardService.gameGridToBoardGrid(game.grid, game.size);
         const board: Board = {
             name: game.name,
             description: game.description,

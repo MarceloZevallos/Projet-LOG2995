@@ -12,6 +12,7 @@ import { BoardService } from '@app/services/board.service';
 import { EditBoardService } from '@app/services/edit-board.service';
 import { GameService } from '@app/services/game/game.service';
 import { SelectorService } from '@app/services/selector.service';
+import { Game } from '@common/game';
 
 const MAX_LENGTH_NAME = 50;
 const MAX_LENGTH_DESCRIPTION = 500;
@@ -34,7 +35,6 @@ export class EditorPageComponent implements OnInit {
   editService = inject(EditBoardService);
 
   board: Board = this.boardService.createBoard();
-
   isSaving = false;
   isLeftMouseDown: boolean;
   isRightMouseDown: boolean;
@@ -55,6 +55,7 @@ export class EditorPageComponent implements OnInit {
         Cell.nextId = 0;
         this.selectorService.initItems(this.board.grid.size);
         this.isSaving = false;
+        this.changeDetectorRef.markForCheck();
       } else {
         sessionStorage.setItem('id', id);
         this.editService.boardId = id;
@@ -66,20 +67,19 @@ export class EditorPageComponent implements OnInit {
           this.changeDetectorRef.markForCheck();
         }
       }
+      this.isLoading = false;
     } catch (err) {
       alert('Failed to load board');
-      this.isLoading = false;
-    } finally {
       this.isLoading = false;
     }
   }
 
-  getEditBoardId(): string | null {
+  getEditBoardId(): string | undefined {
     let id = this.editService.boardId;
     if (id) return id;
-    else id = sessionStorage.getItem('id')
+    else id = sessionStorage.getItem('id') ?? undefined;
     if (id !== 'undefined') return id;
-    return null
+    return undefined
   }
 
   get tiles(): SelectorTile[] {
@@ -137,6 +137,7 @@ export class EditorPageComponent implements OnInit {
   }
 
   onCellMouseEnter(cell: Cell): void {
+    this.isShiftDown = false;
     if (this.isLeftMouseDown || this.isRightMouseDown) {
       const activeItem = this.selectorService.getActiveItem();
       const hoveredCells = this.boardService.getCellLine(this.board.grid, this.lastCellHovered, cell);
@@ -159,8 +160,28 @@ export class EditorPageComponent implements OnInit {
     this.lastCellHovered = cell;
   }
 
-  resetBoard() {
-    this.selectorService.reset();
+  async reset() {
+    const boardId = this.getEditBoardId();
+    if (boardId) {
+      this.editService.boardId = boardId;
+      const board = await this.editService.getBoard();
+      if (board) {
+        this.board = board;
+        const objects = this.editService.objects ?? { spawn: [] };
+        this.selectorService.initItemsEdit(this.board, objects);
+        this.changeDetectorRef.markForCheck();
+      }
+    } else {
+      this.resetNewBoard();
+      this.board = this.boardService.createBoard();
+    }
+  }
+
+  resetNewBoard(): void {
+    Cell.nextId = 0;
+    this.selectorService.initItems(this.board.grid.size);
+    this.isSaving = false;
+    this.changeDetectorRef.markForCheck();
   }
 
   onCellUnclick(): void {
@@ -179,22 +200,29 @@ export class EditorPageComponent implements OnInit {
       return;
     }
 
-    const payload = this.boardService.getBoardPayload(this.board);
+    const payload = this.boardService.boardToPayload(this.board);
 
-    this.gameService.createGame(payload).subscribe({
-      next: () => {
-        this.isSaving = false;
-        alert('Jeu sauvegardé avec succès!');
-      },
-
-      error: (err: HttpErrorResponse) => {
-        this.isSaving = false;
-        const body = err.error as Partial<GameInvalidResponse> | undefined;
-        const msg = body?.message ?? (typeof err.error === 'string' ? err.error : null) ?? `Erreur HTTP ${err.status}`;
-        alert(`Erreur de sauvegarde: ${msg}`);
-      },
-    });
-
+    const boardId = this.getEditBoardId();
+    if (!boardId) {
+      const response = this.gameService.createGame(payload);
+      response.subscribe({
+        next: (game: Game) => {
+          const newBoardId = game._id;
+          this.editService.boardId = newBoardId;
+          sessionStorage.set('id', newBoardId);
+          this.isSaving = false;
+          alert('Jeu sauvegardé avec succès!');
+        },
+        error: (err: HttpErrorResponse) => {
+          this.isSaving = false;
+          const body = err.error as Partial<GameInvalidResponse> | undefined;
+          const msg = body?.message ?? (typeof err.error === 'string' ? err.error : null) ?? `Erreur HTTP ${err.status}`;
+          alert(`Erreur de sauvegarde: ${msg}`);
+        },
+      });
+    } else {
+      this.gameService.updateGame(boardId, payload);
+    }
     alert('Jeu enregistré avec succès!');
     this.isSaving = false;
   }

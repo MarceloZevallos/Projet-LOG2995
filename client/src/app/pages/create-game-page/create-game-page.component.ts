@@ -42,7 +42,7 @@ export class CreateGamePageComponent {
     ) {}
 
     ngOnInit(): void {
-        this.editService.boardId = null;
+        this.editService.boardId = undefined;
     }
 
     displayError(message: string): void {

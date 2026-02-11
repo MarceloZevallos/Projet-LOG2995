@@ -10,6 +10,8 @@ enum TileType {
     Water = 3,
 }
 
+const TERRAIN = [0, 1, 2];
+
 type Coord = {
     r: number;
     c: number;
@@ -42,7 +44,7 @@ const WALK_DIRECTIONS: [number, number][] = [
 ];
 
 function isTerrain(tile: number): boolean {
-    return tile === TileType.Terrain;
+    return TERRAIN.includes(tile);
 }
 
 function getGridDimensions(grid: number[][]): { rows: number; cols: number } {
@@ -144,6 +146,7 @@ export function validateTerrainCoverage(grid: number[][]): { ok: boolean; covera
     }
 
     const coverage = terrainCount / total;
+    console.log("coverage: ", coverage);
     const half = 0.5;
     return { ok: coverage > half, coverage };
 }
@@ -182,7 +185,7 @@ export class GridVerifier {
         const total = grid.length * grid[0].length;
         if (!total) return [{ code: 'grid_invalid', detail: 'empty grid' }];
 
-        const terrainCount = grid.flat().filter((v) => v === 1).length;
+        const terrainCount = grid.flat().filter((v) => TERRAIN.includes(v)).length;
         const ratio = terrainCount / total;
         const HALF = 0.5;
         const ROUND = 100;

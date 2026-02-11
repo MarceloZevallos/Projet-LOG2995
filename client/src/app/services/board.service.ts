@@ -23,12 +23,32 @@ const SIZE_ID_TO_NAME: { [key: number]: SizeKey } = {
     20: 'Large',
 }
 
+const MODE_IDS: { [key: string]: number } = {
+    classic: 1,
+    ctf: 2,
+}
+
 const TILE_IDS: { [key: string]: number } = {
     base: 0,
     water: 1,
     ice: 2,
     wall: 3,
 };
+
+type SpawnPoint = { row: number; col: number };
+
+type SpawnPayload = { spawn: SpawnPoint[] };
+
+type CreateGamePayload = {
+  name: string;
+  description: string;
+  size: number;
+  mode: number;
+  grid: number[][];
+  objects: SpawnPayload;
+  previewImage: string;
+};
+
 
 const BASE = 'base';
 const WATER = 'water';
@@ -313,7 +333,7 @@ export class BoardService {
         return numGrid;
     }
 
-    gameToBoardGrid(numGrid: number[][], size: number): Grid {
+    gameGridToBoardGrid(numGrid: number[][], size: number): Grid {
         const sizeKey = SIZE_ID_TO_NAME[size] ?? 'Small';
         const grid: Grid = new Grid(sizeKey, false);
         const nRows = numGrid.length;
@@ -350,6 +370,30 @@ export class BoardService {
             });
         });
 
+        return payload;
+    }
+
+    boardToPayload(board: Board): CreateGamePayload {
+        const numberGrid = this.tilesToNumbers(board.grid);
+        const spawns: SpawnPoint[] = [];
+        board.grid.cells.forEach(cellRow => {
+            cellRow.forEach(cell => {
+                if (cell.object && cell.object.texture === SPAWN) {
+                    const spawnPoint: SpawnPoint = { row: cell.x, col: cell.y };
+                    spawns.push(spawnPoint);
+                }
+            });
+        });
+
+        const payload: CreateGamePayload = {
+            name: board.name,
+            description: board.description,
+            size: SIZE_IDS[board.size],
+            mode: MODE_IDS[board.mode],
+            grid: numberGrid,
+            previewImage: this.buttonPreviewImage(numberGrid),
+            objects: { spawn: spawns },
+        };
         return payload;
     }
 

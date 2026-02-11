@@ -93,12 +93,12 @@ export class GameController {
                         code: 'TERRAIN_COVERAGE_INSUFFICIENT',
                         details: `${Math.round(result.coverage * PERCENTAGE_NUMBER)}% < 50%`,
                     });
-                    throw new HttpException({ message: 'GAME_INVALID', reasons }, HttpStatus.BAD_REQUEST);
+                    throw new HttpException({ message: 'GAME_INVALID terrain coverage modifiy', reasons }, HttpStatus.BAD_REQUEST);
                 }
             }
 
             if (reasons.length > 0) {
-                return response.status(HttpStatus.BAD_REQUEST).json({ message: 'GAME_INVALID', reasons });
+                return response.status(HttpStatus.BAD_REQUEST).json({ message: 'GAME_INVALID reasons modify', reasons });
             }
 
             const updated = await this.gamesService.modifyGame(id, gameDto);
@@ -131,7 +131,7 @@ export class GameController {
                         code: 'TERRAIN_COVERAGE_INSUFFICIENT',
                         details: `${Math.round(result.coverage * PERCENTAGE_NUMBER)}% < 50%`,
                     });
-                    throw new HttpException({ message: 'GAME_INVALID', reasons }, HttpStatus.BAD_REQUEST);
+                    throw new HttpException({ message: 'GAME_INVALID terrain coverage addgame', reasons }, HttpStatus.BAD_REQUEST);
                 }
 
                 if (!access.ok) {
@@ -144,7 +144,7 @@ export class GameController {
             }
 
             if (reasons.length > 0) {
-                return response.status(HttpStatus.BAD_REQUEST).json({ message: 'GAME_INVALID', reasons });
+                return response.status(HttpStatus.BAD_REQUEST).json({ message: 'GAME_INVALID reasons addgame', reasons });
             }
 
             const created = await this.gamesService.addGame(gameDto);
