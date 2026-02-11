@@ -15,6 +15,7 @@ import {
     MIN_NAME_LENGTH,
     RANDOM_THRESHOLD,
 } from '@app/constants/game-creation-page.constants';
+import { EditBoardService } from '@app/services/edit-board.service';
 import { GameService } from '@app/services/game/game.service';
 import { Character } from '@common/character';
 import { Game } from '@common/game';
@@ -29,6 +30,7 @@ import { Game } from '@common/game';
 export class GameCreationPageComponent implements OnInit {
     private readonly fb = inject(FormBuilder);
     private readonly gameService = inject(GameService);
+    private readonly editService = inject(EditBoardService);
 
     private readonly _showCreateCharacterForm = signal(false);
     private readonly _showGameList = signal(true);
@@ -95,6 +97,8 @@ export class GameCreationPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadGames();
+        this.editService.boardId = undefined;
+        sessionStorage.clear();
     }
 
     loadGames(): void {

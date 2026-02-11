@@ -2,21 +2,25 @@ import { Injectable } from '@angular/core';
 import { Cell } from '@app/classes/cell';
 import { Grid, SizeKey, SIZES } from '@app/classes/grid';
 import { TERRAIN } from '@app/constants/board.constants';
+// import { OBJECT_DESCRIPTIONS, OBJECT_NAMES_ENGLISH, OBJECT_NAMES_FRENCH } from '@app/constants/consts';
 import { Board } from '@app/interfaces/board';
-import { BoardPayload, ObjectsPayload, SPAWN } from '@app/interfaces/board-payload';
+import { SPAWN } from '@app/interfaces/board-payload';
 import { BoardValidation } from '@app/interfaces/board-validation';
 import { GridConfig } from '@app/interfaces/grid-config';
+// import { GameObjects } from '@common/game';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
+import { SIZE_ID_TO_STRING, TILE_ID_TO_NAME } from './edit-board.service';
 
-const SIZE_ID_SMALL = 1;
-const SIZE_ID_MEDIUM = 2;
-const SIZE_ID_LARGE = SIZE_ID_SMALL + SIZE_ID_MEDIUM;
+const SIZE_IDS: { [key: string]: number } = {
+    small: 10,
+    medium: 15,
+    large: 20,
+};
 
-const SIZE_IDS = new Map<string, number>([
-    ['small', SIZE_ID_SMALL],
-    ['medium', SIZE_ID_MEDIUM],
-    ['large', SIZE_ID_LARGE],
-]);
+const MODE_IDS: { [key: string]: number } = {
+    classic: 1,
+    ctf: 2,
+};
 
 const TILE_IDS: { [key: string]: number } = {
     base: 0,
@@ -24,6 +28,21 @@ const TILE_IDS: { [key: string]: number } = {
     ice: 2,
     wall: 3,
 };
+
+type SpawnPoint = { row: number; col: number };
+
+type SpawnPayload = { spawn: SpawnPoint[] };
+
+type CreateGamePayload = {
+    name: string;
+    description: string;
+    size: number;
+    mode: number;
+    grid: number[][];
+    objects: SpawnPayload;
+    previewImage: string;
+};
+
 
 const BASE = 'base';
 const WATER = 'water';
@@ -301,38 +320,45 @@ export class BoardService {
         return numGrid;
     }
 
-    getObjectsPayload(grid: Grid): ObjectsPayload {
-        const payload: ObjectsPayload = {
-            spawn: [],
-        };
-        grid.cells.forEach(row => {
-            row.forEach(cell => {
-                if (cell.object) {
-                    const obj = {
-                        row: cell.x,
-                        col: cell.y,
-                    };
+    gameGridToBoardGrid(numGrid: number[][], size: number): Grid {
+        const sizeKey = SIZE_ID_TO_STRING.get(size) ?? 'Small';
+        const grid: Grid = new Grid(sizeKey, false);
+        const nRows = numGrid.length;
 
-                    if (cell.object.texture === SPAWN)
-                        payload.spawn.push(obj);
+        for (let row = 0; row < nRows; ++row) {
+            const cellRow: Cell[] = [];
+            for (let col = 0; col < nRows; ++col) {
+                const cell = new Cell(col, row);
+                const tileNum = numGrid[row]?.[col] ?? TILE_IDS[BASE];
+                const texture = TILE_ID_TO_NAME.get(tileNum) ?? BASE;
+                cell.updateTexture(texture);
+                cellRow.push(cell);
+            }
+            grid.cells.push(cellRow);
+        }
+        return grid;
+    }
+
+    boardToPayload(board: Board): CreateGamePayload {
+        const numberGrid = this.tilesToNumbers(board.grid);
+        const spawns: SpawnPoint[] = [];
+        board.grid.cells.forEach(cellRow => {
+            cellRow.forEach(cell => {
+                if (cell.object && cell.object.texture === SPAWN) {
+                    const spawnPoint: SpawnPoint = { row: cell.x, col: cell.y };
+                    spawns.push(spawnPoint);
                 }
             });
         });
 
-        return payload;
-    }
-
-    getBoardPayload(board: Board): BoardPayload {
-        const numGrid = this.tilesToNumbers(board.grid);
-        const modeNum = board.mode === 'classic' ? 1 : 2;
-        const payload: BoardPayload = {
+        const payload: CreateGamePayload = {
             name: board.name,
             description: board.description,
-            size: SIZE_IDS.get(String(board.size).toLowerCase()) ?? 0,
-            mode: modeNum,
-            grid: numGrid,
-            objects: this.getObjectsPayload(board.grid),
-            previewImage: this.buttonPreviewImage(numGrid),
+            size: SIZE_IDS[board.size],
+            mode: MODE_IDS[board.mode],
+            grid: numberGrid,
+            previewImage: this.buttonPreviewImage(numberGrid),
+            objects: { spawn: spawns },
         };
         return payload;
     }

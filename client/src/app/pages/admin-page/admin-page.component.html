@@ -44,7 +44,7 @@
                     <!-- <div class="button-container"> -->
                     <button (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
                     <button (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
-                    <button (click)="enterEditionMode()">Éditer la partie</button>
+                    <button (click)="enterEditionMode(game._id)">Éditer la partie</button>
                     <button (click)="deleteGame(game)">Supprimer</button>
                     <!-- </div> -->
                 </div>

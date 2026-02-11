@@ -209,7 +209,6 @@ export class GameService implements OnModuleInit {
 
         const objects = dto.objects ?? { spawn: [] };
         reasons.push(...this.gridVerifier.verify(dto.grid, objects));
-
         return reasons;
     }
 

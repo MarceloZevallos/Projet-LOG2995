@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GAME_SIZES } from '@app/interfaces/game-config';
 import { AdminSocketService } from '@app/services/admin-socket.service';
+import { EditBoardService } from '@app/services/edit-board.service';
 import { GameService } from '@app/services/game/game.service';
 import { GridUtilsService } from '@app/services/game/grid/grid-utils.service';
 import { Game } from '@common/game';
@@ -16,13 +16,14 @@ import { Subscription } from 'rxjs';
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule, FormsModule],
+    imports: [CommonModule],
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
     private readonly gameService = inject(GameService);
     private readonly router = inject(Router);
     private readonly adminSocketService = inject(AdminSocketService);
     private readonly gridUtilsService = inject(GridUtilsService);
+    editService = inject(EditBoardService);
 
     gameList = signal<Game[]>([]);
     length = signal<number>(0);
@@ -68,8 +69,9 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         return 'Inconnue';
     }
 
-    enterEditionMode(): void {
-        this.router.navigate(['/editor']);
+    enterEditionMode(_id: string | undefined): void {
+        if (_id) this.editService.boardId = _id;
+        this.router.navigate([`/editor`]);
     }
 
     changeVisibility(game: Game): void {

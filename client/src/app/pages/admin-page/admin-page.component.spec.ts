@@ -7,6 +7,7 @@ import { GameService } from '@app/services/game/game.service';
 import { Game } from '@common/game';
 import { of, throwError } from 'rxjs';
 import SpyObj = jasmine.SpyObj;
+import { EditBoardService } from '@app/services/edit-board.service';
 
 const routes: Routes = [];
 
@@ -15,6 +16,7 @@ describe('AdminPageComponent', () => {
     let fixture: ComponentFixture<AdminPageComponent>;
     let gameServiceSpy: SpyObj<GameService>;
     let adminSocketServiceSpy: SpyObj<AdminSocketService>;
+    let editServiceSpy: SpyObj<EditBoardService>;
     let routerSpy: SpyObj<Router>;
 
     const mockGames: Game[] = [
@@ -47,6 +49,7 @@ describe('AdminPageComponent', () => {
     beforeEach(async () => {
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getAllGames', 'changeVisibility', 'deleteGame']);
         adminSocketServiceSpy = jasmine.createSpyObj('AdminSocketService', ['onGamesUpdated', 'disconnect']);
+        editServiceSpy = jasmine.createSpyObj('EditBoardService', ['getBoard']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
         gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
@@ -66,6 +69,10 @@ describe('AdminPageComponent', () => {
                 {
                     provide: Router,
                     useValue: routerSpy,
+                },
+                {
+                    provide: EditBoardService,
+                    useValue: editServiceSpy,
                 },
                 provideHttpClientTesting(),
                 provideRouter(routes),
@@ -95,7 +102,7 @@ describe('AdminPageComponent', () => {
     });
 
     it('should navigate to editor when calling enterEditionMode', () => {
-        component.enterEditionMode();
+        component.enterEditionMode(editServiceSpy.boardId);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/editor']);
     });
 

@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Routes } from '@angular/router';
 import { Grid } from '@app/classes/grid';
 import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
+import { BoardService } from '@app/services/board.service';
 import { GameService } from '@app/services/game/game.service';
 import { GridService } from '@app/services/game/grid/grid.service';
 import { SelectorService } from '@app/services/selector.service';
@@ -18,6 +19,7 @@ describe('EditorPageComponent', () => {
   let gridServiceSpy: jasmine.SpyObj<GridService>;
   let selectorServiceSpy: jasmine.SpyObj<SelectorService>;
   let gameServiceSpy: jasmine.SpyObj<GameService>;
+  let boardServiceSpy: jasmine.SpyObj<BoardService>;
   const gridInstance = new Grid('Small');
 
   beforeEach(async () => {
@@ -32,6 +34,9 @@ describe('EditorPageComponent', () => {
     gameServiceSpy = jasmine.createSpyObj<GameService>('GameService', ['createGame']);
     gameServiceSpy.createGame.and.returnValue(of());
 
+    boardServiceSpy = jasmine.createSpyObj<BoardService>('BoardService', ['createBoard']);
+    boardServiceSpy.createBoard?.and.returnValue(new (BoardService)().createBoard());
+
     await TestBed.configureTestingModule({
       imports: [
         EditorPageComponent,
@@ -41,6 +46,7 @@ describe('EditorPageComponent', () => {
         { provide: GridService, useValue: gridServiceSpy },
         { provide: SelectorService, useValue: selectorServiceSpy },
         { provide: GameService, useValue: gameServiceSpy },
+        { provide: BoardService, useValue: boardServiceSpy },
         provideRouter(routes),
       ],
     })
@@ -56,7 +62,7 @@ describe('EditorPageComponent', () => {
   });
 
   it('should reset board using services on init', () => {
-    expect(gridServiceSpy.createGrid).toHaveBeenCalled();
+    expect(boardServiceSpy.createBoard).toHaveBeenCalled();
     expect(selectorServiceSpy.initItems).toHaveBeenCalledWith(gridInstance.size);
   });
 
