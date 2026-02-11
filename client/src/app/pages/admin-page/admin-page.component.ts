@@ -79,6 +79,10 @@ export class AdminPageComponent implements OnInit, OnDestroy {
             next: (updatedGame) => {
                 if (updatedGame) {
                     game.isHidden = updatedGame.isHidden;
+                    const updatedList = this.gameList().map((g) =>
+                        g._id === game._id ? { ...g, isHidden: updatedGame.isHidden } : g,
+                    );
+                    this.gameList.set(updatedList);
                 }
             },
             error: () => {

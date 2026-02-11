@@ -68,8 +68,8 @@ export class EditorPageComponent implements OnInit {
       if (!id) {
         Cell.nextId = 0;
         this.selectorService.initItems(this.board.grid.size);
-        this.isSaving = false;
-        this.changeDetectorRef.markForCheck();
+        // this.isSaving = false;
+        // this.changeDetectorRef.markForCheck();
       } else {
         sessionStorage.setItem('id', id);
         this.editService.boardId = id;
@@ -82,7 +82,7 @@ export class EditorPageComponent implements OnInit {
           });
           const objects = this.editService.objects ?? { spawn: [] };
           this.selectorService.initItemsEdit(this.board, objects);
-          this.changeDetectorRef.markForCheck();
+          // this.changeDetectorRef.markForCheck();
         }
       }
       this.isLoading = false;
@@ -205,8 +205,8 @@ export class EditorPageComponent implements OnInit {
   resetNewBoard(): void {
     Cell.nextId = 0;
     this.selectorService.initItems(this.board.grid.size);
-    this.isSaving = false;
-    this.changeDetectorRef.markForCheck();
+    // this.isSaving = false;
+    // this.changeDetectorRef.markForCheck();
   }
 
   onCellUnclick(): void {
