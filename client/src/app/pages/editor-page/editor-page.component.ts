@@ -42,6 +42,29 @@ type InvalidReason = { code: string; detail?: string };
 
 type GameInvalidResponse = { message: string; reasons?: InvalidReason[] };
 
+type SpawnValidationResult = { isValid: boolean; message: string };
+
+enum TextureType {
+  Wall = 'wall',
+  Empty = 'empty',
+  None = 'none',
+  Water = 'water',
+  Terrain = 'terrain',
+}
+
+enum MouseButton {
+  Primary = 0,
+  Secondary = 2,
+}
+
+const textureCodeByType: Record<TextureType, number> = {
+  [TextureType.Wall]: 2,
+  [TextureType.Empty]: 0,
+  [TextureType.None]: 0,
+  [TextureType.Water]: TILE_WATER,
+  [TextureType.Terrain]: 1,
+};
+
 @Component({
   selector: 'app-editor-page',
   standalone: true,
@@ -56,9 +79,9 @@ export class EditorPageComponent implements OnInit {
   private readonly gameService = inject(GameService);
   private readonly matDialog = inject(MatDialog);
 
-  grid!: Grid;
-  tiles!: SelectorTile[];
-  objects!: SelectorObject[];
+  grid: Grid = this.gridService.createGrid();
+  tiles: SelectorTile[] = [];
+  objects: SelectorObject[] = [];
 
   isSaving = false;
   dialogMessage = '';
@@ -90,10 +113,10 @@ export class EditorPageComponent implements OnInit {
     const activeItem = this.selectorService.getActiveItem();
     const button = event.button;
 
-    if (button === 0) {
+    if (button === MouseButton.Primary) {
       if (activeItem)
         activeItem.apply(cell);
-    } else if (button === 2) {
+    } else if (button === MouseButton.Secondary) {
       if (this.isShiftPressed)
         cell.resetObject();
       else
@@ -104,12 +127,12 @@ export class EditorPageComponent implements OnInit {
   onCellMouseEnter(cell: Cell): void {
     if (!this.isMouseDown || this.activeButton === null) return;
     const activeItem = this.selectorService.getActiveItem();
-    if (this.activeButton === 0) {
+    if (this.activeButton === MouseButton.Primary) {
       if (activeItem)
         activeItem.apply(cell);
       return;
     }
-    if (this.activeButton === 2) {
+    if (this.activeButton === MouseButton.Secondary) {
       if (this.isShiftPressed)
         cell.resetObject();
       else
@@ -172,7 +195,7 @@ export class EditorPageComponent implements OnInit {
     });
   }
 
-  private validateSpawns(spawnCount: number): { isValid: boolean; message: string } {
+  private validateSpawns(spawnCount: number): SpawnValidationResult {
     const gridSize = SIZES.get(this.grid.size) ?? this.grid.cells.length;
     const limits = getSpawnLimitsByGridSize(gridSize);
 
@@ -205,7 +228,7 @@ export class EditorPageComponent implements OnInit {
     return { name, description, grid, size, mode, objects: payloadObjects, previewImage };
   }
 
-  // JUSTE UN TEST -Marcelo
+
   private buttonPreviewImage(grid: number[][]): string {
     const size = grid.length;
     const canvas = document.createElement('canvas');
@@ -237,20 +260,8 @@ export class EditorPageComponent implements OnInit {
   }
 
   private textureToServerCode(texture: string): number {
-
-
-    switch (texture.toLowerCase()) {
-      case 'wall':
-        return 2;
-      case 'empty':
-      case 'none':
-        return 0;
-      case 'water':
-        return TILE_WATER;
-      case 'terrain':
-      default:
-        return 1;
-    }
+    const normalizedTexture = texture.toLowerCase() as TextureType;
+    return textureCodeByType[normalizedTexture] ?? textureCodeByType[TextureType.Terrain];
   }
   private isSpawn(cell: Cell): boolean {
     return cell.object?.texture === 'spawn';
