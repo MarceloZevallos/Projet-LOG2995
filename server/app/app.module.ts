@@ -18,7 +18,7 @@ import { GridVerifier } from './controllers/game/grid.verifier';
             imports: [ConfigModule],
             inject: [ConfigService],
             useFactory: async (config: ConfigService) => ({
-                uri: config.get<string>('DATABASE_CONNECTION_STRING'), // Loaded from .env
+                uri: config.get<string>('DATABASE_CONNECTION_STRING'), 
             }),
         }),
         MongooseModule.forFeature([

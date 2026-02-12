@@ -205,8 +205,6 @@ export class EditorPageComponent implements OnInit {
   resetNewBoard(): void {
     Cell.nextId = 0;
     this.selectorService.initItems(this.board.grid.size);
-    // this.isSaving = false;
-    // this.changeDetectorRef.markForCheck();
   }
 
   onCellUnclick(): void {
