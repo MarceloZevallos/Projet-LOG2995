@@ -34,6 +34,10 @@ describe('AdminSocketService', () => {
             done();
         });
         service['socket'].emit('gamesUpdated');
+        const listeners = service['socket'].listeners('gamesUpdated');
+        if (listeners.length > 0) {
+            (listeners[0] as () => void)();
+        }
     });
 
     it('should remove gamesUpdated listener when unsubscribed', () => {
