@@ -173,40 +173,26 @@ export class EditorPageComponent implements OnInit {
   }
 
   onCellMouseEnter(cell: Cell): void {
-    this.isShiftDown = false;
-    if (!this.isLeftMouseDown && !this.isRightMouseDown) {
-      this.lastCellHovered = cell;
-      return;
-    }
-
-    const hoveredCells = this.boardService.getCellLine(this.board.grid, this.lastCellHovered, cell);
-
-    if (this.isLeftMouseDown) {
-      this.applyLeftDrag(hoveredCells);
-    } else if (this.isRightMouseDown) {
-      this.applyRightDrag(hoveredCells);
+    if (this.isLeftMouseDown || this.isRightMouseDown) {
+      const activeItem = this.selectorService.getActiveItem();
+      const hoveredCells = this.boardService.getCellLine(this.board.grid, this.lastCellHovered, cell);
+      if (this.isLeftMouseDown) {
+        if (activeItem) {
+          if (this.selectorService.isTile(activeItem))
+            for (const c of hoveredCells)
+              activeItem?.apply(c);
+        }
+      } else if (this.isRightMouseDown) {
+        if (!this.isShiftDown) {
+          for (const c of hoveredCells)
+            c.resetTile();
+        } else {
+          for (const c of hoveredCells)
+            c.resetObject();
+        }
+      }
     }
     this.lastCellHovered = cell;
-  }
-
-  private applyLeftDrag(hoveredCells: Cell[]): void {
-    const activeItem = this.selectorService.getActiveItem();
-    if (!activeItem || !this.selectorService.isTile(activeItem)) return;
-    for (const c of hoveredCells) {
-      activeItem.apply(c);
-    }
-  }
-
-  private applyRightDrag(hoveredCells: Cell[]): void {
-    if (!this.isShiftDown) {
-      for (const c of hoveredCells) {
-        c.resetTile();
-      }
-      return;
-    }
-    for (const c of hoveredCells) {
-      c.resetObject();
-    }
   }
 
   async reset() {
