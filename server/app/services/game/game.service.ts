@@ -106,7 +106,6 @@ export class GameService implements OnModuleInit {
             throw new BadRequestException({ message: 'GAME_INVALID', reasons });
         }
 
-        // Hard delete any soft deleted games with the same name to allow reuse
         await this.gameModel.deleteMany({ name: game.name, deletedAt: { $exists: true } });
 
         try {

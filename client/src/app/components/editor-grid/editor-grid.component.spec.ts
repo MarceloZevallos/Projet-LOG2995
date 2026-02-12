@@ -22,4 +22,34 @@ describe('EditorGridComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit cellClicked', () => {
+    const cell = component.grid.cells[0][0];
+    const event = new MouseEvent('click');
+    const emitSpy = spyOn(component.cellClicked, 'emit');
+    component.onCellClick(cell, event);
+    expect(emitSpy).toHaveBeenCalledWith({ cell, event });
+  });
+
+  it('should emit cellUnclicked', () => {
+    const emitSpy = spyOn(component.cellUnclicked, 'emit');
+    component.onCellUnclick();
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should emit cellMouseEnter ', () => {
+    const cell = component.grid.cells[1][1];
+    const emitSpy = spyOn(component.cellMouseEnter, 'emit');
+    component.onCellMouseEnter(cell);
+    expect(emitSpy).toHaveBeenCalledWith(cell);
+  });
+
+  it('should emit gridMouseEnter and  gridMouseLeave', () => {
+    const enterSpy = spyOn(component.gridMouseEnter, 'emit');
+    const leaveSpy = spyOn(component.gridMouseLeave, 'emit');
+    component.onGridMouseEnter();
+    component.onGridMouseLeave();
+    expect(enterSpy).toHaveBeenCalled();
+    expect(leaveSpy).toHaveBeenCalled();
+  });
 });

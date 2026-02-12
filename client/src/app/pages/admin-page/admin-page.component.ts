@@ -50,7 +50,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
                 this.length.set(games?.length || 0);
             },
             error: () => {
-                alert('Impossible de charger la liste des jeux. Verifie ta connexion et reessaie.');
+                alert('Impossible de charger la liste des jeux.');
             },
         });
     }

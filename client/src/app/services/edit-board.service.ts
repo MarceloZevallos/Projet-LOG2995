@@ -73,4 +73,9 @@ export class EditBoardService {
         };
         return board;
     }
+
+    resetId(): void {
+        this.boardId = undefined;
+        sessionStorage.removeItem('id');
+    }
 }

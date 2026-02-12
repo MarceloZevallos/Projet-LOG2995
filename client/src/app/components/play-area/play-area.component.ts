@@ -22,8 +22,6 @@ export class PlayAreaComponent {
 
     private readonly timer = 5;
 
-    // Injection de dependance hors du constructeur
-    // Equivalent a constructor(priate readonly timeService: TimeService)
     private readonly timeService: TimeService = inject(TimeService);
     private readonly mouseService: MouseService = inject(MouseService);
 

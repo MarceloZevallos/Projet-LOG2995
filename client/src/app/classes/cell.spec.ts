@@ -1,0 +1,56 @@
+import { SPAWN } from '@app/interfaces/board-payload';
+import { Cell } from './cell';
+import { SelectorObject } from './selector-object';
+
+describe('Cell', () => {
+    const Y_POSITION = 3;
+
+    beforeEach(() => {
+        Cell.nextId = 0;
+    });
+
+    it('should initialize with right values', () => {
+        const cell = new Cell(2, Y_POSITION);
+        expect(cell.id).toBe(0);
+        expect(cell.texture).toBe('base');
+        expect(cell.path).toBe('/assets/tiles/base.png');
+        expect(cell.position).toEqual({ x: 2, y: Y_POSITION });
+        expect(cell.object).toBeNull();
+        expect(cell.objectPath).toBeNull();
+        expect(cell.visited).toBeFalse();
+    });
+
+    it('updateTexture should update texture', () => {
+        const cell = new Cell(0, 0);
+        cell.updateTexture('water');
+        expect(cell.texture).toBe('water');
+        expect(cell.path).toBe('/assets/tiles/water.png');
+    });
+
+    it('updateObject should update object ', () => {
+        const cell = new Cell(0, 0);
+        const obj = new SelectorObject('/assets/objects/spawn.png', SPAWN, 'Spawn', 'Spawn', 'Small');
+        cell.updateObject(obj);
+        expect(cell.object).toBe(obj);
+        expect(cell.objectPath).toBe('/assets/objects/spawn.png');
+    });
+
+    it('resetObject should clear object and remove one placed amount', () => {
+        const cell = new Cell(0, 0);
+        const obj = new SelectorObject('/assets/objects/spawn.png', SPAWN, 'Spawn', 'Spawn', 'Small');
+        obj.placedAmount = 1;
+        cell.updateObject(obj);
+        cell.resetObject();
+        expect(cell.object).toBeNull();
+        expect(cell.objectPath).toBeNull();
+        expect(obj.placedAmount).toBe(0);
+    });
+
+    it('resetTile should go back to base texture', () => {
+        const cell = new Cell(0, 0);
+        cell.updateTexture('ice');
+        cell.resetTile();
+        expect(cell.texture).toBe('base');
+        expect(cell.path).toBe('/assets/tiles/base.png');
+    });
+});

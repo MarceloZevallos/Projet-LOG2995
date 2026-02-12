@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { EditorSelectorComponent } from './editor-selector.component';
 
 describe('EditorSelectorComponent', () => {
@@ -10,7 +9,7 @@ describe('EditorSelectorComponent', () => {
     await TestBed.configureTestingModule({
       imports: [EditorSelectorComponent],
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(EditorSelectorComponent);
     component = fixture.componentInstance;
