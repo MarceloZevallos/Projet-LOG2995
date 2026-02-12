@@ -27,6 +27,22 @@ describe('AdminSocketService', () => {
         expect(observable).toBeDefined();
     });
 
+    it('should emit when gamesUpdated event is received', (done) => {
+        const observable = service.onGamesUpdated();
+        observable.subscribe(() => {
+            expect(true).toBe(true);
+            done();
+        });
+        service['socket'].emit('gamesUpdated');
+    });
+
+    it('should remove gamesUpdated listener when unsubscribed', () => {
+        spyOn(service['socket'], 'off');
+        const subscription = service.onGamesUpdated().subscribe();
+        subscription.unsubscribe();
+        expect(service['socket'].off).toHaveBeenCalledWith('gamesUpdated');
+    });
+
     it('should disconnect socket when disconnect is called', () => {
         spyOn(service['socket'], 'disconnect');
         service.disconnect();
