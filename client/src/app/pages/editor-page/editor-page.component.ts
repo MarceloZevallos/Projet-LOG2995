@@ -1,21 +1,24 @@
-import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, HostListener, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Cell } from '@app/classes/cell';
 import { SizeKey } from '@app/classes/grid';
-import { SelectorObject } from '@app/classes/selector-object';
-import { SelectorTile } from '@app/classes/selector-tile';
+
 import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
 import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
-import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME } from '@app/constants/consts';
+
+import { SelectorObject } from '@app/classes/selector-object';
+import { SelectorTile } from '@app/classes/selector-tile';
 import { Board } from '@app/interfaces/board';
 import { SelectorItem } from '@app/interfaces/selector-item';
-import { AppMaterialModule } from '@app/modules/material.module';
 import { BoardService } from '@app/services/board.service';
 import { EditBoardService } from '@app/services/edit-board.service';
+
+import { CommonModule } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
+import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME } from '@app/constants/consts';
+import { AppMaterialModule } from '@app/modules/material.module';
 import { GameService } from '@app/services/game/game.service';
 import { SelectorService } from '@app/services/selector.service';
 import { Game } from '@common/game';
@@ -28,6 +31,10 @@ type GameInvalidResponse = { message: string; reasons?: InvalidReason[] };
 enum MouseButton {
   Primary = 0,
   Secondary = 2,
+}
+enum DialogMessages {
+  InvalidForm = 'Veuillez remplir un nom et une description valides.',
+  SaveSuccess = 'Jeu sauvegardé avec succès!',
 }
 
 @Component({
@@ -42,10 +49,11 @@ export class EditorPageComponent implements OnInit {
   private readonly gameService = inject(GameService);
   private readonly boardService = inject(BoardService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
-  editService = inject(EditBoardService);
   private readonly matDialog = inject(MatDialog);
+  private readonly router = inject(Router);
+  editService = inject(EditBoardService);
 
-  board: Board;
+  board: Board = this.boardService.createBoard();
   isSaving = false;
   isLeftMouseDown: boolean;
   isRightMouseDown: boolean;
@@ -233,8 +241,8 @@ export class EditorPageComponent implements OnInit {
     this.isSaving = true;
     if (this.metaForm.invalid) {
       this.metaForm.markAllAsTouched();
-      this.openDialog('Veuillez remplir un nom et une description valides.');
       this.isSaving = false;
+      this.openDialog(DialogMessages.InvalidForm);
       return;
     }
 
@@ -257,7 +265,7 @@ export class EditorPageComponent implements OnInit {
       response.subscribe({
         next: () => {
           this.isSaving = false;
-          this.openDialog('Jeu sauvegardé avec succès!');
+          this.openDialog(DialogMessages.SaveSuccess);
         },
         error: (err: HttpErrorResponse) => {
           this.isSaving = false;
@@ -274,7 +282,7 @@ export class EditorPageComponent implements OnInit {
           this.editService.boardId = newBoardId;
           if (newBoardId) sessionStorage.setItem('id', newBoardId);
           this.isSaving = false;
-          this.openDialog('Jeu sauvegardé avec succès!');
+          this.openDialog(DialogMessages.SaveSuccess);
         },
         error: (err: HttpErrorResponse) => {
           this.isSaving = false;
@@ -292,7 +300,12 @@ export class EditorPageComponent implements OnInit {
 
   private openDialog(message: string): void {
     this.dialogMessage = message;
-    this.matDialog.open(this.infoDialogContentRef);
+    const dialogRef = this.matDialog.open(this.infoDialogContentRef);
+    dialogRef.afterClosed().subscribe(() => {
+      if (message === DialogMessages.SaveSuccess) {
+        this.router.navigate(['/administrator']);
+      }
+    });
   }
 
 }
