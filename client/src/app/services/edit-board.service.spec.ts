@@ -11,13 +11,15 @@ describe('EditBoardService', () => {
     let gameServiceSpy: jasmine.SpyObj<GameService>;
     let boardServiceSpy: jasmine.SpyObj<BoardService>;
 
+    const TILE_ID_WALL = 3;
+
     const game: Game = {
         _id: 'game-1',
         name: 'Test Game',
         description: 'Test Description',
         size: 10,
         mode: 1,
-        grid: [[0, 1], [2, 3]],
+        grid: [[0, 1], [2, TILE_ID_WALL]],
         listIndex: 0,
         deletedAt: undefined,
         isHidden: false,

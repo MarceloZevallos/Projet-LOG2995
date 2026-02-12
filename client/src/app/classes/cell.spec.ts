@@ -3,16 +3,18 @@ import { Cell } from './cell';
 import { SelectorObject } from './selector-object';
 
 describe('Cell', () => {
+    const Y_POSITION = 3;
+
     beforeEach(() => {
         Cell.nextId = 0;
     });
 
     it('should initialize with right values', () => {
-        const cell = new Cell(2, 3);
+        const cell = new Cell(2, Y_POSITION);
         expect(cell.id).toBe(0);
         expect(cell.texture).toBe('base');
         expect(cell.path).toBe('/assets/tiles/base.png');
-        expect(cell.position).toEqual({ x: 2, y: 3 });
+        expect(cell.position).toEqual({ x: 2, y: Y_POSITION });
         expect(cell.object).toBeNull();
         expect(cell.objectPath).toBeNull();
         expect(cell.visited).toBeFalse();

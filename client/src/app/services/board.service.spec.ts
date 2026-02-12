@@ -9,6 +9,10 @@ import { BoardService } from '@app/services/board.service';
 describe('BoardService', () => {
     let service: BoardService;
 
+    const SMALL_SIZE_ID = SIZES.get('Small') ?? 0;
+    const GRID_INDEX_THREE = 3;
+    const TILE_ID_WALL = 3;
+
     beforeEach(() => {
         TestBed.configureTestingModule({});
         service = TestBed.inject(BoardService);
@@ -87,8 +91,8 @@ describe('BoardService', () => {
         const grid = new Grid('Small');
         setTexture(grid, 1, 2, 'wall');
         setTexture(grid, 2, 1, 'wall');
-        setTexture(grid, 3, 2, 'wall');
-        setTexture(grid, 2, 3, 'wall');
+        setTexture(grid, GRID_INDEX_THREE, 2, 'wall');
+        setTexture(grid, 2, GRID_INDEX_THREE, 'wall');
 
         expect(service.isAllCellsReachable(grid)).toBeFalse();
     });
@@ -132,8 +136,8 @@ describe('BoardService', () => {
         setSpawn(board.grid, 1, 0);
         setTexture(board.grid, 1, 2, 'wall');
         setTexture(board.grid, 2, 1, 'wall');
-        setTexture(board.grid, 3, 2, 'wall');
-        setTexture(board.grid, 2, 3, 'wall');
+        setTexture(board.grid, GRID_INDEX_THREE, 2, 'wall');
+        setTexture(board.grid, 2, GRID_INDEX_THREE, 'wall');
 
         const result = service.validateBoard(board);
 
@@ -178,7 +182,7 @@ describe('BoardService', () => {
 
         const numbers = service.tilesToNumbers(grid);
 
-        expect(numbers[0][0]).toBe(3);
+        expect(numbers[0][0]).toBe(TILE_ID_WALL);
         expect(numbers[0][1]).toBe(1);
         expect(numbers[0][2]).toBe(2);
     });
@@ -186,10 +190,10 @@ describe('BoardService', () => {
     it('gameGridToBoardGrid should turn tile ids to textures', () => {
         const numGrid = [
             [0, 1],
-            [2, 3],
+            [2, TILE_ID_WALL],
         ];
 
-        const grid = service.gameGridToBoardGrid(numGrid, 10);
+        const grid = service.gameGridToBoardGrid(numGrid, SMALL_SIZE_ID);
 
         expect(grid.cells[0][0].texture).toBe('base');
         expect(grid.cells[0][1].texture).toBe('water');
@@ -215,9 +219,9 @@ describe('BoardService', () => {
 
         const payload = service.boardToPayload(board);
 
-        expect(payload.size).toBe(10);
+        expect(payload.size).toBe(SMALL_SIZE_ID);
         expect(payload.mode).toBe(1);
-        expect(payload.grid[0][0]).toBe(3);
+        expect(payload.grid[0][0]).toBe(TILE_ID_WALL);
         expect(payload.objects.spawn.length).toBe(2);
         expect(payload.previewImage).toBe('image/png');
     });

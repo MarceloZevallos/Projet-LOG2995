@@ -237,7 +237,7 @@ describe('EditorPageComponent', () => {
     component.onShiftDown(new KeyboardEvent('keydown', { key: 'Shift' }));
     expect(component.isShiftDown).toBeTrue();
 
-    component.handleKeyUp(new KeyboardEvent('keyup', { key: 'Shift' }));
+    component.onShiftUp(new KeyboardEvent('keyup', { key: 'Shift' }));
     expect(component.isShiftDown).toBeFalse();
   });
 
