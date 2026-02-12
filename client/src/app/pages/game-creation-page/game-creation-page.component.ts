@@ -16,6 +16,7 @@ import {
     RANDOM_THRESHOLD,
 } from '@app/constants/game-creation-page.constants';
 import { GameService } from '@app/services/game/game.service';
+import { getSizeLabel } from '@app/utils';
 import { Character } from '@common/character';
 import { Game } from '@common/game';
 
@@ -41,6 +42,8 @@ export class GameCreationPageComponent implements OnInit {
     readonly createdCharacter = computed(() => this._createdCharacter());
     readonly gameList = computed(() => this._gameList());
     readonly selectedGame = computed(() => this._selectedGame());
+
+    readonly getSizeLabel = getSizeLabel;
 
     readonly characterForm = signal<FormGroup>(
         this.fb.group({

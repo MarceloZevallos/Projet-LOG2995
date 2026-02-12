@@ -2,11 +2,11 @@ import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { GAME_SIZES } from '@app/interfaces/game-config';
 import { AdminSocketService } from '@app/services/admin-socket.service';
 import { EditBoardService } from '@app/services/edit-board.service';
 import { GameService } from '@app/services/game/game.service';
 import { GridUtilsService } from '@app/services/game/grid/grid-utils.service';
+import { getSizeLabel } from '@app/utils';
 import { Game } from '@common/game';
 import { Subscription } from 'rxjs';
 
@@ -28,6 +28,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     gameList = signal<Game[]>([]);
     length = signal<number>(0);
     private gamesUpdatedSubscription?: Subscription;
+
+    readonly getSizeLabel = getSizeLabel;
 
     ngOnInit(): void {
         this.loadGames();
@@ -55,18 +57,6 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     createGrid(game: Game): number[] {
         return this.gridUtilsService.createGrid(game);
-    }
-
-    getSizeLabel(size: number): string {
-        if (size === GAME_SIZES.small.gridSize) {
-            return GAME_SIZES.small.name;
-        } else if (size === GAME_SIZES.medium.gridSize) {
-            return GAME_SIZES.medium.name;
-        } else if (size === GAME_SIZES.large.gridSize) {
-            return GAME_SIZES.large.name;
-        }
-        alert('Taille de jeu inconnue: ');
-        return 'Inconnue';
     }
 
     enterEditionMode(_id: string | undefined): void {
