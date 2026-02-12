@@ -40,6 +40,7 @@ describe('EditorPageComponent', () => {
   const makeSelectorItem = (): SelectorItem => ({
     path: '/assets/tiles/base.png',
     texture: 'base',
+    textureDisplay: 'Base',
     description: 'Base',
     isActive: false,
     apply: jasmine.createSpy('apply'),

@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorObjectComponent } from './selector-object.component';
 
@@ -21,5 +20,11 @@ describe('SelectorObjectComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit itemClicked on click', () => {
+    const emitSpy = spyOn(component.itemClicked, 'emit');
+    component.onClick();
+    expect(emitSpy).toHaveBeenCalledWith(component.item);
   });
 });

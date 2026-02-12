@@ -163,7 +163,6 @@ export class EditorPageComponent implements OnInit {
   }
 
   onCellMouseEnter(cell: Cell): void {
-    this.isShiftDown = false;
     if (this.isLeftMouseDown || this.isRightMouseDown) {
       const activeItem = this.selectorService.getActiveItem();
       const hoveredCells = this.boardService.getCellLine(this.board.grid, this.lastCellHovered, cell);

@@ -22,4 +22,10 @@ describe('SelectorTileComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit itemClicked on click ', () => {
+    const emitSpy = spyOn(component.itemClicked, 'emit');
+    component.onClick();
+    expect(emitSpy).toHaveBeenCalledWith(component.item);
+  });
 });
