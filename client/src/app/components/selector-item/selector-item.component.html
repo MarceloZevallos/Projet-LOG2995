@@ -1,4 +1,5 @@
-<div class="selector-item sub-content-zone" (click)="onClick()" [class.active-item]="item.isActive">
+<div class="selector-item sub-content-zone" (click)="onClick()" [class.active-item]="item.isActive"
+    [class.used-item]="isUsed()">
     @if (showCount) {
     <div class="object-count">{{remainingCount}}</div>
     }

@@ -30,4 +30,8 @@ export class SelectorItemComponent {
         const candidate = item as CountedItem;
         return typeof candidate.maxAmount === 'number' && typeof candidate.placedAmount === 'number';
     }
+    isUsed(): boolean {
+        if (!this.isCountedItem(this.item)) return false;
+        return this.item.placedAmount === this.item.maxAmount;
+    }
 }
