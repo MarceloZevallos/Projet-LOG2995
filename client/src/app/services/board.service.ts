@@ -2,12 +2,10 @@ import { Injectable } from '@angular/core';
 import { Cell } from '@app/classes/cell';
 import { Grid, SizeKey, SIZES } from '@app/classes/grid';
 import { TERRAIN } from '@app/constants/board.constants';
-// import { OBJECT_DESCRIPTIONS, OBJECT_NAMES_ENGLISH, OBJECT_NAMES_FRENCH } from '@app/constants/consts';
 import { Board } from '@app/interfaces/board';
 import { SPAWN } from '@app/interfaces/board-payload';
 import { BoardValidation } from '@app/interfaces/board-validation';
 import { GridConfig } from '@app/interfaces/grid-config';
-// import { GameObjects } from '@common/game';
 import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 import { SIZE_ID_TO_STRING, TILE_ID_TO_NAME } from './edit-board.service';
 

@@ -224,7 +224,6 @@ describe('GameCreationPageComponent', () => {
         });
 
         it('should set random values with different random values', () => {
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Specific random values needed to test different code paths
             spyOn(Math, 'random').and.returnValues(0.5, 0.5, 0.6, 0.5, 0.5);
 
             component.generateRandomCharacter();
@@ -300,7 +299,6 @@ describe('GameCreationPageComponent', () => {
         it('should create array of indices for given game size', () => {
             const game: Game = { ...mockGames[0], size: 3 };
             const grid = component.createGrid(game);
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Expected array indices for 3x3 grid (0-8)
             expect(grid).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
         });
     });

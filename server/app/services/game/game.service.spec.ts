@@ -89,7 +89,7 @@ describe('GameServiceEndToEnd', () => {
             providers: [
                 GameService,
                 Logger,
-                { provide: GridVerifier, useValue: { verify: () => [] } }, // <-- nécessaire
+                { provide: GridVerifier, useValue: { verify: () => [] } },
             ],
 
         }).compile();

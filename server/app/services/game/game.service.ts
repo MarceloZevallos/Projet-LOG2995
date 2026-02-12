@@ -106,6 +106,8 @@ export class GameService implements OnModuleInit {
             throw new BadRequestException({ message: 'GAME_INVALID', reasons });
         }
 
+        await this.gameModel.deleteMany({ name: game.name, deletedAt: { $exists: true } });
+
         try {
             const created = await this.gameModel.create({
                 ...game,

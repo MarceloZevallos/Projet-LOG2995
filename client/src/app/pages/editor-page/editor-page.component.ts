@@ -59,7 +59,11 @@ export class EditorPageComponent implements OnInit {
     description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_LENGTH_DESCRIPTION)] }),
   });
 
-  async ngOnInit() {
+  ngOnInit(): void {
+    void this.init();
+  }
+
+  private async init(): Promise<void> {
     try {
       const id = this.getEditBoardId();
       this.isLoading = true;
@@ -169,26 +173,40 @@ export class EditorPageComponent implements OnInit {
   }
 
   onCellMouseEnter(cell: Cell): void {
-    if (this.isLeftMouseDown || this.isRightMouseDown) {
-      const activeItem = this.selectorService.getActiveItem();
-      const hoveredCells = this.boardService.getCellLine(this.board.grid, this.lastCellHovered, cell);
-      if (this.isLeftMouseDown) {
-        if (activeItem) {
-          if (this.selectorService.isTile(activeItem))
-            for (const c of hoveredCells)
-              activeItem?.apply(c);
-        }
-      } else if (this.isRightMouseDown) {
-        if (!this.isShiftDown) {
-          for (const c of hoveredCells)
-            c.resetTile();
-        } else {
-          for (const c of hoveredCells)
-            c.resetObject();
-        }
-      }
+    this.isShiftDown = false;
+    if (!this.isLeftMouseDown && !this.isRightMouseDown) {
+      this.lastCellHovered = cell;
+      return;
+    }
+
+    const hoveredCells = this.boardService.getCellLine(this.board.grid, this.lastCellHovered, cell);
+
+    if (this.isLeftMouseDown) {
+      this.applyLeftDrag(hoveredCells);
+    } else if (this.isRightMouseDown) {
+      this.applyRightDrag(hoveredCells);
     }
     this.lastCellHovered = cell;
+  }
+
+  private applyLeftDrag(hoveredCells: Cell[]): void {
+    const activeItem = this.selectorService.getActiveItem();
+    if (!activeItem || !this.selectorService.isTile(activeItem)) return;
+    for (const c of hoveredCells) {
+      activeItem.apply(c);
+    }
+  }
+
+  private applyRightDrag(hoveredCells: Cell[]): void {
+    if (!this.isShiftDown) {
+      for (const c of hoveredCells) {
+        c.resetTile();
+      }
+      return;
+    }
+    for (const c of hoveredCells) {
+      c.resetObject();
+    }
   }
 
   async reset() {
@@ -230,6 +248,7 @@ export class EditorPageComponent implements OnInit {
     if (this.metaForm.invalid) {
       this.metaForm.markAllAsTouched();
       this.openDialog('Veuillez remplir un nom et une description valides.');
+      this.isSaving = false;
       return;
     }
 
@@ -247,13 +266,10 @@ export class EditorPageComponent implements OnInit {
     const payload = this.boardService.boardToPayload(this.board);
 
     const boardId = this.getEditBoardId();
-    if (!boardId) {
-      const response = this.gameService.createGame(payload);
+    if (boardId) {
+      const response = this.gameService.updateGame(boardId, payload);
       response.subscribe({
-        next: (game: Game) => {
-          const newBoardId = game._id;
-          this.editService.boardId = newBoardId;
-          if (newBoardId) sessionStorage.setItem('id', newBoardId);
+        next: () => {
           this.isSaving = false;
           this.openDialog('Jeu sauvegardé avec succès!');
         },
@@ -265,9 +281,12 @@ export class EditorPageComponent implements OnInit {
         },
       });
     } else {
-      const response = this.gameService.updateGame(boardId, payload);
+      const response = this.gameService.createGame(payload);
       response.subscribe({
-        next: () => {
+        next: (game: Game) => {
+          const newBoardId = game._id;
+          this.editService.boardId = newBoardId;
+          if (newBoardId) sessionStorage.setItem('id', newBoardId);
           this.isSaving = false;
           this.openDialog('Jeu sauvegardé avec succès!');
         },
