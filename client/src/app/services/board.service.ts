@@ -75,6 +75,8 @@ export class BoardService {
     setConfig(mode: string, size: SizeKey) {
         this.config.mode = mode;
         this.config.size = size;
+        sessionStorage.setItem('mode', mode);
+        sessionStorage.setItem('size', size);
     };
 
     getCellLine(grid: Grid, lastCell: Cell, currentCell: Cell) {

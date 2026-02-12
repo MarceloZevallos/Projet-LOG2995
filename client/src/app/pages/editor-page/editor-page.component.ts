@@ -1,23 +1,21 @@
+import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, HostListener, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { Cell } from '@app/classes/cell';
-
-import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
-import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
-
+import { SizeKey } from '@app/classes/grid';
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
+import { EditorGridComponent } from '@app/components/editor-grid/editor-grid.component';
+import { EditorSelectorComponent } from '@app/components/editor-selector/editor-selector.component';
+import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME } from '@app/constants/consts';
 import { Board } from '@app/interfaces/board';
 import { SelectorItem } from '@app/interfaces/selector-item';
+import { AppMaterialModule } from '@app/modules/material.module';
 import { BoardService } from '@app/services/board.service';
 import { EditBoardService } from '@app/services/edit-board.service';
-
-import { CommonModule } from '@angular/common';
-import { MatDialog } from '@angular/material/dialog';
-import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME } from '@app/constants/consts';
-import { AppMaterialModule } from '@app/modules/material.module';
 import { GameService } from '@app/services/game/game.service';
 import { SelectorService } from '@app/services/selector.service';
 import { Game } from '@common/game';
@@ -47,7 +45,7 @@ export class EditorPageComponent implements OnInit {
   editService = inject(EditBoardService);
   private readonly matDialog = inject(MatDialog);
 
-  board: Board = this.boardService.createBoard();
+  board: Board;
   isSaving = false;
   isLeftMouseDown: boolean;
   isRightMouseDown: boolean;
@@ -70,8 +68,17 @@ export class EditorPageComponent implements OnInit {
       const id = this.getEditBoardId();
       this.isLoading = true;
       if (!id) {
+        const isDefaultConfig = this.boardService.config.size === 'Small' && this.boardService.config.mode === 'classic';
+        if (isDefaultConfig) {
+          const storageSize = sessionStorage.getItem('size') as SizeKey;
+          const storageMode = sessionStorage.getItem('mode') ?? 'classic';
+          this.boardService.setConfig(storageMode, storageSize);
+        }
+        this.board = this.boardService.createBoard();
         Cell.nextId = 0;
         this.selectorService.initItems(this.board.grid.size);
+        this.isSaving = false;
+        this.changeDetectorRef.markForCheck();
       } else {
         sessionStorage.setItem('id', id);
         this.editService.boardId = id;
@@ -84,6 +91,7 @@ export class EditorPageComponent implements OnInit {
           });
           const objects = this.editService.objects ?? { spawn: [] };
           this.selectorService.initItemsEdit(this.board, objects);
+          this.changeDetectorRef.markForCheck();
         }
       }
       this.isLoading = false;
@@ -117,15 +125,21 @@ export class EditorPageComponent implements OnInit {
 
   @HostListener('window:keydown', ['$event'])
   onShiftDown(event: KeyboardEvent) {
-    if (event.key === 'Shift') {
+    if (event.key === 'Shift' && !this.isShiftDown) {
       this.isShiftDown = true;
+      if (this.isRightMouseDown && this.lastCellHovered) {
+        this.lastCellHovered.resetObject();
+      }
     }
   }
 
   @HostListener('window:keyup', ['$event'])
-  handleKeyUp(event: KeyboardEvent) {
-    if (event.key === 'Shift') {
+  onShiftUp(event: KeyboardEvent) {
+    if (event.key === 'Shift' && this.isShiftDown) {
       this.isShiftDown = false;
+      if (this.isRightMouseDown && this.lastCellHovered) {
+        this.lastCellHovered.resetTile();
+      }
     }
   }
 
@@ -159,40 +173,26 @@ export class EditorPageComponent implements OnInit {
   }
 
   onCellMouseEnter(cell: Cell): void {
-    this.isShiftDown = false;
-    if (!this.isLeftMouseDown && !this.isRightMouseDown) {
-      this.lastCellHovered = cell;
-      return;
-    }
-
-    const hoveredCells = this.boardService.getCellLine(this.board.grid, this.lastCellHovered, cell);
-
-    if (this.isLeftMouseDown) {
-      this.applyLeftDrag(hoveredCells);
-    } else if (this.isRightMouseDown) {
-      this.applyRightDrag(hoveredCells);
+    if (this.isLeftMouseDown || this.isRightMouseDown) {
+      const activeItem = this.selectorService.getActiveItem();
+      const hoveredCells = this.boardService.getCellLine(this.board.grid, this.lastCellHovered, cell);
+      if (this.isLeftMouseDown) {
+        if (activeItem) {
+          if (this.selectorService.isTile(activeItem))
+            for (const c of hoveredCells)
+              activeItem?.apply(c);
+        }
+      } else if (this.isRightMouseDown) {
+        if (!this.isShiftDown) {
+          for (const c of hoveredCells)
+            c.resetTile();
+        } else {
+          for (const c of hoveredCells)
+            c.resetObject();
+        }
+      }
     }
     this.lastCellHovered = cell;
-  }
-
-  private applyLeftDrag(hoveredCells: Cell[]): void {
-    const activeItem = this.selectorService.getActiveItem();
-    if (!activeItem || !this.selectorService.isTile(activeItem)) return;
-    for (const c of hoveredCells) {
-      activeItem.apply(c);
-    }
-  }
-
-  private applyRightDrag(hoveredCells: Cell[]): void {
-    if (!this.isShiftDown) {
-      for (const c of hoveredCells) {
-        c.resetTile();
-      }
-      return;
-    }
-    for (const c of hoveredCells) {
-      c.resetObject();
-    }
   }
 
   async reset() {
@@ -219,6 +219,8 @@ export class EditorPageComponent implements OnInit {
   resetNewBoard(): void {
     Cell.nextId = 0;
     this.selectorService.initItems(this.board.grid.size);
+    this.isSaving = false;
+    this.changeDetectorRef.markForCheck();
   }
 
   onCellUnclick(): void {
@@ -242,7 +244,7 @@ export class EditorPageComponent implements OnInit {
 
     const validation = this.boardService.validateBoard(this.board);
     if (!validation.isValid) {
-      this.openDialog(`Erreur de sauvegarde: ${validation.message}`);
+      this.openDialog(`Erreur de sauvegarde ici: ${validation.message}`);
       this.isSaving = false;
       return;
     }

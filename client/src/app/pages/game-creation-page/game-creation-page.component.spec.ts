@@ -21,6 +21,10 @@ describe('GameCreationPageComponent', () => {
     let fixture: ComponentFixture<GameCreationPageComponent>;
     let gameServiceSpy: jasmine.SpyObj<GameService>;
 
+    const HALF_RANDOM = Number('0.5');
+    const SIX_TENTHS_RANDOM = Number('0.6');
+    const SMALL_GRID_SIZE = Number('3');
+
     const mockGames: Game[] = [
         {
             name: 'Test Game 1',
@@ -224,7 +228,7 @@ describe('GameCreationPageComponent', () => {
         });
 
         it('should set random values with different random values', () => {
-            spyOn(Math, 'random').and.returnValues(0.5, 0.5, 0.6, 0.5, 0.5);
+            spyOn(Math, 'random').and.returnValues(HALF_RANDOM, HALF_RANDOM, SIX_TENTHS_RANDOM, HALF_RANDOM, HALF_RANDOM);
 
             component.generateRandomCharacter();
 
@@ -297,9 +301,10 @@ describe('GameCreationPageComponent', () => {
 
     describe('createGrid', () => {
         it('should create array of indices for given game size', () => {
-            const game: Game = { ...mockGames[0], size: 3 };
+            const game: Game = { ...mockGames[0], size: SMALL_GRID_SIZE };
             const grid = component.createGrid(game);
-            expect(grid).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+            const expectedIndices = Array.from({ length: game.size * game.size }, (_, index) => index);
+            expect(grid).toEqual(expectedIndices);
         });
     });
 
