@@ -1,4 +1,8 @@
-export type StartPoint = { row: number; col: number };
+export type GridCoord = { row: number; col: number };
+export type GameObjects = {
+    [key: string]: GridCoord[];
+    spawn: GridCoord[];
+};
 export interface Game {
     name: string;
     description: string;
@@ -10,6 +14,6 @@ export interface Game {
     isHidden: boolean;
     _id?: string;
     lastModified: Date;
-    startPoints: StartPoint[];
+    objects?: GameObjects;
     previewImage: string;
 }

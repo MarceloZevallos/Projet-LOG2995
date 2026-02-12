@@ -1,21 +1,18 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
+import { SizeKey } from '@app/classes/grid';
+import {
+    OBJECT_DESCRIPTIONS,
+    OBJECT_NAMES_ENGLISH,
+    OBJECT_NAMES_FRENCH,
+    TILE_DESCRIPTIONS,
+    TILE_NAMES_ENGLISH,
+    TILE_NAMES_FRENCH,
+} from '@app/constants/consts';
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
 import { SelectorItem } from '@app/interfaces/selector-item';
-
-const TILE_NAMES_ENGLISH = ['wall', 'water', 'ice'];
-const TILE_NAMES_FRENCH = ['Mur', 'Eau', 'Glace'];
-const TILE_DESCRIPTIONS = [
-    'Bloque le chemin', // Wall
-    'Ralentit le déplacement', // Water
-    'Permet de se déplacer sans coût', // Ice
-];
-
-const OBJECT_NAMES_ENGLISH = ['spawn'];
-const OBJECT_NAMES_FRENCH = ['Point de départ'];
-const OBJECT_DESCRIPTIONS = [
-    'Point de départ', // Spawn Point
-];
+import { GameObjects } from '@common/game';
+import { Board } from '@app/interfaces/board';
 
 @Injectable({
     providedIn: 'root',
@@ -24,7 +21,7 @@ export class SelectorService {
     tiles: SelectorTile[];
     objects: SelectorObject[];
 
-    initItems(size: string) {
+    initItems(size: SizeKey) {
         this.tiles = [];
         for (let i = 0; i < TILE_NAMES_ENGLISH.length; ++i) {
             const path = `/assets/tiles/${TILE_NAMES_ENGLISH[i]}.png`;
@@ -58,14 +55,33 @@ export class SelectorService {
     }
 
     getActiveItem(): SelectorItem | null {
-        for (const obj of this.objects){
-            if (obj.isActive)
-                return obj;
-        }
-        for (const tile of this.tiles) {
-            if (tile.isActive)
-                return tile;
-        }
+        const activeObject = this.objects.find(obj => obj.isActive);
+        if (activeObject) return activeObject;
+        const activeTile = this.tiles.find(tile => tile.isActive);
+        if (activeTile) return activeTile;
         return null;
+    }
+
+    isTile(item: SelectorItem | null): item is SelectorTile {
+        return item instanceof SelectorTile;
+    }
+
+    reset(): void {
+        this.deactivateItems();
+    }
+
+    initItemsEdit(board: Board, gameObjects: GameObjects): void {
+        this.initItems(board.size);
+        const cells = board.grid.cells;
+        this.objects.forEach(obj => {
+            const objPositions = gameObjects[obj.texture];
+            if (objPositions) {
+                objPositions.forEach(coord => {
+                    const row = coord.row;
+                    const col = coord.col;
+                    obj.apply(cells[col][row]);
+                });
+            }
+        });
     }
 }

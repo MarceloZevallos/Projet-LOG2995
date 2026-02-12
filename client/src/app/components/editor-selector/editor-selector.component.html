@@ -1,13 +1,13 @@
-<div class="container">
+<div class="content-zone">
     <h3>{{title}}</h3>
     <div class="selector-items">
         @for (item of items; track item.description) {
-            @if (isObject(item)) {
-                <app-selector-object (itemClicked)="itemClicked.emit($event)" [item]="item"></app-selector-object>
-            }
-            @if (isTile(item)) {
-                <app-selector-tile (itemClicked)="itemClicked.emit($event)" [item]="item"></app-selector-tile>
-            }
+        @if (isObject(item)) {
+        <app-selector-object (itemClicked)="itemClicked.emit($event)" [item]="item"></app-selector-object>
+        }
+        @if (isTile(item)) {
+        <app-selector-tile (itemClicked)="itemClicked.emit($event)" [item]="item"></app-selector-tile>
+        }
         }
     </div>
 </div>

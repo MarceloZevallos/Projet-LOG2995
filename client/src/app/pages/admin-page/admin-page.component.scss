@@ -1,24 +1,4 @@
-.create-game-form-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
 
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
-.container h1 {
-    text-align: center;
-}
 
 .header-actions {
     text-align: center;
@@ -38,11 +18,19 @@
     margin-top: 15px;
 }
 
-.game {
-    margin-bottom: 30px;
-    padding-bottom: 30px;
-    border-bottom: 1px solid #ddd;
+
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
+
 
 .game:last-child {
     border-bottom: none;
@@ -55,8 +43,9 @@
 
 .game-header {
     display: flex;
-    gap: 20px;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
     justify-content: center;
 }
 
@@ -65,14 +54,19 @@
     height: auto;
 }
 
-.game-grid {
-    display: grid;
-    background: rgb(0, 0, 0);
+.game-preview-image {
     width: 100%;
     max-width: 300px;
     aspect-ratio: 1;
+    object-fit: cover;
     border: 1.5px solid black;
-    margin: 0 auto;
+}
+
+.game-grid {
+    display: grid;
+    background: black;
+    aspect-ratio: 1;
+    border: 1.5px solid black;
 }
 
 .grid-square {
@@ -82,3 +76,52 @@
     justify-content: center;
     border: 1.5px solid black;
 }
+.button-container{
+    display: grid;
+    margin-top: 40px;
+    grid-template-columns: repeat(4, 1fr);
+    padding-left: 60px;
+    padding-right: 60px;
+}
+
+.create-game-button{
+    display: flex;
+    flex-direction: row;
+    gap: 1vw;
+    justify-self: center;
+    margin: 2vh 0; 
+
+    button {
+        width: 20vw;
+    }
+}
+
+@media screen and (max-width: 1000px){
+    .button-container{
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .game-grid {
+        grid-template-columns: 1fr 1fr;
+        width: max-content;
+        justify-self: center;
+    }
+}
+
+
+
+
+.game-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1vh 1vw;
+    button {
+        width: 100%;
+    }   
+}
+
+
+.tooltip {
+   width: 20vw; 
+}
+

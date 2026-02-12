@@ -1,126 +1,45 @@
-<main [ngClass]="favoriteTheme" class="mat-app-background">
-    <mat-toolbar color="primary">
+<section class="material-page">
+  <h1>Material Page</h1>
 
-        <button mat-icon-button (click)="onBack()">
-            <mat-icon>arrow_back</mat-icon>
-        </button>
+  <div>
+    <label for="game-name">Nom</label>
+    <input id="game-name" type="text" [(ngModel)]="name" />
+  </div>
 
-        <span> Administrer les jeux (à retirer sauf le save button)</span>
+  <div>
+    <label for="game-description">Description</label>
+    <textarea id="game-description" [(ngModel)]="description"></textarea>
+  </div>
 
-        <span class="spacer"></span>
+  <div>
+    <label for="favorite-theme">Theme</label>
+    <select id="favorite-theme" [(ngModel)]="favoriteTheme">
+      @for (theme of themes; track theme.value) {
+        <option [value]="theme.value">{{ theme.label }}</option>
+      }
+    </select>
+  </div>
 
-        <button mat-raised-button="accent" (click)="onSave()">
-            <mat-icon>save</mat-icon>
-            Enregistrer
-        </button>
-    </mat-toolbar>
+  <div class="actions">
+    <button type="button" (click)="onLikeTheme()">Like Theme</button>
+    <button type="button" (click)="onSave()">Save</button>
+    <button type="button" (click)="onBack()">Back</button>
+  </div>
 
-    @if (saveStatus(); as s) {
-    <div class="save-status">
-        {{s}}
-    </div>
-    }
+  @if (saveStatus()) {
+    <p>{{ saveStatus() }}</p>
+  }
 
-    @if (invalidReasons.length>0) {
-    <mat-card class="mat-elevation-z2">
-        <mat-card-title>Raisons d'invalidité</mat-card-title>
-        <mat-card-content>
-            <ul>
-                @for(r of invalidReasons(); track $index){
-                <li>
-                    <strong>{{r.code}}</strong>
-                    @if (r.details) { : {{r.details}} }
-                </li>
-                }
-            </ul>
-        </mat-card-content>
-    </mat-card>
-
-    }
-
-    <div class="container">
-        <mat-card class="banner mat-elevation-z5">
-            <div class="danger-icon">
-                <mat-icon color="error">warning</mat-icon>
-            </div>
-            <div class="mat-error">
-                Ceci est une page démo. Le code source associé est considéré comme du code mort. Il a pour principal
-                objectif de vous donner un apercu
-                d'Angular Material et de comment s'y prendre pour les tests. Assurez-vous de ne pas le rendre à la
-                remise.
-            </div>
-        </mat-card>
-
-        <mat-card class="theme-selector">
-            <button class="fav-icon" mat-icon-button color="warn" aria-label="Button j'aime" matTooltip="J'aime"
-                (click)="onLikeTheme()">
-                <mat-icon>favorite</mat-icon>
-            </button>
-            <mat-card-title align="center">Choisir un thème</mat-card-title>
-            <mat-card-content>
-                <mat-radio-group [(ngModel)]="favoriteTheme" aria-label="Choisir un thème" checked="indigo-pink-theme"
-                    #radioGroup>
-                    @for (theme of themes; track $index) {
-                    <mat-radio-button [value]="theme.value" checked select>
-                        {{theme.label}}
-                    </mat-radio-button>
-                    }
-                </mat-radio-group>
-            </mat-card-content>
-        </mat-card>
-
-        <mat-card>
-            <mat-card-title align="center">Le fameux Lorem</mat-card-title>
-            <mat-card-content>
-                <p>
-                    allo
-                </p>
-            </mat-card-content>
-        </mat-card>
-
-        <mat-card-title align="center">FAQ Material</mat-card-title>
-        <mat-card-content>
-            <mat-accordion>
-                <mat-expansion-panel expanded>
-                    <mat-expansion-panel-header> Je suis perdu(e). C'est quoi Angular Material ?
-                    </mat-expansion-panel-header>
-                    <p>
-                        Angular Material est une librairie d'éléments d'interface (UI) qui permet d'avoir une interface
-                        uniforme suivant la philosophie de <em>Material Design</em> de Google. La librairie est composé
-                        de plusieurs éléments différents qui peuvent être utilisés séparément ou ensemble.
-                    </p>
-                </mat-expansion-panel>
-                <mat-expansion-panel>
-                    <mat-expansion-panel-header> Suis-je contraint(e) d'utiliser Angular Material ?
-                    </mat-expansion-panel-header>
-                    <p>
-                        L'utilisation d'Angular Material n'est pas imposée, mais on vous le recommande pour avoir une
-                        interface uniforme. Material Design est très bien supporté par Angular et peut être utilisé avec
-                        des interfaces écrites avec du HTML et CSS de base. Vous pouvez utiliser une autre librairie
-                        d'interface (Bootstrap, Tailwind, etc.), mais évitez de les mélanger avec Material : gardez un
-                        seul choix pour votre projet.
-                    </p>
-                </mat-expansion-panel>
-                <mat-expansion-panel>
-                    <mat-expansion-panel-header>
-                        Je peux remarquer quatre différents thèmes. Comment faire pour en choisir un ?
-                    </mat-expansion-panel-header>
-                    <p>
-                        Les 4 boutons en haut de la page permettent de choisir le thème CSS de la page. <br /> Consultez
-                        le code source du <em>Component</em> pour la définition des thèmes. Consultez le code source du
-                        gabarit <em>HTML</em> de la page pour voir un exemple concret des directives Angular
-                        <strong>[ngClass]</strong> et <strong>[(ngModel)]</strong>.
-                    </p>
-                </mat-expansion-panel>
-            </mat-accordion>
-        </mat-card-content>
-    </div>
-</main>
+  @if (invalidReasons().length) {
+    <ul>
+      @for (reason of invalidReasons(); track reason.code + (reason.details ?? '')) {
+        <li>{{ reason.code }} @if (reason.details) { - {{ reason.details }} }</li>
+      }
+    </ul>
+  }
+</section>
 
 <ng-template #merciDialogContent>
-    <h1 mat-dialog-title>Merci !</h1>
-    <div mat-dialog-content>Merci de votre retour. C'est très apprécié.</div>
-    <div mat-dialog-actions>
-        <button mat-button mat-dialog-close>Close</button>
-    </div>
+  <h2>Merci</h2>
+  <p>Theme liked.</p>
 </ng-template>

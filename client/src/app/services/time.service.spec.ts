@@ -25,7 +25,7 @@ describe('TimeService', () => {
     }));
 
     it('startTimer should call setInterval', fakeAsync(() => {
-        const spy = spyOn(window, 'setInterval');
+        const spy = spyOn(globalThis, 'setInterval');
         service.startTimer(TIMEOUT);
         expect(spy).toHaveBeenCalled();
         discardPeriodicTasks();
@@ -49,7 +49,7 @@ describe('TimeService', () => {
 
     it('startTimer should not start a new interval if one exists', fakeAsync(() => {
         service.startTimer(TIMEOUT);
-        const spy = spyOn(window, 'setInterval');
+        const spy = spyOn(globalThis, 'setInterval');
         service.startTimer(TIMEOUT);
         expect(spy).not.toHaveBeenCalled();
         discardPeriodicTasks();
@@ -64,10 +64,32 @@ describe('TimeService', () => {
     }));
 
     it('stopTimer should call clearInterval and setInterval to undefined', fakeAsync(() => {
-        const spy = spyOn(window, 'clearInterval');
+        const spy = spyOn(globalThis, 'clearInterval');
         service.stopTimer();
         expect(spy).toHaveBeenCalled();
         expect(service['interval']).toBeFalsy();
+        discardPeriodicTasks();
+    }));
+
+    it('startTimerFor should start a timer for a specific id', fakeAsync(() => {
+        const id = 'timer-a';
+        const timerSignal = service.timeFor(id);
+        service.startTimerFor(id, TIMEOUT);
+        expect(timerSignal()).toEqual(TIMEOUT);
+        tick(MS_SECOND);
+        expect(timerSignal()).toEqual(TIMEOUT - 1);
+        discardPeriodicTasks();
+    }));
+
+    it('stopTimerFor should stop the timer for a specific id', fakeAsync(() => {
+        const id = 'timer-b';
+        const timerSignal = service.timeFor(id);
+        service.startTimerFor(id, TIMEOUT);
+        tick(MS_SECOND);
+        service.stopTimerFor(id);
+        const valueAfterStop = timerSignal();
+        tick(MS_SECOND * 2);
+        expect(timerSignal()).toEqual(valueAfterStop);
         discardPeriodicTasks();
     }));
 });
