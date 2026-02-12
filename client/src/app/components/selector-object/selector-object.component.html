@@ -1,10 +1,11 @@
-<div class="selector-item" (click)="onClick()" [class.active-item]="item.isActive">
-    <div class="hover">
-        <img [src]="item.path" [alt]="item.textureDisplay">
+<div class="selector-item sub-content-zone" (click)="onClick()" [class.active-item]="item.isActive"
+    [class.used-object]="isUsedObject()">
+    <div class="object-count">{{item.maxAmount - item.placedAmount}}</div>
+    <div class="hover tooltip-sibling">
+        <img [src]="item.path" [alt]="item.textureDisplay" draggable="false">
         <p>{{item.textureDisplay}}</p>
     </div>
-    <div class="item-description">
-        <div class="description-arrow"></div>
+    <div class="tooltip sub-content-zone">
         <p>{{item.description}}</p>
     </div>
 </div>

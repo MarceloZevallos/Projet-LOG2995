@@ -1,13 +1,9 @@
-/*
- * Ce fichier sert à sauvegarder le jeu dans la DB.
- * Fait par Marcelo Zevallos
- */
 import { Game as GameInterface } from '@common/game';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document } from 'mongoose';
 
-export type GameDocument = Game & Document
+export type GameDocument = Game & Document;
 
 @Schema()
 export class Game implements GameInterface {
@@ -31,12 +27,15 @@ export class Game implements GameInterface {
     @Prop({ required: true })
     grid: number[][];
 
-    /* future objects (drapeau, personage, choses, etc);*/
-    @Prop({ type: [{ row: Number, col: Number }], default: [], required: true })
-    startPoints: { row: number; col: number }[];
-
-    @Prop({ type: [Object], default: [] })
-    objects: unknown[];
+    @ApiProperty()
+    @Prop({
+        type: {
+            spawn: [{ row: Number, col: Number }],
+        },
+        default: { spawn: [] },
+        required: true,
+    })
+    objects: { spawn: { row: number; col: number }[]; };
 
     @ApiProperty()
     @Prop({ required: false, index: true })

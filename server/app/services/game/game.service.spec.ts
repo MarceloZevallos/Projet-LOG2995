@@ -96,7 +96,7 @@ describe('GameServiceEndToEnd', () => {
 
         service = module.get<GameService>(GameService);
         gameModel = module.get<Model<GameDocument>>(getModelToken(Game.name));
-        connection = await module.get(getConnectionToken());
+        connection = module.get(getConnectionToken());
     });
 
     afterEach(async () => {
@@ -223,7 +223,9 @@ describe('GameServiceEndToEnd', () => {
     });
 
     it('addGame() should fail if mongo query failed', async () => {
-        jest.spyOn(gameModel, 'create').mockImplementation(async () => Promise.reject(''));
+        jest.spyOn(gameModel, 'create').mockImplementation(async () => {
+            throw new Error('boom');
+        });
         const dto = getFakeCreatedGameDto();
         await expect(service.addGame(dto)).rejects.toBeTruthy();
     });
@@ -246,8 +248,9 @@ const getFakeGame = (): Omit<Game, '_id'> => ({
     listIndex: 0,
     isHidden: true,
     isDeleted: false,
-    startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
-    objects: [],
+    objects: {
+        spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    },
     lastModified: new Date(),
     previewImage: '',
 });
@@ -263,7 +266,9 @@ const getFakeCreatedGameDto = (): CreateGameDto => ({
     isHidden: true,
     listIndex: 0,
     lastModified: new Date(),
-    startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    objects: {
+        spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+    },
     previewImage: '',
 });
 

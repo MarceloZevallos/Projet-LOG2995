@@ -4,14 +4,25 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min, ValidateNested } from 'class-validator';
 
-class StartPointDto {
-    @IsInt() @Min(0)
+const ARRAY_MAX_SIZE = 6;
+
+class CoordDto {
+    @IsInt()
+    @Min(0)
     row: number;
 
-    @IsInt() @Min(0)
+    @IsInt()
+    @Min(0)
     col: number;
 }
-const ARRAY_MAX_SIZE = 4;
+
+export class GameObjectsDto {
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordDto)
+    @ArrayMaxSize(ARRAY_MAX_SIZE)
+    spawn: CoordDto[];
+}
 export class CreateGameDto {
     @ApiProperty({ maxLength: GAME_NAME_MAX_LENGTH })
     @IsString()
@@ -57,12 +68,11 @@ export class CreateGameDto {
     @ApiProperty()
     lastModified: Date;
 
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => StartPointDto)
-    @ArrayMaxSize(ARRAY_MAX_SIZE)
+    @ApiProperty()
+    @ValidateNested()
+    @Type(() => GameObjectsDto)
     @Prop({ required: true })
-    startPoints: StartPointDto[];
+    objects: GameObjectsDto;
 
     @ApiProperty()
     @IsString()

@@ -10,13 +10,14 @@ import {
     InternalServerErrorException,
     Logger,
     NotFoundException,
+    OnModuleInit,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-
 type InvalidReason = { code: string; detail?: string };
-
+const DUPLICATE_KEY = 11000;
+const SAMPLE_GAME_LIST_INDEX = 999;
 
 function hasMongoErrorCode(e: unknown): e is { code: number } {
     if (typeof e !== 'object' || e === null) return false;
@@ -24,17 +25,33 @@ function hasMongoErrorCode(e: unknown): e is { code: number } {
     return typeof obj.code === 'number';
 }
 
+function formatError(error: unknown): string {
+    if (error instanceof Error) return error.message;
+    if (typeof error === 'string') return error;
+    if (typeof error === 'object' && error !== null && 'message' in error) {
+        const message = (error as { message?: unknown }).message;
+        if (typeof message === 'string') return message;
+    }
+    try {
+        return JSON.stringify(error);
+    } catch {
+        return 'Unknown error';
+    }
+}
+
 @Injectable()
-export class GameService {
+export class GameService implements OnModuleInit {
     constructor(
         @InjectModel(Game.name) public gameModel: Model<GameDocument>,
         private readonly logger: Logger,
         private readonly gridVerifier: GridVerifier,
-    ) {
-        this.start();
+    ) {}
+
+    async onModuleInit(): Promise<void> {
+        await this.start();
     }
 
-    async start() {
+    async start(): Promise<void> {
         if ((await this.gameModel.countDocuments()) === 0) {
             await this.populateDB();
         }
@@ -53,9 +70,11 @@ export class GameService {
                 ],
                 isDeleted: false,
                 lastModified: new Date(),
-                listIndex: 999,
+                listIndex: SAMPLE_GAME_LIST_INDEX,
                 isHidden: false,
-                startPoints: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+                objects: {
+                    spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+                },
                 previewImage: '',
             },
         ];
@@ -68,6 +87,10 @@ export class GameService {
         return this.gameModel.find({ deletedAt: { $exists: false } }).sort({ listIndex: 1 });
     }
 
+    async getVisibleGames(): Promise<Game[]> {
+        return this.gameModel.find({ deletedAt: { $exists: false }, isHidden: false }).sort({ listIndex: 1 });
+    }
+
     async getGame(id: string): Promise<Game> {
         const game = await this.gameModel.findOne({ _id: id, deletedAt: { $exists: false } });
         if (!game) throw new NotFoundException('Game not found');
@@ -75,9 +98,6 @@ export class GameService {
     }
 
     async addGame(game: CreateGameDto): Promise<Game> {
-
-        const DUPLICATE_KEY = 11000;
-
         const listIndex = await this.nextListIndex();
 
         const reasons = this.validateGame(game);
@@ -85,6 +105,9 @@ export class GameService {
         if (reasons.length > 0) {
             throw new BadRequestException({ message: 'GAME_INVALID', reasons });
         }
+
+        // Hard delete any soft deleted games with the same name to allow reuse
+        await this.gameModel.deleteMany({ name: game.name, deletedAt: { $exists: true } });
 
         try {
             const created = await this.gameModel.create({
@@ -99,7 +122,7 @@ export class GameService {
             if (hasMongoErrorCode(error) && error.code === DUPLICATE_KEY) {
                 throw new ConflictException('Game name already exists');
             }
-            throw new InternalServerErrorException(`Failed to insert game: ${String(error)}`);
+            throw new InternalServerErrorException(`Failed to insert game: ${formatError(error)}`);
         }
     }
 
@@ -121,7 +144,7 @@ export class GameService {
             await updated.save();
         } catch (error) {
             if (error instanceof HttpException) throw error;
-            throw new InternalServerErrorException(`Failed to delete game: ${String(error)}`);
+            throw new InternalServerErrorException(`Failed to delete game: ${formatError(error)}`);
         }
     }
 
@@ -167,12 +190,12 @@ export class GameService {
             return res.name;
         } catch (error) {
             if (error instanceof HttpException) throw error;
-            throw new InternalServerErrorException(`Failed to get data: ${String(error)}`);
+            throw new InternalServerErrorException(`Failed to get data: ${formatError(error)}`);
         }
     }
 
     async getGameByName(name: string): Promise<Game> {
-        return await this.gameModel.findOne({ name, deletedAt: { $exists: false } });
+        return this.gameModel.findOne({ name, deletedAt: { $exists: false } });
     }
 
     private validateGame(dto: Partial<CreateGameDto>): InvalidReason[] {
@@ -187,9 +210,8 @@ export class GameService {
             return reasons;
         }
 
-        const startPoints = Array.isArray(dto.startPoints) ? dto.startPoints : [];
-        reasons.push(...this.gridVerifier.verify(dto.grid, startPoints));
-
+        const objects = dto.objects ?? { spawn: [] };
+        reasons.push(...this.gridVerifier.verify(dto.grid, objects));
         return reasons;
     }
 

@@ -14,4 +14,8 @@ export class SelectorObjectComponent {
   onClick() {
     this.itemClicked.emit(this.item);
   }
+
+  isUsedObject(): boolean {
+    return this.item.placedAmount === this.item.maxAmount;;
+  }
 }

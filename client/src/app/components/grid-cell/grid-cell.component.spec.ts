@@ -15,7 +15,7 @@ describe('GridCellComponent', () => {
 
     fixture = TestBed.createComponent(GridCellComponent);
     component = fixture.componentInstance;
-    component.cell = new Cell();
+    component.cell = new Cell(1, 1);
     await fixture.whenStable();
   });
 
