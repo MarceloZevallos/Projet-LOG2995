@@ -220,6 +220,7 @@ export class EditorPageComponent implements OnInit {
     if (this.metaForm.invalid) {
       this.metaForm.markAllAsTouched();
       this.openDialog('Veuillez remplir un nom et une description valides.');
+      this.isSaving = false;
       return;
     }
 
