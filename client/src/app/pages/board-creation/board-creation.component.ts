@@ -40,6 +40,7 @@ export class BoardCreationComponent {
 
     proceedToEditor(): void {
         this.editService.resetId();
+        this.gridService.setConfig(this.selectedMode, this.selectedSize);
         this.boardService.setConfig(this.selectedMode, this.selectedSize);
         const game: Game | null = this.gameTransferService.getGame();
 

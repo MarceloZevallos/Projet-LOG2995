@@ -4,7 +4,7 @@ $selector-item-width: 6vw;
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: min(8vw, 12.5vh);
+    width: min(6vw, 10vh);
     border-radius: 7.5px;
     position: relative;
     margin-bottom: 2.5vh;
@@ -52,9 +52,15 @@ $selector-item-width: 6vw;
     position: absolute;
     left: $selector-item-width - 1vw;
     top: -1vh;
-    background-color: red;
+    background-color: var(--color-primary);
     border-radius: 100px;
     width: 1.5em;
     aspect-ratio: 1 / 1;
     text-align: center;
+}
+.active-item.used-item{
+    outline: none;
+}
+.used-item {
+    background-color: var(--color-used-object-bg);
 }

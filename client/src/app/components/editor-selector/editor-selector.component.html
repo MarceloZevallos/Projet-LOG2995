@@ -1,8 +1,8 @@
 <div class="content-zone">
-    <h3>{{title}}</h3>
-    <div class="selector-items">
-        @for (item of items; track item.description) {
-        <app-selector-item (itemClicked)="itemClicked.emit($event)" [item]="item"></app-selector-item>
-        }
-    </div>
+        <h3>{{title}}</h3>
+        <div class="selector-items">
+                @for (item of items; track item.description) {
+                <app-selector-item (itemClicked)="itemClicked.emit($event)" [item]="item"></app-selector-item>
+                }
+        </div>
 </div>
