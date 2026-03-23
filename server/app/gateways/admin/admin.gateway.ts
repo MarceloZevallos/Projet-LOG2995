@@ -15,7 +15,7 @@ export class AdminGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
 
     handleDisconnect(socket: Socket) {
-        this.logger.log(`Admin déconnexion par l'utilisateur avec id : ${socket.id}`);
+        this.logger.log(`Admin deconnexion par l'utilisateur avec id : ${socket.id}`);
     }
 
     notifyGamesUpdated() {

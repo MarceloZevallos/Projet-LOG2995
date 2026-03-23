@@ -1,0 +1,138 @@
+<app-toast></app-toast>
+<div class="game-page">
+    @if (isAssetLoading()) {
+    <div class="loading-shell">
+        <div class="content-zone loading-panel">
+            <div class="loading-spinner" aria-hidden="true"></div>
+            <h3>Chargement de la partie...</h3>
+            <p>{{ loadingMessage() }}</p>
+        </div>
+    </div>
+    }
+
+    @if (debugMode()) {
+    <div class="debug-indicator">Mode debug actif</div>
+    }
+
+    @if (combatNotification(); as notification) {
+    <div class="combat-notification" [class.combat-notification--defeat]="notification.title === 'Defaite'">
+        <div class="combat-notification__body">
+            <strong>{{ notification.title }}</strong>
+            <span>{{ notification.message }}</span>
+        </div>
+        <button type="button" class="combat-notification__close" (click)="dismissCombatNotification()">Fermer</button>
+    </div>
+    }
+
+    @if (shouldShowCombatUi() && displayedCombat(); as activeCombat) {
+    <div class="combat-modal">
+        <div class="combat-modal__backdrop"></div>
+        <div class="combat-modal__panel">
+            <app-combat-panel [combat]="activeCombat" [currentPlayer]="player()" [opponent]="combatOpponent()"
+                [currentPlayerId]="player()?.attributes?.id ?? null" [selectedPosture]="selectedCombatPosture()"
+                [hasSubmittedChoice]="hasSubmittedCombatChoice()" [canChoosePosture]="canChooseCombatPosture()"
+                [playerRound]="combatRoundPlayer()" [opponentRound]="combatRoundOpponent()"
+                (postureSelected)="chooseCombatPosture($event)"
+                (finishingAnimationCompleted)="handleCombatFinishingAnimationCompleted()"></app-combat-panel>
+        </div>
+    </div>
+    }
+
+    <div class="party-zone side-zone">
+        <div class="game-info content-zone">
+            <h3>Informations de la partie</h3>
+            <div class="stats">
+                <label>Taille de la carte</label>
+                <div>{{ board().size }}</div>
+
+                <label>Nombre de joueurs</label>
+                <div>{{ connectedPlayersCount() }}</div>
+
+                <label>Joueur actif</label>
+                <div>{{ activePlayer()?.attributes?.name || 'Aucun' }}</div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button type="button" class="action-button" [disabled]="!isPlayerTurn() && !(debugMode() && isOrganizer())"
+                (click)="prepareAction()">Action</button>
+            <button type="button" [class.debug-btn]="debugMode() && isOrganizer()"
+                [disabled]="!isPlayerTurn() && !(debugMode() && isOrganizer())" (click)="endTurn()">
+                {{ debugMode() && isOrganizer() ? 'Terminer le tour du joueur actif' : 'Terminer le tour' }}
+            </button>
+            <button type="button" (click)="abandon()">Abandon</button>
+        </div>
+
+        <aside class="chat">
+            <app-chat-box [messages]="messages()" [currentUserName]="player()?.attributes?.name || 'Player'"
+                [canSendMessage]="canChat()" [maxMessageLength]="userMessageMaxLength"
+                (messageSent)="onChatMessageSent($event)"></app-chat-box>
+        </aside>
+    </div>
+
+    <div class="middle-zone">
+        <app-editor-grid (cellClicked)="onCellClick($event)" (cellRightClicked)="onCellRightClick($event)"
+            [grid]="board().grid"></app-editor-grid>
+    </div>
+
+    <div class="player-zone side-zone">
+        <div class="player-info content-zone">
+            <h3>Informations du joueur</h3>
+            <div class="avatar">
+                @if (player()?.attributes?.avatar) {
+                <img [src]="player()?.attributes?.avatar" alt="avatar">
+                }
+            </div>
+            <div class="stats">
+                <label>PV</label>
+                <div>{{ player()?.state?.health }}/{{ player()?.attributes?.stats?.maxHealth }}</div>
+
+                <label>Nom</label>
+                <div>{{ player()?.attributes?.name }}</div>
+
+                <label>Rapidite</label>
+                <div>{{ player()?.attributes?.stats?.speed }}</div>
+
+                <label>Attaque</label>
+                <div>{{ player()?.attributes?.stats?.attack }}</div>
+
+                <label>De d'attaque</label>
+                <div>{{ player()?.attributes?.dice?.attack }}</div>
+
+                <label>Defense</label>
+                <div>{{ player()?.attributes?.stats?.defense }}</div>
+
+                <label>De de defense</label>
+                <div>{{ player()?.attributes?.dice?.defense }}</div>
+
+                <label>Nombre de mouvements restant</label>
+                <div>{{ player()?.state?.movementLeft }}</div>
+
+                <label>Nombre d'actions restantes</label>
+                <div>{{ player()?.state?.actionLeft }}</div>
+            </div>
+        </div>
+
+        <div class="countdown content-zone">
+            <span>{{ countdownPrefix() }}</span>
+            <strong [class.countdown-critical]="isCountdownCritical()">{{ countdownLabel() }}</strong>
+        </div>
+
+        <div class="content-zone">
+            <h3>Liste des joueurs</h3>
+            @for (currentPlayer of orderedPlayers(); track currentPlayer.attributes.id) {
+            <div class="player-row" [class.active]="currentPlayer.attributes.id === activePlayer()?.attributes?.id"
+                [class.abandoned]="currentPlayer.state.abandoned">
+                <label>{{ currentPlayer.attributes.name }}</label>
+                @if (currentPlayer.attributes.id === activePlayer()?.attributes?.id) {
+                <label>(Actif)</label>
+                }
+                @if (currentPlayer.attributes.isOrganizer) {
+                <label>(Organisateur)</label>
+                }
+                <label>Victoires: {{ currentPlayer.state.victories }}</label>
+            </div>
+            }
+        </div>
+    </div>
+</div>

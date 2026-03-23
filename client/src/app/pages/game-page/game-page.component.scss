@@ -1,0 +1,303 @@
+.game-page {
+    box-sizing: border-box;
+    position: relative;
+    display: grid;
+    grid-template-areas: "party board player";
+    grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr) minmax(18rem, 24rem);
+    height: 100vh;
+    max-height: 100vh;
+    gap: 1rem;
+    padding: 1rem;
+    overflow: hidden;
+}
+
+.debug-indicator {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 10;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid #7a1c1c;
+    border-radius: 999px;
+    background: #fff1f1;
+    color: #7a1c1c;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 0 0.4rem 1rem rgb(122 28 28 / 18%);
+    pointer-events: none;
+}
+
+.loading-shell {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background:
+        radial-gradient(circle at top, rgb(255 224 177 / 18%), transparent 40%),
+        rgb(9 12 18 / 76%);
+    backdrop-filter: blur(0.45rem);
+}
+
+.loading-panel {
+    display: grid;
+    gap: 0.9rem;
+    min-width: min(26rem, calc(100vw - 3rem));
+    padding: 2rem;
+    text-align: center;
+}
+
+.loading-panel h3,
+.loading-panel p {
+    margin: 0;
+}
+
+.loading-panel p {
+    color: var(--color-input-two);
+}
+
+.loading-spinner {
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto;
+    border: 0.25rem solid rgb(255 255 255 / 18%);
+    border-top-color: #ff9f55;
+    border-radius: 50%;
+    animation: loading-spin 0.9s linear infinite;
+}
+
+.combat-notification {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: min(32rem, calc(100vw - 3rem));
+    padding: 0.9rem 1rem;
+    border: 1px solid #1f6f43;
+    border-radius: 0.9rem;
+    background: rgb(241 255 247 / 96%);
+    color: #174f31;
+    box-shadow: 0 0.75rem 2rem rgb(14 40 25 / 20%);
+    transform: translateX(-50%);
+}
+
+.combat-notification--defeat {
+    border-color: #8a2f2f;
+    background: rgb(255 243 243 / 96%);
+    color: #6f2323;
+}
+
+.combat-notification__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.combat-notification__close {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.combat-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+}
+
+.combat-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at center, rgb(255 166 94 / 12%), transparent 55%),
+        rgb(10 9 12 / 54%);
+    backdrop-filter: blur(0.3rem);
+}
+
+.combat-modal__panel {
+    position: relative;
+    z-index: 1;
+    width: min(44rem, calc(100vw - 4rem));
+    max-height: calc(100vh - 4rem);
+    overflow: auto;
+}
+
+.side-zone {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.player-zone {
+    grid-area: player;
+}
+
+.party-zone {
+    grid-area: party;
+}
+
+.middle-zone {
+    grid-area: board;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.content-zone {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1rem;
+    overflow: auto;
+    color: #fff;
+}
+
+.content-zone:hover {
+    border: 2px solid var(--color-input-disabled-one);
+}
+
+.player-info {
+    display: flex;
+    flex-direction: column;
+
+    .avatar {
+        display: grid;
+        justify-items: center;
+    }
+}
+
+.countdown {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 5.5rem;
+    color: var(--color-text-one);
+}
+
+.countdown-critical {
+    color: #c62828;
+}
+
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    button {
+        width: 100%;
+    }
+
+    .debug-btn {
+        background: #c62828;
+        color: #fff;
+    }
+}
+
+.game-info,
+.player-info {
+    flex: 0 0 auto;
+}
+
+.chat-zone {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    color: var(--color-text-one);
+
+    label {
+        color: var(--color-input-two);
+    }
+}
+
+app-editor-grid {
+    display: block;
+    width: min(100%, calc(100vh - 2rem));
+    max-width: min(100%, calc(100vh - 2rem));
+    max-height: calc(100vh - 2rem);
+}
+
+.player-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    color: var(--color-text-one);
+}
+
+.player-row.abandoned {
+    text-decoration: line-through;
+    opacity: 0.95;
+}
+
+.player-row.active {
+    font-weight: 700;
+}
+
+@keyframes loading-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 1200px) {
+    .game-page {
+        grid-template-areas:
+            "board"
+            "player"
+            "party";
+        grid-template-columns: minmax(0, 1fr);
+        min-height: auto;
+    }
+
+    .debug-indicator {
+        position: sticky;
+        top: 0;
+        justify-self: end;
+    }
+
+    .combat-notification {
+        position: sticky;
+        left: auto;
+        width: 100%;
+        min-width: 0;
+        transform: none;
+    }
+
+    .combat-modal {
+        position: fixed;
+        padding: 1rem;
+    }
+
+    .combat-modal__panel {
+        width: min(100%, 42rem);
+        max-height: calc(100vh - 2rem);
+    }
+
+    .middle-zone {
+        min-height: min(75vh, 85vw);
+    }
+
+    app-editor-grid {
+        width: min(100%, 85vh);
+        max-width: min(100%, 85vh);
+        max-height: 85vh;
+    }
+}

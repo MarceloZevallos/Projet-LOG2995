@@ -36,7 +36,8 @@
     --color-text-one:#e0dec1;
     --color-text-two:#36537d;
     --color-text-three:#385e7d;
-    --color-text-incorect:#a91515;
+    
+    --color-text-incorrect:#a91515;
 
     --color-used-object-bg:rgba(105, 101, 98, 0.7);
 
@@ -187,7 +188,6 @@ select {
     border-radius: 15px;
     max-width: 85vw;
     justify-self: center;
-    
 }
 
 .content-zone:hover {
@@ -201,12 +201,13 @@ select {
     background-color: var(--color-sub-content-bg);
     padding: 0px;
     overflow-wrap: anywhere;
+    padding: 5px;
 }
 
 .sub-content-zone p, 
 .sub-content-zone label .sub-content-zone .attribute span::after {
     color: var(--color-text-one);
-    margin-left: 1vw;
+    margin: 0 1vw;
     font-size: clamp(0.75rem, 1vw, 1rem);
 }
 
@@ -216,21 +217,19 @@ select {
     font-size: clamp(0.85rem, 1.2vw, 1.1rem);
 }
 
-
-
-
 .game-presentation {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 3vh;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5vh;
+    align-items: stretch;
+    height: 100%;
 }
 
 .game-header{
     margin: 0px;
     display: flex;
     flex-direction: column;
-    gap: 1vh;
+    gap: 2vh;
     width: 100%;
     h3{
         align-self: center;
@@ -245,24 +244,75 @@ select {
 
 
 .games-list {
-    display: grid block;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 0 5vw;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+    gap: 2.5vh 2vw;
+    margin: 0 2vw;
+    align-items: stretch;
 }
 
 
 
 .game-presentation > .sub-content-zone{
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+    padding: 1vh 1vw;
+    row-gap: 0.6vh;
+    max-width: 300px;
+    width: 100%;
+    justify-self: center;
+    margin: 0 auto;
 }
 
 .game {
-    margin-bottom: 5vh;
-    padding-bottom: 3vh;
-    display: block;
-    padding: 2vh 2vw;
-    width: 25vw;;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5vh 1vw;
+    width: 100%;
+    height: 100%;
+    max-width: 300px;
+    justify-self: center;
+}
+
+.game-preview-image {
+    width: 15vw;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    height: auto;
+    border: 1.5px solid black;
+    align-self: center;
+}
+
+.information {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.information h4,
+.information p {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: manual;
+    line-height: 1.2;
+}
+
+.information h4 {
+    white-space: normal;
+}
+
+.game-buttons {
+    margin-top: auto;
+}
+
+.game-presentation .btn-create {
+    margin-top: auto;
+    align-self: center;
 }
 
 .tooltip {
@@ -302,3 +352,32 @@ select {
     }
 }
 
+.sub-content-zone.tooltip {
+    transform: translateY(5vh) translateX(-1vw);
+    width: 100%;
+}
+.chat {
+    grid-area: chat;
+    width: 100%;
+    max-width: 320px;
+    border: 1px solid rgba(0,0,0,0.12);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    background-image: linear-gradient(rgba(10,10,10,0.45), rgba(10,10,10,0.35)), url('./assets/backgrounds/lion.png');
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: cover;
+    position: relative;
+    color: #f7f6f3;
+    overflow: hidden;
+    height: 75vh; 
+}
+
+.chat::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.6);
+    pointer-events: none;
+}

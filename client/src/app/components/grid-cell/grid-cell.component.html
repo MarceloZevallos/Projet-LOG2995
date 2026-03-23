@@ -1,6 +1,9 @@
-<div class="container">
-    <img [src]="cell.path" class="tile" draggable="false" loading="lazy">
-    @if (cell.object) {
-    <img [src]="cell.objectPath" class="object" draggable="false" loading="lazy">
+<div class="container ">
+    <img [src]="cell.path" class="tile" draggable="false" loading="eager" decoding="sync">
+    @if(cell.isReachable){
+    <div class="reachable"></div>
+    }
+    @if ((cell.object || cell.isAvatar) && !(cell.isUnusedSpawnPoint)) {
+    <img [src]="cell.objectPath" class="object" draggable="false" loading="eager" decoding="sync">
     }
 </div>

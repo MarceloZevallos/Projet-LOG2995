@@ -1,0 +1,4 @@
+export const DUPLICATE_KEY = 11000;
+export const SAMPLE_GAME_LIST_INDEX = 999;
+export const TICK_INTERVAL_MS = 1000;
+export const GAME_ENDED_REDIRECT_DELAY_MS = 5000;

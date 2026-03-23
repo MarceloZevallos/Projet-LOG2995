@@ -87,12 +87,15 @@ describe('GameController', () => {
             expect(code).toEqual(HttpStatus.NOT_FOUND);
             return res;
         };
-        res.send = () => res;
+        res.json = (body) => {
+            expect(body.message).toBe('Not found');
+            return res;
+        };
 
         await controller.allGames(res);
     });
 
-    it('subjectCode() should return the subject code', async () => {
+    it('getGameById() should return the requested game', async () => {
         const fakeGame = new Game();
         gameService.getGame.resolves(fakeGame);
 
@@ -106,10 +109,10 @@ describe('GameController', () => {
             return res;
         };
 
-        await controller.subjectCode('', res);
+        await controller.getGameById('', res);
     });
 
-    it('subjectCode() should return NOT_FOUND when service unable to fetch the game', async () => {
+    it('getGameById() should return NOT_FOUND when service unable to fetch the game', async () => {
         gameService.getGame.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
 
         const res = {} as unknown as Response;
@@ -117,9 +120,12 @@ describe('GameController', () => {
             expect(code).toEqual(HttpStatus.NOT_FOUND);
             return res;
         };
-        res.send = () => res;
+        res.json = (body) => {
+            expect(body.message).toBe('Not found');
+            return res;
+        };
 
-        await controller.subjectCode('id', res);
+        await controller.getGameById('id', res);
     });
 
     it('addGame() should succeed if service able to add the game', async () => {
@@ -148,7 +154,10 @@ describe('GameController', () => {
             expect(code).toEqual(HttpStatus.NOT_FOUND);
             return res;
         };
-        res.send = () => res;
+        res.json = (body) => {
+            expect(body.message).toBe('Not found');
+            return res;
+        };
 
         await controller.addGame(makeCreateGameDto(), res);
     });
@@ -180,7 +189,10 @@ describe('GameController', () => {
             expect(code).toEqual(HttpStatus.NOT_FOUND);
             return res;
         };
-        res.send = () => res;
+        res.json = (body) => {
+            expect(body.message).toBe('Not found');
+            return res;
+        };
 
         await controller.modifyGame('id123', makeCreateGameDto(), res);
     });
@@ -206,7 +218,10 @@ describe('GameController', () => {
             expect(code).toEqual(HttpStatus.NOT_FOUND);
             return res;
         };
-        res.send = () => res;
+        res.json = (body) => {
+            expect(body.message).toBe('Not found');
+            return res;
+        };
 
         await controller.deleteGame('', res);
     });
@@ -236,8 +251,8 @@ describe('GameController', () => {
             return res;
         };
 
-        res.send = (payload) => {
-            expect(String(payload)).toContain('GAME_INVALID');
+        res.json = (body) => {
+            expect(body.message).toBe('GAME_INVALID');
             return res;
         };
 
@@ -253,7 +268,7 @@ describe('GameController', () => {
         jest.spyOn(gridVerifier, 'validateTerrainAccessibility').mockImplementation(() => ({
             ok: false,
             unreachableCount: 3,
-            sample: [{ r: 1, c: 2 }],
+            sample: [{ row: 1, col: 2 }],
         }));
 
         const res = {} as unknown as Response;

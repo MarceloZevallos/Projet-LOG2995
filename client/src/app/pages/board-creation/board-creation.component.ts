@@ -4,16 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatRadioModule } from '@angular/material/radio';
-import { Router } from '@angular/router';
-import { SizeKey } from '@app/classes/grid';
+import { GameMode, Size } from '@app/constants/board.constants';
 import { GAME_SIZES, type GameSize } from '@app/interfaces/game-config';
-import { BoardCreationService } from '@app/services/board-creation.service';
-import { BoardService } from '@app/services/board.service';
-import { EditBoardService } from '@app/services/edit-board.service';
-import { GameTransferService } from '@app/services/game/game-transfer/game-transfer.service';
-import { GameService } from '@app/services/game/game.service';
-import { GridService } from '@app/services/game/grid/grid.service';
-import { Game } from '@common/game';
+import { BoardCreationFacadeService } from '@app/services/board/board-creation-facade.service';
+
+interface BoardSizeOption {
+    size: Size;
+    info: GameSize;
+}
 
 @Component({
     selector: 'app-board-creation',
@@ -23,44 +21,26 @@ import { Game } from '@common/game';
     imports: [CommonModule, FormsModule, MatRadioModule, MatButtonModule, MatCardModule],
 })
 export class BoardCreationComponent {
-    selectedMode: 'classic' | 'ctf' = 'classic';
-    selectedSize: SizeKey = 'Small';
-    sizeKeys: SizeKey[] = ['Small', 'Medium', 'Large'];
-    gameSizes = GAME_SIZES;
+    private readonly boardCreationFacade = inject(BoardCreationFacadeService);
 
-    boardCreationService = inject(BoardCreationService);
-    boardService = inject(BoardService);
-    editService = inject(EditBoardService);
-    gridService = inject(GridService);
-    constructor(private router: Router, private gameTransferService: GameTransferService, private gameService: GameService) {}
+    selectedMode: GameMode = GameMode.Classic;
+    selectedSize: Size = Size.Small;
 
-    get selectedSizeInfo(): GameSize | null {
-        return this.gameSizes[this.selectedSize.toLowerCase()] || null;
+    readonly gameModeEnum = GameMode;
+    readonly sizeOptions: BoardSizeOption[] = [Size.Small, Size.Medium, Size.Large].map((size) => ({
+        size,
+        info: this.getSizeInfo(size),
+    }));
+
+    get selectedSizeInfo(): GameSize {
+        return this.getSizeInfo(this.selectedSize);
     }
 
     proceedToEditor(): void {
-        this.editService.resetId();
-        this.gridService.setConfig(this.selectedMode, this.selectedSize);
-        this.boardService.setConfig(this.selectedMode, this.selectedSize);
-        const game: Game | null = this.gameTransferService.getGame();
+        void this.boardCreationFacade.proceedToEditor(this.selectedMode, this.selectedSize);
+    }
 
-        if (game && game._id) {
-            const updateData = {
-                mode: this.selectedMode === 'classic' ? 1 : 2,
-                size: this.gameSizes[this.selectedSize.toLowerCase()].gridSize,
-            };
-
-            this.gameService.updateGame(game._id, updateData).subscribe({
-                next: () => {
-                    this.gameTransferService.clearGame();
-                    this.router.navigate(['/editor']);
-                },
-                error: () => {
-                    alert('Impossible de mettre à jour le jeu. Vérifie ta connexion et réessaie.');
-                },
-            });
-        } else {
-            this.router.navigate(['/editor']);
-        }
+    private getSizeInfo(size: Size): GameSize {
+        return GAME_SIZES[size.toLowerCase()];
     }
 }

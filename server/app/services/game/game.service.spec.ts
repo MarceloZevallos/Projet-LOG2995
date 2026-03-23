@@ -143,18 +143,6 @@ describe('GameServiceEndToEnd', () => {
         }));
     });
 
-    it('getGameName() should return game name', async () => {
-        const created = await gameModel.create(getFakeGame());
-        await gameModel.create(created);
-        const name = await service.getGameName(created._id);
-        expect(name).toEqual(created.name);
-    });
-
-    it('getGameByName() should fail if game does not exist', async () => {
-        const res = await service.getGameByName('does-not-exist');
-        expect(res).toBeNull();
-    });
-
     it('modifyGame() should modify the game', async () => {
         const created = await gameModel.create(getFakeGame());
 
@@ -174,13 +162,16 @@ describe('GameServiceEndToEnd', () => {
         await expect(service.modifyGame(created._id.toString(), makeUpdateGameDto({ name: 'X' }))).rejects.toBeTruthy();
     });
 
-    it('getGamesByTeacher() return game with the specified name', async () => {
-        const game = getFakeGame();
-        await gameModel.create(game);
+    it('modifyGame() should recreate a deleted game as a new document', async () => {
+        const created = await gameModel.create(getFakeGame());
+        await service.deleteGame(created._id.toString());
 
-        const found = await service.getGameByName(game.name);
+        const recreated = await service.modifyGame(created._id.toString(), makeUpdateGameDto({ name: 'Recreated Name' }));
+        const deletedVersion = await gameModel.findById(created._id);
 
-        expect(found).toEqual(expect.objectContaining({ name: game.name }));
+        expect(recreated._id?.toString()).not.toBe(created._id.toString());
+        expect(recreated.name).toBe('Recreated Name');
+        expect(deletedVersion?.deletedAt).toBeDefined();
     });
 
     it('deleteGame() should soft delete the game', async () => {

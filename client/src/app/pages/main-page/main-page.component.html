@@ -1,25 +1,46 @@
 <div class="container justified">
+    @if (isAnimationPopupOpen) {
+    <div class="animation-popup" (click)="closeAnimationPopup()">
+        <div class="animation-popup__backdrop"></div>
+        <div class="animation-popup__panel content-zone" (click)="$event.stopPropagation()">
+            <div class="animation-popup__header">
+                <h2>Animation Preview</h2>
+                <button type="button" class="button animation-popup__close" (click)="closeAnimationPopup()">Close</button>
+            </div>
+            <div class="animation-popup__grid">
+                @for (animation of animationPreviews; track animation.path) {
+                <div class="animation-card">
+                    <h3>{{ animation.label }}</h3>
+                    <div class="animation-card__preview">
+                        <canvas #previewCanvas class="animation-card__canvas"></canvas>
+                        <video #previewVideo class="animation-card__source" autoplay loop muted playsinline preload="auto">
+                        <source [src]="animation.path" type="video/webm">
+                        </video>
+                    </div>
+                    <p>Green screen removed in real time.</p>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+
     <h1 class="header-item">{{ title }} <img src="assets/logo/logo.png" alt="Logo Projet" /></h1>
 
     <section id="server-message" class="justified">
         <div class="justified">
-
-            <button class="button" routerLink="/game" disabled>Joindre une partie</button>
-            <button class="button" routerLink="/game-creation">Créer une partie</button>
-            <button class="button" routerLink="/administrator">Administrer les jeux</button>
-
-
+            <button class="button" [routerLink]="routeLinks.joinGame">Joindre une partie</button>
+            <button class="button" [routerLink]="routeLinks.gameCreation">Creer une partie</button>
+            <button class="button" [routerLink]="routeLinks.administrator">Administrer les jeux</button>
+            <button type="button" class="button" (click)="openAnimationPopup()">Tester les animations</button>
         </div>
-
     </section>
 
-
-
     <footer class="footer-item">
-        <h4 class="team-name"><br>Équipe 104</h4>
+        <h4 class="team-name"><br>Equipe 104</h4>
         <p class="team-members content-zone">
             <span>Marcelo Zevallos</span>, <span>Olivier Desroches</span>, <span>Jonas Mottais </span>,
-            <span>Léonard Nadeau</span>, <span>Reginald Rancy</span>, <span>Wael Cherkaoui</span>
+            <span>Leonard Nadeau</span>, <span>Reginald Rancy</span>, <span>Wael Cherkaoui</span>
         </p>
     </footer>
 </div>

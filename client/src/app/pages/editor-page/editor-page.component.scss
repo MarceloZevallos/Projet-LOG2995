@@ -1,24 +1,53 @@
-.grid-container{
-    display: grid;
-    grid-template-columns: 1fr 2fr 1fr;
-    align-items: center;
-    justify-content: center;
-    height: 60vh;
-    width: 100%;
-    gap: 2vw;
-    padding: 0 2vw;
+:host {
+    display: block;
+    height: 100dvh;
 }
 
-h1{
-    font-size: 5vh;
+.main-container {
+    height: 100dvh;
+    padding: 1.25vh 1.5vw;
+    overflow: hidden;
+}
+
+.editor-shell {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.9fr) minmax(24rem, 1.3fr) minmax(16rem, 0.85fr);
+    grid-template-areas:
+        ". title ."
+        "form board selectors"
+        ". actions .";
+    grid-template-rows: auto auto auto;
+    align-items: stretch;
+    align-content: start;
+    justify-content: center;
+    gap: 1.25vh 1.5vw;
+}
+
+.page-title {
+    grid-area: title;
+    margin: 0;
+    font-size: clamp(2rem, 4.2vh, 3.8rem);
 }
 
 .input-container {
-    padding: 2vh 3vw;
+    grid-area: form;
+    height: auto;
+    min-height: 0;
+    padding: 1.5vh 1.5vw;
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
     gap: 2vh;
-    width: 100%
+    width: 100%;
+    max-width: 22rem;
+    justify-self: end;
+}
+
+.form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25vh;
 }
 
 .name-container,
@@ -26,20 +55,160 @@ h1{
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 0.6vh;
 }
 
+.name-container h3,
+.description-container h3 {
+    margin: 0;
+}
 
+.name-input,
+.description-input {
+    width: min(100%, 20rem);
+}
 
-.main-container {
-    aspect-ratio: 16/9;
-    padding: 2vh 2vw;
-    width: 100vw;
-    height: 100vh;
+.description-input {
+    min-height: clamp(6.5rem, 15dvh, 10rem);
+}
+
+.side-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.side-actions button {
+    flex: 1 1 12rem;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+}
+
+.validation-board {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+}
+
+.validation-board h4 {
+    margin: 0 0 0.4rem;
+}
+
+.validation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.validation-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.55rem;
+    align-items: start;
+}
+
+.validation-item p {
+    margin: 0;
+    line-height: 1.22;
+    font-size: 0.9em;
+}
+
+.validation-status {
+    font-weight: 700;
+    min-width: 2.35rem;
+}
+
+.validation-item-valid {
+    color: #82d88a;
+}
+
+.validation-item-invalid {
+    color: #ff8a8a;
+}
+
+.middle-column {
+    grid-area: board;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    width: min(100%, 68dvh);
+    justify-self: center;
+}
+
+.middle-column app-editor-grid {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 .selectors-container {
+    grid-area: selectors;
     display: flex;
     flex-direction: column;
-    gap: 5vh;
+    gap: 2vh;
+    width: 100%;
+    max-width: 22rem;
+    min-height: 0;
+    height: auto;
+    justify-content: flex-start;
+    justify-self: start;
 }
 
+.selectors-container app-editor-selector {
+    display: block;
+}
+
+.bottom-buttons {
+    grid-area: actions;
+    display: flex;
+    justify-content: center;
+}
+
+.bottom-buttons button {
+    width: min(100%, 20rem);
+    max-width: none;
+}
+
+.loading-shell {
+    min-height: calc(100vh - 4vh);
+    display: grid;
+    place-items: center;
+}
+
+.loading-panel {
+    padding: 2rem;
+}
+
+@media (max-width: 1200px) {
+    :host,
+    .main-container {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
+    .editor-shell {
+        height: auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "title"
+            "form"
+            "board"
+            "selectors"
+            "actions";
+        grid-template-rows: auto;
+    }
+
+    .middle-column,
+    .selectors-container,
+    .input-container,
+    .bottom-buttons {
+        width: 100%;
+        max-width: none;
+        height: auto;
+        justify-self: stretch;
+    }
+}

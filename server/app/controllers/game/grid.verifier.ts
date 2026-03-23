@@ -8,31 +8,62 @@ enum TileType {
     Water = 3,
 }
 
-type Coord = {
-    r: number;
-    c: number;
-};
+interface Coord {
+    row: number;
+    col: number;
+}
 
-type BfsContext = {
+interface BfsContext {
     grid: number[][];
     visited: boolean[][];
     queue: Coord[];
-    rows: number;
-    cols: number;
-};
+    rowCount: number;
+    columnCount: number;
+}
 
-type InvalidReason = { code: string; detail?: string };
-type SpawnPoint = { row: number; col: number };
-type GameObjects = { spawn: SpawnPoint[] };
+interface InvalidReason {
+    code: string;
+    detail?: string;
+}
+
+interface SpawnPoint {
+    row: number;
+    col: number;
+}
+
+interface GameObjects {
+    spawn: SpawnPoint[];
+}
+
+interface GridDimensions {
+    rowCount: number;
+    columnCount: number;
+}
+
+interface UnreachableSummary {
+    unreachableCount: number;
+    sample?: Coord[];
+}
+
+interface TerrainCoverageResult {
+    ok: boolean;
+    coverage: number;
+}
+
+interface TerrainAccessibilityResult {
+    ok: boolean;
+    unreachableCount: number;
+    sample?: Coord[];
+}
 
 const SAMPLE_LIMIT = 5;
 const MIN_TERRAIN_RATIO = 0.5;
 const PERCENT_SCALE = 100;
 const DIRECTIONS: Coord[] = [
-    { r: -1, c: 0 },
-    { r: 1, c: 0 },
-    { r: 0, c: -1 },
-    { r: 0, c: 1 },
+    { row: -1, col: 0 },
+    { row: 1, col: 0 },
+    { row: 0, col: -1 },
+    { row: 0, col: 1 },
 ];
 const WALK_DIRECTIONS: [number, number][] = [
     [1, 0],
@@ -45,23 +76,23 @@ function isTerrain(tile: number): boolean {
     return tile !== TileType.Wall;
 }
 
-function getGridDimensions(grid: number[][]): { rows: number; cols: number } {
-    const rows = grid.length;
-    const cols = rows > 0 ? grid[0].length : 0;
-    return { rows, cols };
+function getGridDimensions(grid: number[][]): GridDimensions {
+    const rowCount = grid.length;
+    const columnCount = rowCount > 0 ? grid[0].length : 0;
+    return { rowCount, columnCount };
 }
 
-function findFirstTerrain(grid: number[][], rows: number, cols: number): Coord | null {
-    for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-            if (isTerrain(grid[r][c])) return { r, c };
+function findFirstTerrain(grid: number[][], rowCount: number, columnCount: number): Coord | null {
+    for (let row = 0; row < rowCount; row++) {
+        for (let col = 0; col < columnCount; col++) {
+            if (isTerrain(grid[row][col])) return { row, col };
         }
     }
     return null;
 }
 
-function initVisited(rows: number, cols: number): boolean[][] {
-    return Array.from({ length: rows }, () => new Array(cols).fill(false));
+function initVisited(rowCount: number, columnCount: number): boolean[][] {
+    return Array.from({ length: rowCount }, () => new Array(columnCount).fill(false));
 }
 
 function isInBounds(size: number, row: number, col: number): boolean {
@@ -73,7 +104,7 @@ function isWall(grid: number[][], row: number, col: number): boolean {
 }
 
 function findValidSpawn(spawnPoints: SpawnPoint[], size: number): SpawnPoint | null {
-    return spawnPoints.find((sp) => isInBounds(size, sp.row, sp.col)) ?? null;
+    return spawnPoints.find((spawnPoint) => isInBounds(size, spawnPoint.row, spawnPoint.col)) ?? null;
 }
 
 function bfsWalkable(grid: number[][], start: SpawnPoint, size: number): boolean[][] {
@@ -81,88 +112,88 @@ function bfsWalkable(grid: number[][], start: SpawnPoint, size: number): boolean
     const queue: [number, number][] = [[start.row, start.col]];
     visited[start.row][start.col] = true;
 
-    for (const [r, c] of queue) {
+    for (const [row, col] of queue) {
         for (const [dr, dc] of WALK_DIRECTIONS) {
-            const nr = r + dr;
-            const nc = c + dc;
-            if (!isInBounds(size, nr, nc)) continue;
-            if (visited[nr][nc]) continue;
-            if (isWall(grid, nr, nc)) continue;
-            visited[nr][nc] = true;
-            queue.push([nr, nc]);
+            const nextRow = row + dr;
+            const nextCol = col + dc;
+            if (!isInBounds(size, nextRow, nextCol)) continue;
+            if (visited[nextRow][nextCol]) continue;
+            if (isWall(grid, nextRow, nextCol)) continue;
+            visited[nextRow][nextCol] = true;
+            queue.push([nextRow, nextCol]);
         }
     }
 
     return visited;
 }
 
-function collectUnreachable(grid: number[][], visited: boolean[][], rows: number, cols: number): { unreachableCount: number; sample?: Coord[] } {
+function collectUnreachable(grid: number[][], visited: boolean[][], rowCount: number, columnCount: number): UnreachableSummary {
     let unreachableCount = 0;
-    const sample: Coord[] = [];
+    const sampleCoordinates: Coord[] = [];
 
-    for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-            if (!isTerrain(grid[r][c]) || visited[r][c]) continue;
+    for (let row = 0; row < rowCount; row++) {
+        for (let col = 0; col < columnCount; col++) {
+            if (!isTerrain(grid[row][col]) || visited[row][col]) continue;
             unreachableCount++;
-            if (sample.length < SAMPLE_LIMIT) sample.push({ r, c });
+            if (sampleCoordinates.length < SAMPLE_LIMIT) sampleCoordinates.push({ row, col });
         }
     }
 
-    return { unreachableCount, sample: sample.length ? sample : undefined };
+    return { unreachableCount, sample: sampleCoordinates.length ? sampleCoordinates : undefined };
 }
 
-function visitPath(ctx: BfsContext, directions: Coord[]): void {
-    const { grid, visited, queue, rows, cols } = ctx;
+function visitPath(bfsContext: BfsContext, directions: Coord[]): void {
+    const { grid, visited, queue, rowCount, columnCount } = bfsContext;
     while (queue.length > 0) {
         const current = queue.shift();
         if (!current) continue;
 
         for (const dir of directions) {
-            const neighborR = current.r + dir.r;
-            const neighborC = current.c + dir.c;
+            const neighborRow = current.row + dir.row;
+            const neighborCol = current.col + dir.col;
 
-            if (neighborR < 0 || neighborR >= rows || neighborC < 0 || neighborC >= cols) continue;
-            if (visited[neighborR][neighborC]) continue;
-            if (!isTerrain(grid[neighborR][neighborC])) continue;
+            if (neighborRow < 0 || neighborRow >= rowCount || neighborCol < 0 || neighborCol >= columnCount) continue;
+            if (visited[neighborRow][neighborCol]) continue;
+            if (!isTerrain(grid[neighborRow][neighborCol])) continue;
 
-            visited[neighborR][neighborC] = true;
-            queue.push({ r: neighborR, c: neighborC });
+            visited[neighborRow][neighborCol] = true;
+            queue.push({ row: neighborRow, col: neighborCol });
         }
     }
 }
 
-export function validateTerrainCoverage(grid: number[][]): { ok: boolean; coverage: number } {
-    const { rows, cols } = getGridDimensions(grid);
-    const total = rows * cols;
+export function validateTerrainCoverage(grid: number[][]): TerrainCoverageResult {
+    const { rowCount, columnCount } = getGridDimensions(grid);
+    const totalTileCount = rowCount * columnCount;
 
-    if (total === 0) return { ok: false, coverage: 0 };
+    if (totalTileCount === 0) return { ok: false, coverage: 0 };
 
     let terrainCount = 0;
-    for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-            if (isTerrain(grid[r][c])) terrainCount++;
+    for (let row = 0; row < rowCount; row++) {
+        for (let col = 0; col < columnCount; col++) {
+            if (isTerrain(grid[row][col])) terrainCount++;
         }
     }
 
-    const coverage = terrainCount / total;
+    const coverage = terrainCount / totalTileCount;
     return { ok: coverage > MIN_TERRAIN_RATIO, coverage };
 }
 
-export function validateTerrainAccessibility(grid: number[][]): { ok: boolean; unreachableCount: number; sample?: Coord[] } {
-    const { rows, cols } = getGridDimensions(grid);
+export function validateTerrainAccessibility(grid: number[][]): TerrainAccessibilityResult {
+    const { rowCount, columnCount } = getGridDimensions(grid);
 
-    if (rows === 0 || cols === 0) return { ok: false, unreachableCount: 0 };
+    if (rowCount === 0 || columnCount === 0) return { ok: false, unreachableCount: 0 };
 
-    const start = findFirstTerrain(grid, rows, cols);
+    const start = findFirstTerrain(grid, rowCount, columnCount);
     if (!start) return { ok: false, unreachableCount: 0 };
 
-    const visited = initVisited(rows, cols);
+    const visited = initVisited(rowCount, columnCount);
     const queue: Coord[] = [start];
-    visited[start.r][start.c] = true;
+    visited[start.row][start.col] = true;
 
-    visitPath({ grid, visited, queue, rows, cols }, DIRECTIONS);
+    visitPath({ grid, visited, queue, rowCount, columnCount }, DIRECTIONS);
 
-    const { unreachableCount, sample } = collectUnreachable(grid, visited, rows, cols);
+    const { unreachableCount, sample } = collectUnreachable(grid, visited, rowCount, columnCount);
     return { ok: unreachableCount === 0, unreachableCount, sample };
 }
 
@@ -179,46 +210,46 @@ export class GridVerifier {
     }
 
     private verifyTerrainCoverage(grid: number[][]): InvalidReason[] {
-        const total = grid.length * grid[0].length;
-        if (!total) return [{ code: 'grid_invalid', detail: 'empty grid' }];
+        const totalTileCount = grid.length * grid[0].length;
+        if (!totalTileCount) return [{ code: 'grid_invalid', detail: 'empty grid' }];
 
-        const terrainCount = grid.flat().filter((v) => isTerrain(v)).length;
-        const ratio = terrainCount / total;
+        const terrainCount = grid.flat().filter((tileValue) => isTerrain(tileValue)).length;
+        const terrainCoverageRatio = terrainCount / totalTileCount;
 
-        if (ratio < MIN_TERRAIN_RATIO) {
-            return [{ code: 'grid_terrain_coverage', detail: `terrain=${Math.round(ratio * PERCENT_SCALE)}% (<50%)` }];
+        if (terrainCoverageRatio < MIN_TERRAIN_RATIO) {
+            return [{ code: 'grid_terrain_coverage', detail: `terrain=${Math.round(terrainCoverageRatio * PERCENT_SCALE)}% (<50%)` }];
         }
 
         return [];
     }
 
     private verifySpawns(grid: number[][], spawnPoints: SpawnPoint[]): InvalidReason[] {
-        const number = spawnPoints.length;
+        const spawnCount = spawnPoints.length;
         const limits = getSpawnLimitsByGridSize(grid.length);
-        const min = limits.min;
-        const max = limits.max;
+        const minSpawnCount = limits.min;
+        const maxSpawnCount = limits.max;
 
-        const size = grid.length;
-        const seen = new Set<string>();
+        const gridSize = grid.length;
+        const seenSpawnPositions = new Set<string>();
 
         const countReasons =
-            number < min || number > max
-                ? [{ code: 'spawn_count', detail: `got=${number}, expected=[${min}..${max}]` }]
+            spawnCount < minSpawnCount || spawnCount > maxSpawnCount
+                ? [{ code: 'spawn_count', detail: `got=${spawnCount}, expected=[${minSpawnCount}..${maxSpawnCount}]` }]
                 : [];
 
         let reasons = [...countReasons];
 
-        for (const sp of spawnPoints) {
-            const outOfBounds = !isInBounds(size, sp.row, sp.col);
-            const key = `${sp.row},${sp.col}`;
-            const isDuplicate = seen.has(key);
-            if (!isDuplicate) seen.add(key);
-            const onWall = !outOfBounds && isWall(grid, sp.row, sp.col);
+        for (const spawnPoint of spawnPoints) {
+            const outOfBounds = !isInBounds(gridSize, spawnPoint.row, spawnPoint.col);
+            const spawnPositionKey = `${spawnPoint.row},${spawnPoint.col}`;
+            const isDuplicate = seenSpawnPositions.has(spawnPositionKey);
+            if (!isDuplicate) seenSpawnPositions.add(spawnPositionKey);
+            const onWall = !outOfBounds && isWall(grid, spawnPoint.row, spawnPoint.col);
 
             const spawnIssues = [
-                ...(outOfBounds ? [{ code: 'spawn_out_of_bounds', detail: `row=${sp.row}, col=${sp.col}` }] : []),
-                ...(isDuplicate ? [{ code: 'spawn_out_of_bounds', detail: `row=${sp.row}` }] : []),
-                ...(onWall ? [{ code: 'spawn_on_wall', detail: key }] : []),
+                ...(outOfBounds ? [{ code: 'spawn_out_of_bounds', detail: `row=${spawnPoint.row}, col=${spawnPoint.col}` }] : []),
+                ...(isDuplicate ? [{ code: 'spawn_out_of_bounds', detail: `row=${spawnPoint.row}` }] : []),
+                ...(onWall ? [{ code: 'spawn_on_wall', detail: spawnPositionKey }] : []),
             ];
 
             if (spawnIssues.length) reasons = reasons.concat(spawnIssues);
@@ -231,25 +262,25 @@ export class GridVerifier {
     private verifyAccessibility(grid: number[][], spawnPoints: SpawnPoint[]): InvalidReason[] {
         if (spawnPoints.length === 0) return [];
 
-        const size = grid.length;
-        const walkable = (r: number, c: number) => !isWall(grid, r, c);
+        const gridSize = grid.length;
+        const walkable = (row: number, col: number) => !isWall(grid, row, col);
 
-        const start = findValidSpawn(spawnPoints, size);
-        if (!start) return [];
+        const startingSpawnPoint = findValidSpawn(spawnPoints, gridSize);
+        if (!startingSpawnPoint) return [];
 
-        if (!walkable(start.row, start.col)) {
+        if (!walkable(startingSpawnPoint.row, startingSpawnPoint.col)) {
             return [{ code: 'grid_not_accessible', detail: 'start spawn is not walkable' }];
         }
 
-        const visited = bfsWalkable(grid, start, size);
-        return this.verifyGridAccessibility(size, walkable, visited);
+        const visited = bfsWalkable(grid, startingSpawnPoint, gridSize);
+        return this.verifyGridAccessibility(gridSize, walkable, visited);
     }
 
-    private verifyGridAccessibility(size: number, walkable: (r: number, c: number) => boolean, visited: boolean[][]): InvalidReason[] {
+    private verifyGridAccessibility(size: number, walkable: (row: number, col: number) => boolean, visited: boolean[][]): InvalidReason[] {
         let unreachable = 0;
-        for (let r = 0; r < size; r++) {
-            for (let c = 0; c < size; c++) {
-                if (walkable(r, c) && !visited[r][c]) unreachable++;
+        for (let row = 0; row < size; row++) {
+            for (let col = 0; col < size; col++) {
+                if (walkable(row, col) && !visited[row][col]) unreachable++;
             }
         }
 

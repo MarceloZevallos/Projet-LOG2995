@@ -12,8 +12,8 @@ export const MAX_NAME_LENGTH = 32;
 export const MIN_NAME_LENGTH = 2;
 
 export enum BonusOption {
-    HEALTH = 'health',
-    SPEED = 'speed',
+    Health = 'health',
+    Speed = 'speed',
 }
 
 export enum DiceOption {
@@ -22,6 +22,6 @@ export enum DiceOption {
 }
 
 export enum DiceType {
-    ATTACK = 'attackDice',
-    DEFENSE = 'defenseDice',
+    Attack = 'attackDice',
+    Defense = 'defenseDice',
 }

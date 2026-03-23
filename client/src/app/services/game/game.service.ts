@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Game } from '@common/game';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -10,10 +10,8 @@ import { environment } from 'src/environments/environment';
 })
 
 export class GameService {
+    private readonly http = inject(HttpClient);
     private readonly baseUrl: string = environment.serverUrl;
-
-    constructor(private readonly http: HttpClient,
-    ) {}
 
     getAllGames(): Observable<Game[]> {
         return this.http.get<Game[]>(`${this.baseUrl}/games`);

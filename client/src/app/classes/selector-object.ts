@@ -1,9 +1,9 @@
-import { SelectorItem } from '@app/interfaces/selector-item';
 import { TERRAIN } from '@app/constants/board.constants';
+import { SPAWN } from '@app/interfaces/board-payload';
+import { SelectorItem } from '@app/interfaces/selector-item';
+import { getSpawnLimitsByGridSize } from '@app/services/board/spawn-limits';
 import { Cell } from './cell';
 import { SIZES, SizeKey } from './grid';
-import { SPAWN } from '@app/interfaces/board-payload';
-import { getSpawnLimitsByGridSize } from '@app/services/spawn-limits';
 
 export class SelectorObject implements SelectorItem {
     path: string;
@@ -36,9 +36,5 @@ export class SelectorObject implements SelectorItem {
             cell.updateObject(this);
             this.placedAmount++;
         }
-    }
-
-    reset(): void {
-        this.placedAmount = 0;
     }
 }
