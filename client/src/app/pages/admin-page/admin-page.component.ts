@@ -1,74 +1,71 @@
 import { CommonModule } from '@angular/common';
-import { HttpStatusCode } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { Component, DestroyRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { AdminSocketService } from '@app/services/admin-socket.service';
-import { EditBoardService } from '@app/services/edit-board.service';
+import { ModeId } from '@app/constants/board.constants';
+import { APP_ROUTE_LINKS } from '@app/constants/navigation.constants';
+import { ToastComponent } from '@app/components/toast/toast.component';
+import { SizeLabelPipe } from '@app/pipes/size-label.pipe';
+import { EditBoardService } from '@app/services/board/edit-board.service';
 import { GameService } from '@app/services/game/game.service';
-import { GridUtilsService } from '@app/services/game/grid/grid-utils.service';
-import { getSizeLabel } from '@app/utils';
+import { AdminSocketService } from '@app/services/socket/admin-socket.service';
+import { NotificationService } from '@app/services/utils/notification.service';
 import { Game } from '@common/game';
-import { Subscription } from 'rxjs';
-
 
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, SizeLabelPipe, ToastComponent],
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
+    private readonly destroyRef = inject(DestroyRef);
     private readonly gameService = inject(GameService);
     private readonly router = inject(Router);
     private readonly adminSocketService = inject(AdminSocketService);
-    private readonly gridUtilsService = inject(GridUtilsService);
-    editService = inject(EditBoardService);
+    private readonly editService = inject(EditBoardService);
+    private readonly notificationService = inject(NotificationService);
 
-    gameList = signal<Game[]>([]);
-    length = signal<number>(0);
-    private gamesUpdatedSubscription?: Subscription;
-
-    readonly getSizeLabel = getSizeLabel;
+    readonly modeId = ModeId;
+    readonly gameList = signal<Game[]>([]);
+    readonly length = signal<number>(0);
+    readonly pendingDeletionKey = signal<string | null>(null);
 
     ngOnInit(): void {
         this.loadGames();
-        this.gamesUpdatedSubscription = this.adminSocketService.onGamesUpdated().subscribe(() => this.loadGames());
+        this.adminSocketService
+            .onGamesUpdated()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.loadGames());
     }
 
     ngOnDestroy(): void {
-        if (this.gamesUpdatedSubscription) {
-            this.gamesUpdatedSubscription.unsubscribe();
-        }
         this.adminSocketService.disconnect();
     }
 
-    loadGames(): void {
-        this.gameService.getAllGames().subscribe({
-            next: (games) => {
+    private loadGames(): void {
+        this.gameService.getAllGames().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: (games: Game[]) => {
                 this.gameList.set(games || []);
                 this.length.set(games?.length || 0);
             },
             error: () => {
-                alert('Impossible de charger la liste des jeux.');
+                this.notificationService.showError('Impossible de charger la liste des jeux.');
             },
         });
     }
 
-    createGrid(game: Game): number[] {
-        return this.gridUtilsService.createGrid(game);
-    }
-
     enterEditionMode(_id: string | undefined): void {
         if (_id) this.editService.boardId = _id;
-        this.router.navigate([`/editor`]);
+        void this.router.navigate([APP_ROUTE_LINKS.editor]);
     }
 
     changeVisibility(game: Game): void {
-        this.gameService.changeVisibility(game).subscribe({
-            next: (updatedGame) => {
+        this.gameService.changeVisibility(game).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: (updatedGame: Game) => {
                 if (updatedGame) {
-                    game.isHidden = updatedGame.isHidden;
                     const updatedList = this.gameList().map((g) =>
                         g._id === game._id ? { ...g, isHidden: updatedGame.isHidden } : g,
                     );
@@ -76,40 +73,55 @@ export class AdminPageComponent implements OnInit, OnDestroy {
                 }
             },
             error: () => {
-                alert('Impossible de modifier la visibilite du jeu. Verifie ta connexion et reessaie.');
+                this.notificationService.showError('Impossible de modifier la visibilité du jeu. Vérifie ta connexion et réessaie.');
             },
         });
     }
 
     deleteGame(game: Game): void {
-        const confirmation = confirm('Etes-vous sur de vouloir supprimer le jeu "' + game.name + '" ?');
-        if (!confirmation) return;
+        this.pendingDeletionKey.set(null);
 
-        this.gameService.deleteGame(game).subscribe({
+        this.gameService.deleteGame(game).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: () => {
-                const updatedList = this.gameList().filter((g) => g._id !== game._id);
+                const updatedList = this.gameList().filter((currentGame) => currentGame._id !== game._id);
                 this.gameList.set(updatedList);
                 this.length.set(updatedList.length);
             },
-            error: (error) => {
+            error: (error: HttpErrorResponse) => {
                 if (error?.status === HttpStatusCode.NotFound) {
-                    alert('Jeu introuvable. Rafraichis la liste et reessaie.');
+                    this.notificationService.showError('Jeu introuvable. Rafraîchis la liste et réessaie.');
                     return;
                 }
                 if (error?.status === HttpStatusCode.Conflict) {
-                    alert("Suppression impossible: le jeu est en cours d'utilisation.");
+                    this.notificationService.showError("Suppression impossible: le jeu est en cours d'utilisation.");
                     return;
                 }
-                alert('Impossible de supprimer le jeu. Verifie ta connexion et reessaie.');
+                this.notificationService.showError('Impossible de supprimer le jeu. Vérifie ta connexion et réessaie.');
             },
         });
     }
 
+    requestDeleteGame(game: Game): void {
+        this.pendingDeletionKey.set(this.getDeletionKey(game));
+    }
+
+    cancelDeleteGame(): void {
+        this.pendingDeletionKey.set(null);
+    }
+
+    isDeleteConfirmationOpen(game: Game): boolean {
+        return this.pendingDeletionKey() === this.getDeletionKey(game);
+    }
+
     openCreateGameForm(): void {
-        this.router.navigate(['/board-creation']);
+        void this.router.navigate([APP_ROUTE_LINKS.boardCreation]);
     }
 
     goToHome(): void {
-        this.router.navigate(['/home']);
+        void this.router.navigate([APP_ROUTE_LINKS.home]);
+    }
+
+    private getDeletionKey(game: Game): string {
+        return game._id ?? `${game.name}-${game.listIndex}`;
     }
 }

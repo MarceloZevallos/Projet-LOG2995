@@ -1,33 +1,37 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Cell } from '@app/classes/cell';
 import { Grid } from '@app/classes/grid';
+import { GameMode, Size } from '@app/constants/board.constants';
 import { Board } from '@app/interfaces/board';
 import { SelectorItem } from '@app/interfaces/selector-item';
-import { BoardService } from '@app/services/board.service';
-import { EditBoardService } from '@app/services/edit-board.service';
-import { GameService } from '@app/services/game/game.service';
-import { SelectorService } from '@app/services/selector.service';
-import { Game } from '@common/game';
-import { of, throwError } from 'rxjs';
+import { BoardValidationService } from '@app/services/board/board-validation.service';
+import { EditorLoaderService } from '@app/services/editor/editor-loader.service';
+import { EditorMouseService } from '@app/services/editor/editor-mouse.service';
+import { EditorSaveService, SaveResult } from '@app/services/editor/editor-save.service';
+import { SelectorService } from '@app/services/editor/selector.service';
+import { NotificationService } from '@app/services/utils/notification.service';
+import { Subject } from 'rxjs';
 import { EditorPageComponent } from './editor-page.component';
 
 describe('EditorPageComponent', () => {
   let component: EditorPageComponent;
   let fixture: ComponentFixture<EditorPageComponent>;
-  let boardServiceSpy: jasmine.SpyObj<BoardService>;
+  let boardValidationServiceSpy: jasmine.SpyObj<BoardValidationService>;
   let selectorServiceSpy: jasmine.SpyObj<SelectorService>;
-  let editServiceSpy: jasmine.SpyObj<EditBoardService>;
-  let gameServiceSpy: jasmine.SpyObj<GameService>;
-  let openDialogSpy: jasmine.Spy;
+  let loaderServiceSpy: jasmine.SpyObj<EditorLoaderService>;
+  let mouseServiceSpy: jasmine.SpyObj<EditorMouseService>;
+  let saveServiceSpy: jasmine.SpyObj<EditorSaveService>;
+  let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
+  let saveResultSubject: Subject<SaveResult>;
 
   const makeBoard = (name = '', description = ''): Board => ({
     name,
     description,
-    size: 'Small',
-    mode: 'classic',
-    grid: new Grid('Small'),
+    size: Size.Small,
+    mode: GameMode.Classic,
+    grid: new Grid(Size.Small),
   });
 
   const setValidForm = () => {
@@ -38,7 +42,7 @@ describe('EditorPageComponent', () => {
   };
 
   const makeSelectorItem = (): SelectorItem => ({
-    path: '/assets/tiles/base.png',
+    path: 'assets/tiles/base.png',
     texture: 'base',
     textureDisplay: 'Base',
     description: 'Base',
@@ -46,77 +50,70 @@ describe('EditorPageComponent', () => {
     apply: jasmine.createSpy('apply'),
   });
 
+  const initializeComponent = async (board = makeBoard(), boardId?: string) => {
+    loaderServiceSpy.getEditBoardId.and.returnValue(boardId);
+    loaderServiceSpy.loadBoard.and.resolveTo({ board });
+    component.ngOnInit();
+    await fixture.whenStable();
+  };
+
   beforeEach(async () => {
-    boardServiceSpy = jasmine.createSpyObj<BoardService>(
-      'BoardService',
-      ['createBoard', 'setConfig', 'getCellLine', 'validateBoard', 'boardToPayload'],
-      { config: { size: 'Small', mode: 'classic' } },
-    );
+    saveResultSubject = new Subject<SaveResult>();
+
+    boardValidationServiceSpy = jasmine.createSpyObj<BoardValidationService>('BoardValidationService', ['validateBoard']);
     selectorServiceSpy = jasmine.createSpyObj<SelectorService>(
       'SelectorService',
       ['initItems', 'initItemsEdit', 'deactivateItems', 'getActiveItem', 'isTile'],
-      { tiles: [], objects: [] },
+      {
+        tiles: [],
+        objects: [],
+      },
     );
-    editServiceSpy = jasmine.createSpyObj<EditBoardService>('EditBoardService', ['getBoard']);
-    gameServiceSpy = jasmine.createSpyObj<GameService>('GameService', ['createGame', 'updateGame']);
+    loaderServiceSpy = jasmine.createSpyObj<EditorLoaderService>('EditorLoaderService', ['getEditBoardId', 'loadBoard', 'resetBoard']);
+    mouseServiceSpy = jasmine.createSpyObj<EditorMouseService>(
+      'EditorMouseService',
+      ['resetMouseState', 'resetAllState', 'handleShiftDown', 'handleShiftUp', 'handleCellClick', 'handleCellMouseEnter'],
+      { lastCellHovered: null },
+    );
+    saveServiceSpy = jasmine.createSpyObj<EditorSaveService>('EditorSaveService', ['saveBoard'], {
+      saveResult$: saveResultSubject.asObservable(),
+    });
+    notificationServiceSpy = jasmine.createSpyObj<NotificationService>('NotificationService', ['showSuccess', 'showError', 'remove'], {
+      notifications: signal([]),
+    });
 
-    boardServiceSpy.createBoard.and.returnValue(makeBoard());
-    boardServiceSpy.getCellLine.and.callFake((_grid, _last, current) => [current]);
-    boardServiceSpy.validateBoard.and.returnValue({ isValid: true, message: '' });
-    boardServiceSpy.boardToPayload.and.returnValue({} as never);
+    boardValidationServiceSpy.validateBoard.and.returnValue({ isValid: true, message: '', checks: [] });
+    loaderServiceSpy.loadBoard.and.resolveTo({ board: makeBoard() });
+    loaderServiceSpy.resetBoard.and.resolveTo({ board: makeBoard() });
 
     await TestBed.configureTestingModule({
       imports: [EditorPageComponent],
       providers: [
-        { provide: BoardService, useValue: boardServiceSpy },
+        { provide: BoardValidationService, useValue: boardValidationServiceSpy },
         { provide: SelectorService, useValue: selectorServiceSpy },
-        { provide: EditBoardService, useValue: editServiceSpy },
-        { provide: GameService, useValue: gameServiceSpy },
+        { provide: EditorLoaderService, useValue: loaderServiceSpy },
+        { provide: EditorMouseService, useValue: mouseServiceSpy },
+        { provide: EditorSaveService, useValue: saveServiceSpy },
+        { provide: NotificationService, useValue: notificationServiceSpy },
         provideRouter([]),
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EditorPageComponent);
     component = fixture.componentInstance;
-    openDialogSpy = spyOn(component as unknown as { openDialog: (message: string) => void }, 'openDialog');
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('ngOnInit should create a new board when theres no id', async () => {
-    spyOn(component, 'getEditBoardId').and.returnValue(undefined);
-    spyOn(sessionStorage, 'getItem').and.callFake((key: string) => (key === 'size' ? 'Small' : 'classic'));
-
-    await component.ngOnInit();
-
-    expect(boardServiceSpy.setConfig).toHaveBeenCalledWith('classic', 'Small');
-    expect(boardServiceSpy.createBoard).toHaveBeenCalled();
-    expect(selectorServiceSpy.initItems).toHaveBeenCalledWith('Small');
-    expect(component.isLoading).toBeFalse();
-  });
-
   it('ngOnInit should get an existing board when id exists', async () => {
     const board = makeBoard('Loaded', 'From Service');
-    editServiceSpy.boardId = 'abc';
-    editServiceSpy.objects = { spawn: [] } as never;
-    editServiceSpy.getBoard.and.resolveTo(board);
 
-    await component.ngOnInit();
+    await initializeComponent(board, 'abc');
 
-    expect(editServiceSpy.getBoard).toHaveBeenCalled();
+    expect(loaderServiceSpy.loadBoard).toHaveBeenCalledWith('abc');
     expect(component.metaForm.value).toEqual({ name: 'Loaded', description: 'From Service' });
-    expect(selectorServiceSpy.initItemsEdit).toHaveBeenCalledWith(board, editServiceSpy.objects);
-  });
-
-  it('getEditBoardId should read sessionStorage when id is missing', () => {
-    editServiceSpy.boardId = undefined;
-    spyOn(sessionStorage, 'getItem').and.returnValue('xyz');
-    expect(component.getEditBoardId()).toBe('xyz');
-
-    (sessionStorage.getItem as jasmine.Spy).and.returnValue('undefined');
-    expect(component.getEditBoardId()).toBeUndefined();
   });
 
   it('onItemClick should deactivate and activate the selected item', () => {
@@ -126,196 +123,105 @@ describe('EditorPageComponent', () => {
     expect(item.isActive).toBeTrue();
   });
 
-  it('onCellClick should apply active item on left click', () => {
+  it('onCellClick should delegate to mouseService', () => {
     const cell = new Cell(0, 0);
-    const activeItem = makeSelectorItem();
-    selectorServiceSpy.getActiveItem.and.returnValue(activeItem);
     const event = { button: 0, preventDefault: jasmine.createSpy('preventDefault') } as unknown as MouseEvent;
 
     component.onCellClick({ cell, event });
 
-    expect(component.isLeftMouseDown).toBeTrue();
-    expect(activeItem.apply).toHaveBeenCalledWith(cell);
+    expect(mouseServiceSpy.handleCellClick).toHaveBeenCalledWith(cell, event);
   });
 
-  it('onCellClick should reset tile/object on right click, according to isShiftDown', () => {
+  it('onCellMouseEnter should delegate to mouseService', async () => {
     const cell = new Cell(0, 0);
-    spyOn(cell, 'resetTile');
-    spyOn(cell, 'resetObject');
-    const event = { button: 2, preventDefault: jasmine.createSpy('preventDefault') } as unknown as MouseEvent;
+    await initializeComponent(makeBoard());
 
-    component.isShiftDown = false;
-    component.onCellClick({ cell, event });
-    expect(cell.resetTile).toHaveBeenCalled();
+    component.onCellMouseEnter(cell);
 
-    component.isShiftDown = true;
-    component.onCellClick({ cell, event });
-    expect(cell.resetObject).toHaveBeenCalled();
+    expect(mouseServiceSpy.handleCellMouseEnter).toHaveBeenCalledWith(cell, component.board?.grid as Grid);
   });
 
-  it('onCellMouseEnter should apply selected tiles on drag', () => {
-    const cellA = new Cell(0, 0);
-    const cellB = new Cell(1, 0);
-    const activeItem = makeSelectorItem();
-    selectorServiceSpy.getActiveItem.and.returnValue(activeItem);
-    selectorServiceSpy.isTile.and.returnValue(true);
-    boardServiceSpy.getCellLine.and.returnValue([cellA, cellB]);
-
-    component.board = makeBoard();
-    component.isLeftMouseDown = true;
-    component.lastCellHovered = cellA;
-
-    component.onCellMouseEnter(cellB);
-
-    expect(activeItem.apply).toHaveBeenCalledTimes(2);
-    expect(component.lastCellHovered).toBe(cellB);
-  });
-
-  it('onCellMouseEnter should reset tiles on right click and drag', () => {
-    const cellA = new Cell(0, 0);
-    const cellB = new Cell(1, 0);
-    spyOn(cellA, 'resetTile');
-    spyOn(cellB, 'resetTile');
-    boardServiceSpy.getCellLine.and.returnValue([cellA, cellB]);
-
-    component.board = makeBoard();
-    component.isRightMouseDown = true;
-    component.lastCellHovered = cellA;
-
-    component.onCellMouseEnter(cellB);
-
-    expect(cellA.resetTile).toHaveBeenCalled();
-    expect(cellB.resetTile).toHaveBeenCalled();
-  });
-
-  it('reset should reget board from db when id exists', async () => {
+  it('reset should call loaderService.resetBoard', async () => {
     const board = makeBoard('Reloaded', 'Board');
-    spyOn(component, 'getEditBoardId').and.returnValue('abc');
-    editServiceSpy.getBoard.and.resolveTo(board);
+    loaderServiceSpy.getEditBoardId.and.returnValue('abc');
+    loaderServiceSpy.resetBoard.and.resolveTo({ board, objects: { spawn: [] } });
 
     await component.reset();
 
-    expect(editServiceSpy.getBoard).toHaveBeenCalled();
+    expect(loaderServiceSpy.resetBoard).toHaveBeenCalledWith('abc');
     expect(component.metaForm.value).toEqual({ name: 'Reloaded', description: 'Board' });
-    expect(selectorServiceSpy.initItemsEdit).toHaveBeenCalled();
   });
 
-  it('reset should create a board when no id exists', async () => {
-    spyOn(component, 'getEditBoardId').and.returnValue(undefined);
-    spyOn(component, 'resetNewBoard');
+  it('reset should work when no id exists', async () => {
+    loaderServiceSpy.getEditBoardId.and.returnValue(undefined);
+    loaderServiceSpy.resetBoard.and.resolveTo({ board: makeBoard() });
 
     await component.reset();
 
-    expect(component.resetNewBoard).toHaveBeenCalled();
-    expect(boardServiceSpy.createBoard).toHaveBeenCalled();
+    expect(loaderServiceSpy.resetBoard).toHaveBeenCalledWith(undefined);
   });
 
-  it('resetNewBoard should clear state and initialise selector', () => {
-    component.board = makeBoard();
-    Cell.nextId = 7;
-
-    component.resetNewBoard();
-
-    expect(Cell.nextId).toBe(0);
-    expect(selectorServiceSpy.initItems).toHaveBeenCalledWith('Small');
-    expect(component.isSaving).toBeFalse();
-  });
-
-  it('onCellUnclick should clear mouse state', () => {
-    component.isLeftMouseDown = true;
-    component.isRightMouseDown = true;
-    component.isShiftDown = true;
-
+  it('onCellUnclick should delegate to mouseService', () => {
     component.onCellUnclick();
-
-    expect(component.isLeftMouseDown).toBeFalse();
-    expect(component.isRightMouseDown).toBeFalse();
-    expect(component.isShiftDown).toBeFalse();
+    expect(mouseServiceSpy.resetAllState).toHaveBeenCalled();
   });
 
-  it('should update shiftDown from keyboard events', () => {
+  it('should delegate shift events to mouseService', () => {
     component.onShiftDown(new KeyboardEvent('keydown', { key: 'Shift' }));
-    expect(component.isShiftDown).toBeTrue();
+    expect(mouseServiceSpy.handleShiftDown).toHaveBeenCalled();
 
     component.onShiftUp(new KeyboardEvent('keyup', { key: 'Shift' }));
-    expect(component.isShiftDown).toBeFalse();
+    expect(mouseServiceSpy.handleShiftUp).toHaveBeenCalled();
   });
 
-  it('saveBoard should stop when form is invalid', () => {
-    component.board = makeBoard();
+  it('saveBoard should stop when form is invalid', async () => {
+    await initializeComponent(makeBoard());
     spyOn(component.metaForm, 'markAllAsTouched');
 
     component.saveBoard();
 
     expect(component.metaForm.markAllAsTouched).toHaveBeenCalled();
-    expect(openDialogSpy).toHaveBeenCalled();
+    expect(notificationServiceSpy.showError).toHaveBeenCalled();
   });
 
-  it('saveBoard should stop when validation fails', () => {
-    component.board = makeBoard();
+  it('saveBoard should stop when validation fails', async () => {
+    await initializeComponent(makeBoard());
     setValidForm();
-    boardServiceSpy.validateBoard.and.returnValue({ isValid: false, message: 'Bad' });
+    saveServiceSpy.saveBoard.and.returnValue({ success: false, message: 'Bad' });
 
     component.saveBoard();
 
-    expect(boardServiceSpy.boardToPayload).not.toHaveBeenCalled();
-    expect(component.isSaving).toBeFalse();
-    expect(openDialogSpy).toHaveBeenCalled();
+    expect(notificationServiceSpy.showError).toHaveBeenCalledWith('Bad');
   });
 
-  it('saveBoard should create a new game if no id exist', () => {
-    component.board = makeBoard();
+  it('saveBoard should call saveService when form is valid', async () => {
+    await initializeComponent(makeBoard());
     setValidForm();
-    spyOn(component, 'getEditBoardId').and.returnValue(undefined);
-    spyOn(sessionStorage, 'setItem');
-    gameServiceSpy.createGame.and.returnValue(of({ _id: 'new-id' } as Game));
+    loaderServiceSpy.getEditBoardId.and.returnValue(undefined);
+    saveServiceSpy.saveBoard.and.returnValue(null);
 
     component.saveBoard();
 
-    expect(gameServiceSpy.createGame).toHaveBeenCalled();
-    expect(editServiceSpy.boardId).toBe('new-id');
-    expect(sessionStorage.setItem).toHaveBeenCalledWith('id', 'new-id');
-    expect(openDialogSpy).toHaveBeenCalled();
+    expect(saveServiceSpy.saveBoard).toHaveBeenCalledWith(component.board as Board, undefined);
   });
 
-  it('saveBoard should update existing game when id exists', () => {
-    component.board = makeBoard();
+  it('saveBoard should call saveService with boardId when editing', async () => {
+    await initializeComponent(makeBoard());
     setValidForm();
-    spyOn(component, 'getEditBoardId').and.returnValue('abc');
-    gameServiceSpy.updateGame.and.returnValue(of({} as Game));
+    loaderServiceSpy.getEditBoardId.and.returnValue('abc');
+    saveServiceSpy.saveBoard.and.returnValue(null);
 
     component.saveBoard();
 
-    expect(gameServiceSpy.updateGame).toHaveBeenCalled();
-    expect(openDialogSpy).toHaveBeenCalled();
+    expect(saveServiceSpy.saveBoard).toHaveBeenCalledWith(component.board as Board, 'abc');
   });
 
-  it('saveBoard should handle create errors', () => {
-    component.board = makeBoard();
-    setValidForm();
-    spyOn(component, 'getEditBoardId').and.returnValue(undefined);
-    gameServiceSpy.createGame.and.returnValue(
-      throwError(() => new HttpErrorResponse({ status: 400, error: { message: 'Invalid' } })),
-    );
+  it('should handle save result from saveService', async () => {
+    await initializeComponent(makeBoard());
 
-    component.saveBoard();
+    saveResultSubject.next({ success: true, message: 'Saved!' });
 
-    expect(component.isSaving).toBeFalse();
-    expect(openDialogSpy).toHaveBeenCalled();
-  });
-
-  it('saveBoard should handle update errors', () => {
-    component.board = makeBoard();
-    setValidForm();
-    spyOn(component, 'getEditBoardId').and.returnValue('abc');
-    gameServiceSpy.updateGame.and.returnValue(
-      throwError(() => new HttpErrorResponse({ status: 500, error: 'Server error' })),
-    );
-
-    component.saveBoard();
-
-    expect(component.isSaving).toBeFalse();
-    expect(openDialogSpy).toHaveBeenCalled();
+    expect(notificationServiceSpy.showSuccess).toHaveBeenCalledWith('Saved!');
   });
 
   it('preventContext should prevent the default event action', () => {

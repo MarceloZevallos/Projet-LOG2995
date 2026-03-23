@@ -47,7 +47,7 @@ describe('AdminGateway', () => {
         it('should log disconnection', () => {
             const mockSocket = { id: 'test-socket-id' } as Socket;
             gateway.handleDisconnect(mockSocket);
-            expect(logger.log).toHaveBeenCalledWith(`Admin déconnexion par l'utilisateur avec id : ${mockSocket.id}`);
+            expect(logger.log).toHaveBeenCalledWith(`Admin deconnexion par l'utilisateur avec id : ${mockSocket.id}`);
         });
     });
 

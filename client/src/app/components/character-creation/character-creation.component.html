@@ -1,0 +1,129 @@
+@if (isGameCreationMode()) {
+<h1>Creation de Partie</h1>
+}
+@else {
+<h1>Joindre une partie : {{ getJoinableGameName() }}</h1>
+}
+<form [formGroup]="characterForm()" (ngSubmit)="createCharacter()">
+    @if (joinUnavailableMessage()) {
+    <div class="join-warning content-zone">
+        <p>{{ joinUnavailableMessage() }}</p>
+        <div class="warning-actions">
+            <button type="button" (click)="retryJoinableGame()">Reessayer</button>
+            <button type="button" (click)="returnToHome()">Retour accueil</button>
+        </div>
+    </div>
+    }
+
+    <div class="avatar-name">
+        @if (characterForm().get('name')?.touched) {
+        @if (characterForm().get('name')?.errors?.required) {
+        <label class="name-check-message">Le nom ne peut pas etre vide</label>
+        }
+        @else if (characterForm().get('name')?.errors?.['pattern']) {
+        <label class="name-check-message">Seuls les chiffres, lettres et tirets sont permis dans ce champ</label>
+        }
+        @else if (characterForm().get('name')?.errors?.['minlength'] || characterForm().get('name')?.errors?.['maxlength']) {
+        <label class="name-check-message">Le nom doit contenir entre 2 et 32 caracteres</label>
+        }
+        }
+        <label for="name">Nom du personnage :
+            <input type="text" id="name" name="name" required formControlName="name" maxlength="32" />
+        </label>
+    </div>
+
+    <div class="avatar-selection">
+        <div class="content-zone">
+            <h3>Choisir un avatar:</h3>
+            <div class="avatar-grid">
+                @for (avatar of avatars(); track $index) {
+                @if (availableAvatars().includes(avatar)) {
+                <div class="avatar-option">
+                    <input type="radio" [id]="'avatar-' + $index" [value]="avatar" formControlName="avatar" />
+                    <label [for]="'avatar-' + $index">
+                        <img [src]="avatar" [alt]="'Avatar ' + ($index + 1)" />
+                    </label>
+                </div>
+                }
+                @else {
+                <div class="avatar-disabled">
+                    <input type="radio" [id]="'avatar-' + $index" [value]="avatar" disabled />
+                    <label>
+                        <img [src]="avatar" [alt]="'Avatar ' + ($index + 1)" />
+                    </label>
+                </div>
+                }
+                }
+            </div>
+        </div>
+
+        <div class="avatar-stats">
+            <div class="avatar-stats-selectors content-zone">
+                <div class="sub-content-zone">
+                    <h4>Bonus +2 (Vie ou Rapidite):</h4>
+                    <div class="bonus">
+                        <div>
+                            <label for="bonus-health">Vie (+2)</label>
+                            <input type="radio" id="bonus-health" value="health" formControlName="bonusBase" required />
+                        </div>
+                        <div>
+                            <label for="bonus-speed">Rapidite (+2)</label>
+                            <input type="radio" id="bonus-speed" value="speed" formControlName="bonusBase" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sub-content-zone">
+                    <h4>Attribution des des:</h4>
+                    <div class="dices">
+                        <div>
+                            <label for="attack-dice">De pour Attaque:</label>
+                            <select id="attack-dice" formControlName="attackDice" required>
+                                <option value="">-- Choisir --</option>
+                                <option value="d4">D4 (de a 4 faces)</option>
+                                <option value="d6">D6 (de a 6 faces)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="defense-dice">De pour Defense:</label>
+                            <select id="defense-dice" formControlName="defenseDice" required>
+                                <option value="">-- Choisir --</option>
+                                <option value="d4">D4 (de a 4 faces)</option>
+                                <option value="d6">D6 (de a 6 faces)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-zone attributes-preview">
+                <div class="sub-content-zone">
+                    <h3>Apercu des attributs:</h3>
+                    <div class="attributes-block">
+                        <div class="attribute">
+                            <h4>Vie:</h4>
+                            <span>{{ calculateStat(bonusOption.Health) }}</span>
+                        </div>
+                        <div class="attribute">
+                            <h4>Rapidite:</h4>
+                            <span>{{ calculateStat(bonusOption.Speed) }}</span>
+                        </div>
+                        <div class="attribute">
+                            <h4>Attaque:</h4>
+                            <span>{{ calculateDiceStat(diceType.Attack) }}</span>
+                        </div>
+                        <div class="attribute">
+                            <h4>Defense:</h4>
+                            <span>{{ calculateDiceStat(diceType.Defense) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" (click)="generateRandomCharacter()">Generer Personnage Aleatoire</button>
+                <button type="submit" [disabled]="!characterForm().valid || !!joinUnavailableMessage()">Creer Personnage</button>
+            </div>
+        </div>
+    </div>
+</form>

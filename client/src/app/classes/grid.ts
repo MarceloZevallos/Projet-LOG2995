@@ -1,12 +1,13 @@
 import { Cell } from '@app/classes/cell';
-import { LARGE_SIZE, MEDIUM_SIZE, SMALL_SIZE } from '@app/constants/consts';
+import { WALL } from '@app/constants/board-mapping.constants';
+import { Size, SizeId } from '@app/constants/board.constants';
 
-export type SizeKey = 'Small' | 'Medium' | 'Large';
+export type SizeKey = Size;
 
 export const SIZES = new Map<SizeKey, number>([
-    ['Small', SMALL_SIZE],
-    ['Medium', MEDIUM_SIZE],
-    ['Large', LARGE_SIZE],
+    [Size.Small, SizeId.Small],
+    [Size.Medium, SizeId.Medium],
+    [Size.Large, SizeId.Large],
 ]);
 
 export class Grid {
@@ -36,5 +37,20 @@ export class Grid {
             cells.push(col);
         }
         return cells;
+    }
+    resetReachable(): void {
+        for (const row of this.cells) {
+            for (const cell of row) {
+                cell.isReachable = false;
+            }
+        }
+    }
+
+    setAllReachable(): void {
+        for (const row of this.cells) {
+            for (const cell of row) {
+                cell.isReachable = cell.texture !== WALL && !cell.isAvatar;
+            }
+        }
     }
 }

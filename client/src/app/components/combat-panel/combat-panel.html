@@ -1,0 +1,182 @@
+<h3>Combat</h3>
+
+<div class="stats combat-overview">
+    <label>Adversaire</label>
+    <div>{{ opponent?.attributes?.name || 'Inconnu' }}</div>
+
+    <label>Manche</label>
+    <div>{{ combat.combatTurn }}</div>
+
+    <label>Posture choisie</label>
+    <div>{{ selectedPosture }}</div>
+
+    <label>Choix envoye</label>
+    <div>{{ hasSubmittedChoice ? 'Oui' : 'Non' }}</div>
+</div>
+
+<div class="combat-scene">
+    <div class="combat-scene__fighter combat-scene__fighter--left">
+        <span class="combat-scene__label">Vous</span>
+        <div class="combat-scene__preview">
+            <canvas #leftIdleCanvas class="combat-scene__canvas" [class.combat-scene__canvas--hidden]="isAvatarFallbackVisible('left')"></canvas>
+            @if (getAvatarFallbackPath('left'); as avatarPath) {
+            @if (isAvatarFallbackVisible('left')) {
+            <div class="combat-scene__avatar-shell combat-scene__avatar-shell--mirrored">
+                <img [src]="avatarPath" alt="Avatar du joueur"
+                    class="combat-scene__avatar"
+                    [class.combat-scene__avatar--idle]="getAvatarFallbackAnimation('left') === 'idle'"
+                    [class.combat-scene__avatar--attack]="getAvatarFallbackAnimation('left') === 'attack'"
+                    [class.combat-scene__avatar--hurt]="getAvatarFallbackAnimation('left') === 'hurt'"
+                    [class.combat-scene__avatar--victory]="getAvatarFallbackAnimation('left') === 'victory'"
+                    [class.combat-scene__avatar--ko]="getAvatarFallbackAnimation('left') === 'ko'">
+            </div>
+            }
+            }
+            <video #leftIdleVideo class="combat-scene__source" autoplay loop muted playsinline preload="auto"></video>
+        </div>
+    </div>
+
+    <div class="combat-scene__versus">VS</div>
+
+    <div class="combat-scene__fighter combat-scene__fighter--right">
+        <span class="combat-scene__label">{{ opponent?.attributes?.name || 'Adversaire' }}</span>
+        <div class="combat-scene__preview">
+            <canvas #rightIdleCanvas class="combat-scene__canvas" [class.combat-scene__canvas--hidden]="isAvatarFallbackVisible('right')"></canvas>
+            @if (getAvatarFallbackPath('right'); as avatarPath) {
+            @if (isAvatarFallbackVisible('right')) {
+            <div class="combat-scene__avatar-shell">
+                <img [src]="avatarPath" alt="Avatar de l'adversaire"
+                    class="combat-scene__avatar"
+                    [class.combat-scene__avatar--idle]="getAvatarFallbackAnimation('right') === 'idle'"
+                    [class.combat-scene__avatar--attack]="getAvatarFallbackAnimation('right') === 'attack'"
+                    [class.combat-scene__avatar--hurt]="getAvatarFallbackAnimation('right') === 'hurt'"
+                    [class.combat-scene__avatar--victory]="getAvatarFallbackAnimation('right') === 'victory'"
+                    [class.combat-scene__avatar--ko]="getAvatarFallbackAnimation('right') === 'ko'">
+            </div>
+            }
+            }
+            <video #rightIdleVideo class="combat-scene__source" autoplay loop muted playsinline preload="auto"></video>
+        </div>
+    </div>
+</div>
+
+<div class="combat-timer">
+    <span>Temps restant pour la posture</span>
+    <strong [class.combat-timer__value--critical]="isTimerCritical">{{ remainingSecondsLabel }}</strong>
+</div>
+
+<div class="combat-actions">
+    <button type="button" [disabled]="!canChoosePosture || isAnimationLocked" (click)="choosePosture(combatPostures.Offensive)">
+        Offensive
+    </button>
+    <button type="button" [disabled]="!canChoosePosture || isAnimationLocked" (click)="choosePosture(combatPostures.Defensive)">
+        Defensive
+    </button>
+</div>
+
+@if (resultLabel; as label) {
+<div class="stats combat-result">
+    <label>Resultat</label>
+    <div>{{ label }}</div>
+</div>
+}
+
+@if (playerRound; as currentRound) {
+<h4 class="combat-section-title">Vous</h4>
+<div class="stats combat-round combat-round--self">
+    <label>Votre posture</label>
+    <div>{{ currentRound.posture }}</div>
+
+    <label>Votre attaque base</label>
+    <div>{{ currentRound.attack.base }}</div>
+
+    <label>Votre attaque bonus posture</label>
+    <div>{{ currentRound.attack.postureBonus }}</div>
+
+    <label>Votre attaque de</label>
+    <div>{{ currentRound.attack.dice }}</div>
+
+    <label>Votre attaque penalite</label>
+    <div>{{ currentRound.attack.penalty }}</div>
+
+    <label>Votre attaque total</label>
+    <div>{{ currentRound.attack.total }}</div>
+
+    <label>Votre defense base</label>
+    <div>{{ currentRound.defense.base }}</div>
+
+    <label>Votre defense bonus posture</label>
+    <div>{{ currentRound.defense.postureBonus }}</div>
+
+    <label>Votre defense de</label>
+    <div>{{ currentRound.defense.dice }}</div>
+
+    <label>Votre defense penalite</label>
+    <div>{{ currentRound.defense.penalty }}</div>
+
+    <label>Votre defense total</label>
+    <div>{{ currentRound.defense.total }}</div>
+
+    <label>Difference de votre attaque</label>
+    <div>{{ currentRound.attackDelta }}</div>
+
+    <label>Degats infliges</label>
+    <div>{{ currentRound.damageDealt }}</div>
+
+    <label>Degats recus</label>
+    <div>{{ currentRound.damageReceived }}</div>
+
+    <label>PV restants</label>
+    <div>{{ currentRound.remainingHealth }}</div>
+</div>
+}
+
+@if (opponentRound; as currentOpponentRound) {
+<h4 class="combat-section-title">Adversaire</h4>
+<div class="stats combat-round combat-round--opponent">
+    <label>Posture adverse</label>
+    <div>{{ currentOpponentRound.posture }}</div>
+
+    <label>Attaque adverse base</label>
+    <div>{{ currentOpponentRound.attack.base }}</div>
+
+    <label>Attaque adverse bonus posture</label>
+    <div>{{ currentOpponentRound.attack.postureBonus }}</div>
+
+    <label>Attaque adverse de</label>
+    <div>{{ currentOpponentRound.attack.dice }}</div>
+
+    <label>Attaque adverse penalite</label>
+    <div>{{ currentOpponentRound.attack.penalty }}</div>
+
+    <label>Attaque adverse total</label>
+    <div>{{ currentOpponentRound.attack.total }}</div>
+
+    <label>Defense adverse base</label>
+    <div>{{ currentOpponentRound.defense.base }}</div>
+
+    <label>Defense adverse bonus posture</label>
+    <div>{{ currentOpponentRound.defense.postureBonus }}</div>
+
+    <label>Defense adverse de</label>
+    <div>{{ currentOpponentRound.defense.dice }}</div>
+
+    <label>Defense adverse penalite</label>
+    <div>{{ currentOpponentRound.defense.penalty }}</div>
+
+    <label>Defense adverse total</label>
+    <div>{{ currentOpponentRound.defense.total }}</div>
+
+    <label>Difference de son attaque</label>
+    <div>{{ currentOpponentRound.attackDelta }}</div>
+
+    <label>Degats infliges par l'adversaire</label>
+    <div>{{ currentOpponentRound.damageDealt }}</div>
+
+    <label>Degats recus par l'adversaire</label>
+    <div>{{ currentOpponentRound.damageReceived }}</div>
+
+    <label>PV restants adverses</label>
+    <div>{{ currentOpponentRound.remainingHealth }}</div>
+</div>
+}

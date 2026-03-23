@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SelectorObject } from '@app/classes/selector-object';
 import { SelectorTile } from '@app/classes/selector-tile';
+import { Size } from '@app/constants/board.constants';
 import { SelectorItemComponent } from './selector-item.component';
 
 describe('SelectorItemComponent', () => {
@@ -32,7 +33,7 @@ describe('SelectorItemComponent', () => {
     });
 
     it(' should calculate remaining count for objects', () => {
-        const obj = new SelectorObject('/path', 'spawn', 'Spawn', 'desc', 'Small');
+        const obj = new SelectorObject('/path', 'spawn', 'Spawn', 'desc', Size.Small);
         obj.placedAmount = 1;
         component.item = obj;
         expect(component.remainingCount).toBe(obj.maxAmount - 1);

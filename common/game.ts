@@ -1,8 +1,13 @@
-export type GridCoord = { row: number; col: number };
-export type GameObjects = {
+export interface GridCoord {
+    row: number;
+    col: number;
+}
+
+export interface GameObjects {
     [key: string]: GridCoord[];
     spawn: GridCoord[];
-};
+}
+
 export interface Game {
     name: string;
     description: string;

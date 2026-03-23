@@ -1,25 +1,29 @@
-@use "../../pages/editor-page/editor-page.component.scss";
-@use "../editor-selector/editor-selector.component.scss";
-
 $small-repeat: 10;
 $medium-repeat: 15;
 $large-repeat: 20;
 
 
+
 .content-zone {
-    width: min(60vh, 30vw);
-    
+    box-sizing: border-box;
+    overflow: none;
+    height: 100%;
     padding: 2vw;
     display: flex;
     justify-content: center;
     align-items: center;
     margin: 0px;
+    width: 100%;
+    max-width: 100%;
 }
 
 .grid {
     width: 100%;
+    max-width: 100%;
+    height: auto;
     outline: 1px solid black;
     display: grid;
+    aspect-ratio: 1;
 
     &[size='Small'] {
         grid-template-rows: repeat($small-repeat, 1fr);
@@ -60,4 +64,20 @@ $large-repeat: 20;
 
 .cell:hover {
     cursor: pointer;
+}
+
+.grid-tooltip {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-tooltip-bg, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-one, #fff);
+    font-size: 0.85rem;
+    border: 2px solid var(--color-primary);
+    border-radius: 6px;
+    line-height: 1.5;
+    white-space: pre-line;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }

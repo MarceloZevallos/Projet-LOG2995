@@ -4,22 +4,24 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { GAME_SIZES } from '@app/interfaces/game-config';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
-import { AdminSocketService } from '@app/services/admin-socket.service';
-import { EditBoardService } from '@app/services/edit-board.service';
+import { SizeLabelPipe } from '@app/pipes/size-label.pipe';
+import { EditBoardService } from '@app/services/board/edit-board.service';
 import { GameService } from '@app/services/game/game.service';
+import { AdminSocketService } from '@app/services/socket/admin-socket.service';
+import { NotificationService } from '@app/services/utils/notification.service';
 import { Game } from '@common/game';
 import { of, Subject, throwError } from 'rxjs';
-import SpyObj = jasmine.SpyObj;
 
 const routes: Routes = [];
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
     let fixture: ComponentFixture<AdminPageComponent>;
-    let gameServiceSpy: SpyObj<GameService>;
-    let adminSocketServiceSpy: SpyObj<AdminSocketService>;
-    let editServiceSpy: SpyObj<EditBoardService>;
-    let routerSpy: SpyObj<Router>;
+    let gameServiceSpy: jasmine.SpyObj<GameService>;
+    let adminSocketServiceSpy: jasmine.SpyObj<AdminSocketService>;
+    let editServiceSpy: jasmine.SpyObj<EditBoardService>;
+    let routerSpy: jasmine.SpyObj<Router>;
+    let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
 
     const mockGames: Game[] = [
         {
@@ -53,6 +55,11 @@ describe('AdminPageComponent', () => {
         adminSocketServiceSpy = jasmine.createSpyObj('AdminSocketService', ['onGamesUpdated', 'disconnect']);
         editServiceSpy = jasmine.createSpyObj('EditBoardService', ['getBoard']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        notificationServiceSpy = jasmine.createSpyObj(
+            'NotificationService',
+            ['showError', 'showSuccess', 'showInfo', 'showWarning', 'remove'],
+            { notifications: jasmine.createSpy('notifications').and.returnValue([]) },
+        );
 
         gameServiceSpy.getAllGames.and.returnValue(of(mockGames));
         adminSocketServiceSpy.onGamesUpdated.and.returnValue(of());
@@ -60,29 +67,16 @@ describe('AdminPageComponent', () => {
         await TestBed.configureTestingModule({
             imports: [AdminPageComponent],
             providers: [
-                {
-                    provide: GameService,
-                    useValue: gameServiceSpy,
-                },
-                {
-                    provide: AdminSocketService,
-                    useValue: adminSocketServiceSpy,
-                },
-                {
-                    provide: Router,
-                    useValue: routerSpy,
-                },
-                {
-                    provide: EditBoardService,
-                    useValue: editServiceSpy,
-                },
+                { provide: GameService, useValue: gameServiceSpy },
+                { provide: AdminSocketService, useValue: adminSocketServiceSpy },
+                { provide: Router, useValue: routerSpy },
+                { provide: EditBoardService, useValue: editServiceSpy },
+                { provide: NotificationService, useValue: notificationServiceSpy },
                 provideHttpClientTesting(),
                 provideRouter(routes),
             ],
         }).compileComponents();
-    });
 
-    beforeEach(() => {
         fixture = TestBed.createComponent(AdminPageComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -92,221 +86,112 @@ describe('AdminPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should call getAllGames when calling loadGames', () => {
-        component.loadGames();
+    it('should load games on init', () => {
         expect(gameServiceSpy.getAllGames).toHaveBeenCalled();
-    });
-
-    it('should fill gameList when loadGames returns valid games', () => {
-        component.loadGames();
         expect(component.gameList()).toEqual(mockGames);
         expect(component.length()).toBe(mockGames.length);
     });
 
-    it('should navigate to editor when calling enterEditionMode', () => {
-        component.enterEditionMode(editServiceSpy.boardId);
+    it('should navigate to editor and store board id', () => {
+        component.enterEditionMode('123');
+        expect(editServiceSpy.boardId).toBe('123');
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/editor']);
     });
 
-    it('should call changeVisibility when changing game visibility', () => {
+    it('should change visibility with the updated value', () => {
         const updatedGame = { ...mockGames[0], isHidden: true };
         gameServiceSpy.changeVisibility.and.returnValue(of(updatedGame));
 
         component.changeVisibility(mockGames[0]);
+
         expect(gameServiceSpy.changeVisibility).toHaveBeenCalledWith(mockGames[0]);
+        expect(component.gameList()[0].isHidden).toBeTrue();
     });
 
-    it('should update game visibility when changeVisibility returns a valid response', () => {
-        const game = { ...mockGames[0] };
-        const updatedGame = { ...game, isHidden: true };
-        gameServiceSpy.changeVisibility.and.returnValue(of(updatedGame));
-
-        component.changeVisibility(game);
-        expect(game.isHidden).toBe(true);
-    });
-
-    it('should handle changeVisibility that returns an error', () => {
+    it('should show an error when visibility change fails', () => {
         gameServiceSpy.changeVisibility.and.returnValue(throwError(() => new Error('test')));
-        const game = { ...mockGames[0] };
-        const originalVisibility = game.isHidden;
 
-        component.changeVisibility(game);
-        expect(game.isHidden).toBe(originalVisibility);
+        component.changeVisibility(mockGames[0]);
+
+        expect(notificationServiceSpy.showError).toHaveBeenCalled();
     });
 
-    it('should call deleteGame when user confirms deletion', () => {
-        spyOn(window, 'confirm').and.returnValue(true);
+    it('should open and close delete confirmation', () => {
+        component.requestDeleteGame(mockGames[0]);
+        expect(component.isDeleteConfirmationOpen(mockGames[0])).toBeTrue();
+
+        component.cancelDeleteGame();
+        expect(component.pendingDeletionKey()).toBeNull();
+    });
+
+    it('should delete the selected game', () => {
         gameServiceSpy.deleteGame.and.returnValue(of(undefined));
-
-        component.deleteGame(mockGames[0]);
-        expect(gameServiceSpy.deleteGame).toHaveBeenCalledWith(mockGames[0]);
-    });
-
-    it('should not call deleteGame when user cancels deletion', () => {
-        spyOn(window, 'confirm').and.returnValue(false);
-
-        component.deleteGame(mockGames[0]);
-        expect(gameServiceSpy.deleteGame).not.toHaveBeenCalled();
-    });
-
-    it('should handle deleteGame that returns an error', () => {
-        spyOn(window, 'confirm').and.returnValue(true);
-        gameServiceSpy.deleteGame.and.returnValue(throwError(() => new Error('test')));
         component.gameList.set([...mockGames]);
-        const originalLength = component.gameList().length;
 
+        component.requestDeleteGame(mockGames[0]);
         component.deleteGame(mockGames[0]);
-        expect(component.gameList().length).toBe(originalLength);
+
+        expect(gameServiceSpy.deleteGame).toHaveBeenCalledWith(mockGames[0]);
+        expect(component.gameList().length).toBe(1);
+        expect(component.length()).toBe(1);
     });
 
-    it('should navigate to game creation page when calling openCreateGameForm', () => {
+    it('should handle delete not found', () => {
+        gameServiceSpy.deleteGame.and.returnValue(throwError(() => ({ status: HttpStatusCode.NotFound })));
+
+        component.deleteGame(mockGames[0]);
+
+        expect(notificationServiceSpy.showError).toHaveBeenCalled();
+    });
+
+    it('should handle delete conflict', () => {
+        gameServiceSpy.deleteGame.and.returnValue(throwError(() => ({ status: HttpStatusCode.Conflict })));
+
+        component.deleteGame(mockGames[0]);
+
+        expect(notificationServiceSpy.showError).toHaveBeenCalledWith(
+            "Suppression impossible: le jeu est en cours d'utilisation.",
+        );
+    });
+
+    it('should handle generic delete errors', () => {
+        gameServiceSpy.deleteGame.and.returnValue(throwError(() => ({ status: HttpStatusCode.InternalServerError })));
+
+        component.deleteGame(mockGames[0]);
+
+        expect(notificationServiceSpy.showError).toHaveBeenCalled();
+    });
+
+    it('should navigate to game creation page', () => {
         component.openCreateGameForm();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/board-creation']);
     });
 
-    it('should navigate to home when calling goToHome', () => {
+    it('should navigate to home', () => {
         component.goToHome();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
     });
 
-    it('should handle loadGames error', () => {
-        spyOn(window, 'alert');
-        gameServiceSpy.getAllGames.and.returnValue(throwError(() => new Error('test')));
+    it('should reload games when the socket emits an update', () => {
+        const updates = new Subject<void>();
+        adminSocketServiceSpy.onGamesUpdated.and.returnValue(updates.asObservable());
+        const loadGamesSpy = spyOn(component as unknown as { loadGames(): void }, 'loadGames');
 
-        component.loadGames();
-        expect(window.alert).toHaveBeenCalledWith('Impossible de charger la liste des jeux.');
-    });
-
-    it('should set empty array when loadGames returns empty array', () => {
-        gameServiceSpy.getAllGames.and.returnValue(of([]));
-
-        component.loadGames();
-        expect(component.gameList()).toEqual([]);
-        expect(component.length()).toBe(0);
-    });
-
-    it('should create grid when calling createGrid', () => {
-        const grid = component.createGrid(mockGames[0]);
-        expect(grid).toBeDefined();
-    });
-
-    it('should return "Petit" for size 10', () => {
-        const label = component.getSizeLabel(GAME_SIZES.small.gridSize);
-        expect(label).toBe('Petit');
-    });
-
-    it('should return "Moyen" for size 15', () => {
-        const label = component.getSizeLabel(GAME_SIZES.medium.gridSize);
-        expect(label).toBe('Moyen');
-    });
-
-    it('should return "Grand" for size 20', () => {
-        const label = component.getSizeLabel(GAME_SIZES.large.gridSize);
-        expect(label).toBe('Grand');
-    });
-
-    it('should return "Inconnue" and alert for unknown size', () => {
-        const UNKNOWN_SIZE = 999;
-        spyOn(window, 'alert');
-        const label = component.getSizeLabel(UNKNOWN_SIZE);
-        expect(label).toBe('Inconnue');
-        expect(window.alert).toHaveBeenCalledWith('Taille de jeu inconnue: ');
-    });
-
-    it('should set boardId and navigate to editor when enterEditionMode is called with valid id', () => {
-        const testId = '123';
-        component.enterEditionMode(testId);
-        expect(editServiceSpy.boardId).toBe(testId);
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['/editor']);
-    });
-
-    it('should not set boardId when enterEditionMode is called with undefined', () => {
-        const originalBoardId = editServiceSpy.boardId;
-        component.enterEditionMode(undefined);
-        expect(editServiceSpy.boardId).toBe(originalBoardId);
-    });
-
-    it('should handle changeVisibility error and show alert', () => {
-        spyOn(window, 'alert');
-        gameServiceSpy.changeVisibility.and.returnValue(throwError(() => new Error('test')));
-
-        component.changeVisibility(mockGames[0]);
-        expect(window.alert).toHaveBeenCalledWith('Impossible de modifier la visibilite du jeu. Verifie ta connexion et reessaie.');
-    });
-
-    it('should remove game from list when deleteGame succeeds', () => {
-        spyOn(window, 'confirm').and.returnValue(true);
-        gameServiceSpy.deleteGame.and.returnValue(of(undefined));
-        component.gameList.set([...mockGames]);
-
-        component.deleteGame(mockGames[0]);
-        expect(component.gameList().length).toBe(mockGames.length - 1);
-        expect(component.length()).toBe(mockGames.length - 1);
-    });
-
-    it('should handle deleteGame NotFound error', () => {
-        spyOn(window, 'confirm').and.returnValue(true);
-        spyOn(window, 'alert');
-        gameServiceSpy.deleteGame.and.returnValue(throwError(() => ({ status: HttpStatusCode.NotFound })));
-
-        component.deleteGame(mockGames[0]);
-        expect(window.alert).toHaveBeenCalledWith('Jeu introuvable. Rafraichis la liste et reessaie.');
-    });
-
-    it('should handle deleteGame Conflict error', () => {
-        spyOn(window, 'confirm').and.returnValue(true);
-        spyOn(window, 'alert');
-        gameServiceSpy.deleteGame.and.returnValue(throwError(() => ({ status: HttpStatusCode.Conflict })));
-
-        component.deleteGame(mockGames[0]);
-        expect(window.alert).toHaveBeenCalledWith("Suppression impossible: le jeu est en cours d'utilisation.");
-    });
-
-    it('should handle deleteGame generic error', () => {
-        spyOn(window, 'confirm').and.returnValue(true);
-        spyOn(window, 'alert');
-        gameServiceSpy.deleteGame.and.returnValue(throwError(() => ({ status: HttpStatusCode.InternalServerError })));
-
-        component.deleteGame(mockGames[0]);
-        expect(window.alert).toHaveBeenCalledWith('Impossible de supprimer le jeu. Verifie ta connexion et reessaie.');
-    });
-
-    it('should subscribe to gamesUpdated on init', () => {
-        expect(adminSocketServiceSpy.onGamesUpdated).toHaveBeenCalled();
-    });
-
-    it('should reload games when gamesUpdated event is triggered', () => {
-        const gamesUpdatedSubject = new Subject<void>();
-        adminSocketServiceSpy.onGamesUpdated.and.returnValue(gamesUpdatedSubject.asObservable());
-
-        const loadGamesSpy = spyOn(component, 'loadGames');
         component.ngOnInit();
-
-        gamesUpdatedSubject.next();
+        updates.next();
 
         expect(loadGamesSpy).toHaveBeenCalledTimes(2);
     });
 
-    it('should unsubscribe from gamesUpdated on destroy', () => {
-        component.ngOnInit();
-        const subscription = component['gamesUpdatedSubscription'];
-        if (subscription) {
-            spyOn(subscription, 'unsubscribe');
-        }
-
-        component.ngOnDestroy();
-        if (subscription) {
-            expect(subscription.unsubscribe).toHaveBeenCalled();
-        }
-    });
-
-    it('should disconnect adminSocketService on destroy', () => {
+    it('should disconnect the admin socket on destroy', () => {
         component.ngOnDestroy();
         expect(adminSocketServiceSpy.disconnect).toHaveBeenCalled();
     });
 
-    it('should handle ngOnDestroy when subscription is undefined', () => {
-        component['gamesUpdatedSubscription'] = undefined;
-        expect(() => component.ngOnDestroy()).not.toThrow();
+    it('should expose the size labels used by the template', () => {
+        const pipe = new SizeLabelPipe();
+        expect(pipe.transform(GAME_SIZES.small.gridSize)).toBe('Petit');
+        expect(pipe.transform(GAME_SIZES.medium.gridSize)).toBe('Moyen');
+        expect(pipe.transform(GAME_SIZES.large.gridSize)).toBe('Grand');
     });
 });

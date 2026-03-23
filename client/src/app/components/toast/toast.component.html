@@ -1,0 +1,10 @@
+<div class="toast-container">
+    @for (notification of notifications; track notification.id) {
+    <div class="toast" [class]="'toast--' + notification.type">
+        <span class="toast__message">{{ notification.message }}</span>
+        <button class="toast__close" (click)="remove(notification.id)" aria-label="Fermer">
+            x
+        </button>
+    </div>
+    }
+</div>

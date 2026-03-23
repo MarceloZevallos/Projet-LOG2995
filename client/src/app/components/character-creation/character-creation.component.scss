@@ -1,0 +1,215 @@
+
+h1 {
+    margin-bottom: 1vh;
+}
+
+.join-warning {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0 5vw 2vh;
+    padding: 1rem;
+    color: var(--color-text-one);
+    border: 2px solid var(--color-primary);
+}
+
+.warning-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.header-actions p {
+    justify-content: center;
+    text-align: center;
+    font-size: x-large;    
+    font-weight: bold;
+}
+
+.avatar-grid {
+    display: grid block;
+    grid-template-columns: repeat(4, min(15vw, 15vh));
+    gap: 2vw;
+    padding: 0 3vw;
+    justify-content: center;
+    width: 100%;
+}
+
+.avatar-grid img {
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+    padding: 1vh 1vw;
+}
+
+.avatar-grid img:hover {
+    transform: scale(1.1);
+    background-image: linear-gradient(to bottom, var(--color-input-disabled-one), var(--color-input-disabled-two));
+    z-index: -1;
+}
+
+.avatar-option input[type="radio"]{
+    opacity: 0;
+}
+
+.avatar-disabled input[type="radio"]{
+    opacity: 0;
+}
+
+.avatar-disabled * {
+    filter: grayscale(100%);
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  20% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.avatar-option:has(input[type="radio"]:checked) img{
+    background-image: linear-gradient(to bottom, var(--color-primary), var(--color-input-two));
+    border: 2px solid var(--color-primary);
+    animation-name: pulse;
+    animation-duration: 2s;
+    animation-iteration-count: infinite;
+    z-index: 1;
+}
+
+.avatar-name {
+    display: grid;
+    justify-content: center;
+    width: 100%;
+    justify-items: center;
+    .name-check-message{
+        color: var(--color-text-incorect);
+        font-size: larger;
+        font-weight: bolder;
+        
+    }
+
+    #name {
+        min-width: 10vw;
+        padding: 0 1vw;
+        field-sizing: content;
+    }
+}
+
+.button-group {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 1vw;
+    button{
+        min-width: 30%
+    }
+}
+
+.avatar-stats-selectors {
+    color: var(--color-text-one);
+    display: flex;
+    gap: 2vw;
+    width: 100%;
+    justify-content: center;
+    border-radius: 15px;
+}
+
+.bonus div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.avatar-stats-selectors .sub-content-zone{
+    width: 100%;
+    padding: 10px;
+    .bonus,
+    .dices {
+        justify-self: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 10vw;
+    }
+}
+
+.avatar-selection {
+    display: grid;
+    grid-template-columns: 5fr 3fr;
+    gap: 2vw;
+    padding: 5vh 5vw;
+    
+}
+
+.avatar-selection> .content-zone{
+    display: block;
+}
+
+.attributes-preview{
+    color: var(--color-text-one);
+    display: flex;
+    .sub-content-zone{
+        width: 100%;
+        .attributes-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        
+    }
+
+
+    .attribute {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        justify-items: center;
+    }
+}
+
+.avatar-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 3vh;
+}
+
+.alert-container {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(50, 50, 50, 0.75);
+    z-index: 1000;
+    inset: 0;
+    backdrop-filter: blur(5px);
+}
+
+.alert {
+    width: fit-content;
+    height: fit-content;
+    display: flex;
+    flex-direction: column;
+    padding: 25px;
+    padding-top: 10px;
+    background-color: rgba(25, 25, 25, 0.25);
+    border-radius: 10px;
+    border: 2px solid rgba(100, 100, 100, 0.25);
+    backdrop-filter: blur(5px);
+}
+
+.buttons-group {
+    display: flex;
+    justify-content: space-evenly;
+}
+
+p {
+    color: rgb(202, 202, 201)
+}
+
+button {
+    padding: 0 10px;
+}

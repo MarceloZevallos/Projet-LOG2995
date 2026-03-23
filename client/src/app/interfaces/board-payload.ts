@@ -1,10 +1,13 @@
-export const SPAWN = 'spawn';
+import { ObjectTexture } from '@app/constants/board.constants';
+import { GridCoord } from '@common/game';
 
-export type ObjectsPayload = {
-    spawn: { row: number; col: number }[];
-};
+export const SPAWN = ObjectTexture.Spawn;
 
-export type BoardPayload = {
+export interface ObjectsPayload {
+    spawn: GridCoord[];
+}
+
+export interface BoardPayload {
     name: string;
     description: string;
     size: number;
@@ -12,4 +15,4 @@ export type BoardPayload = {
     grid: number[][];
     objects: ObjectsPayload;
     previewImage: string;
-};
+}

@@ -1,0 +1,33 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.chat-header { display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:12px; }
+.chat-header h2 { margin:0; text-align:center; font-size:20px; letter-spacing:1px; color: #f2c94c; }
+.chat-user { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.78); }
+
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 8px;
+    max-height: calc(75vh - 160px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.message { display:flex; flex-direction:column; gap:4px; }
+.message .meta { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.message .author { font-weight:700; }
+.message .time { color: rgba(255,255,255,0.6); font-size:11px; }
+.message .bubble { background: rgba(0,0,0,0.35); padding:10px 12px; border-radius:10px; max-width:100%; word-wrap:break-word; color: #ffffff; }
+.message.system .bubble { background: rgba(255,255,255,0.06); color:#fff; font-style:italic; }
+
+.send { display:flex; gap:8px; align-items: center; margin-top:8px; }
+.send input { flex:1; padding:10px 12px; border-radius:6px; border:1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.02); color:inherit; }
+.send button { width:48px; height:40px; border-radius:6px; border:none; background:#2a5d9f; color:white; font-weight:700; cursor:pointer; }
+
+.messages::-webkit-scrollbar { width:10px; }
+.messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius:6px; }

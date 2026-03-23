@@ -1,4 +1,7 @@
-export type SpawnLimits = { min: number; max: number };
+export interface SpawnLimits {
+    min: number;
+    max: number;
+}
 
 export const SPAWN_LIMITS_BY_GRID_SIZE: Record<number, SpawnLimits> = {
     10: { min: 2, max: 2 },

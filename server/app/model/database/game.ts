@@ -1,4 +1,4 @@
-import { Game as GameInterface } from '@common/game';
+import { Game as GameInterface, GameObjects } from '@common/game';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document } from 'mongoose';
@@ -35,7 +35,7 @@ export class Game implements GameInterface {
         default: { spawn: [] },
         required: true,
     })
-    objects: { spawn: { row: number; col: number }[]; };
+    objects: GameObjects;
 
     @ApiProperty()
     @Prop({ required: false, index: true })

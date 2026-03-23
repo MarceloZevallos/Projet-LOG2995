@@ -1,0 +1,66 @@
+@if (!showCreateCharacterForm()) {
+<button type="button" class="back-button" [routerLink]="routeLinks.home">Retour</button>
+<div class="container">
+    <h1>Joindre une partie</h1>
+    <div class="header-actions">
+        <p>Nombre de parties : {{ joinableGames().length }}</p>
+    </div>
+    @if (!joinableGames().length) {
+    <div class="empty-state content-zone">
+        <h3>Aucune partie rejoignable</h3>
+        <p>Les salles ouvertes apparaitront ici des qu'une partie sera prete a accueillir des joueurs.</p>
+    </div>
+    }
+    @else {
+    <div class="games-list">
+        @for (joinableGame of joinableGames(); track joinableGame._id) {
+        <div
+            class="game joinable-game content-zone"
+            tabindex="0"
+            role="button"
+            (click)="proceedToCharacterCreation(joinableGame)"
+            (keydown.enter)="proceedToCharacterCreation(joinableGame)"
+            (keydown.space)="proceedToCharacterCreation(joinableGame); $event.preventDefault()"
+        >
+            <div class="game-presentation">
+                <div class="game-header">
+                    <h3>{{ joinableGame.game.name }}</h3>
+                    @if (joinableGame.game.previewImage) {
+                    <img [src]="joinableGame.game.previewImage" [alt]="joinableGame.game.name + ' preview'" class="game-preview-image tooltip-sibling">
+                    <div class="sub-content-zone tooltip">
+                        <h4>Description:</h4>
+                        <p>{{ joinableGame.game.description }}</p>
+                    </div>
+                    }
+                    <button type="button" class="btn-create" (click)="proceedToCharacterCreation(joinableGame); $event.stopPropagation()">
+                        Rejoindre la partie
+                    </button>
+                </div>
+
+                <div class="left-zone">
+                    <div class="sub-content-zone">
+                        <div class="information">
+                            <h4>Taille:</h4>
+                            <p>{{ getSizeLabel(joinableGame.game.size) }}</p>
+                        </div>
+                        <div class="information">
+                            <h4>Joueurs:</h4>
+                            <p>{{ currentPlayersForGame(joinableGame) }}/{{ maxPlayersForGame(joinableGame) }}</p>
+                        </div>
+                        <div class="information">
+                            <h4>Places restantes:</h4>
+                            <p>{{ maxPlayersForGame(joinableGame) - currentPlayersForGame(joinableGame) }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>
+}
+@else {
+<button type="button" class="back-button" (click)="navigateBack()">Retour</button>
+<app-character-creation></app-character-creation>
+}

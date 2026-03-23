@@ -1,5 +1,18 @@
-export type TileType = 'terrain' | 'wall';
-export type ObjectType = 'spawn' | 'none';
+export enum TileType {
+    Terrain = 'terrain',
+    Wall = 'wall',
+}
+
+export enum ObjectType {
+    Spawn = 'spawn',
+    None = 'none',
+}
+
+export enum SelectedTool {
+    Terrain = 'terrain',
+    Wall = 'wall',
+    Spawn = 'spawn',
+}
 
 export interface Tile {
     type: TileType;
@@ -19,7 +32,7 @@ export interface GameGrid {
 
 export interface GameState {
     grid: GameGrid;
-    selectedTool: 'terrain' | 'wall' | 'spawn';
+    selectedTool: SelectedTool;
     spawnCount: number;
     maxSpawns: number;
 }

@@ -1,51 +1,65 @@
+<app-toast></app-toast>
 <div class="main-container" (contextmenu)="preventContext($event)">
+    @if (board) {
+    <div class="editor-shell">
+        <h1 class="page-title">Informations de la partie</h1>
 
-    <div class="grid-container">
         <form class="content-zone input-container" [formGroup]="metaForm">
+            <div class="form-fields">
+                <div class="name-container">
+                    <h3>Nom :</h3>
+                    <input class="name-input" id="name" placeholder="Entrer..." formControlName="name"
+                        [maxlength]="maxNameLength">
+                </div>
 
-            <div class="name-container">
-                <h3>Nom : </h3>
-                <input class="name-input" id="name" placeholder="Entrer..." formControlName="name" maxlength="20">
+                <div class="description-container">
+                    <h3>Description :</h3>
+                    <textarea class="description-input" id="description" name="description" placeholder="Entrer..."
+                        formControlName="description" [maxlength]="maxDescriptionLength"></textarea>
+                </div>
             </div>
 
-            <div class="description-container">
-                <h3>Description : </h3>
-                <textarea class="description-input" id="description" name="name" placeholder="Entrer..."
-                    formControlName="description" maxlength="200"></textarea>
+            <div class="side-actions">
+                <button type="button" class="save-button" (click)="saveBoard()">Sauvegarder</button>
+                <button type="button" class="reset-button" (click)="reset()">Reinitialiser</button>
             </div>
 
-            <button type=" submit" class="save-button" [disabled]="isSaving" (click)="saveBoard()">
-                Sauvegarder</button>
-            <button type="reset" class="reset-button" [disabled]="isSaving" (click)="reset()">Reinitialiser</button>
+            <div class="validation-board sub-content-zone">
+                <h4>Validation de la carte</h4>
+                <div class="validation-list">
+                    @for (check of boardValidation.checks ?? []; track check.key) {
+                    <div class="validation-item" [class.validation-item-valid]="check.isValid"
+                        [class.validation-item-invalid]="!check.isValid">
+                        <span class="validation-status">{{ check.isValid ? 'OK' : 'NON' }}</span>
+                        <p>{{ check.label }}</p>
+                    </div>
+                    }
+                </div>
+            </div>
         </form>
-        <div class="middle">
-            <h1>Informations de la partie</h1>
+
+        <div class="middle-column">
             <app-editor-grid (cellClicked)="onCellClick($event)" [grid]="board.grid"
                 (cellMouseEnter)="onCellMouseEnter($event)" (cellUnclicked)="onCellUnclick()"></app-editor-grid>
-            <div class="bottom-buttons">
-                <button routerLink="/administrator">Annuler</button>
-            </div>
         </div>
 
-
         <div class="selectors-container">
-
             <app-editor-selector (itemClicked)="onItemClick($event)" [items]="tiles"
                 [title]="'Selecteur de tuile'"></app-editor-selector>
 
             <app-editor-selector (itemClicked)="onItemClick($event)" [items]="objects"
                 [title]="'Selecteur d\'objet'"></app-editor-selector>
         </div>
+
+        <div class="bottom-buttons">
+            <button type="button" [routerLink]="routeLinks.administrator">Annuler</button>
+        </div>
     </div>
-
-
-
+    } @else {
+    <div class="loading-shell">
+        <div class="content-zone loading-panel">
+            <h3>Chargement du jeu...</h3>
+        </div>
+    </div>
+    }
 </div>
-
-<ng-template #infoDialogContent>
-    <h2 mat-dialog-title>Information</h2>
-    <div mat-dialog-content>{{ dialogMessage }}</div>
-    <div mat-dialog-actions align="end">
-        <button mat-button mat-dialog-close>OK</button>
-    </div>
-</ng-template>

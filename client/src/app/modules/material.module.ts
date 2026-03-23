@@ -20,8 +20,8 @@ const modules = [
 ];
 
 /**
- * Material module
- * IMPORTANT : Retirer les modules non utilisés et ajouter seulement ceux vraiment utilisés
+ * Material module.
+ * Keep only the Angular Material modules that are actually used.
  */
 @NgModule({
     imports: [...modules],

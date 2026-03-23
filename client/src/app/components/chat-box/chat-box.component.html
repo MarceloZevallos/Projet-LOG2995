@@ -1,0 +1,21 @@
+<div class="chat-header">
+    <h2>ZONE DE CLAVARDAGE</h2>
+    <div class="chat-user">{{ currentUserName || 'Utilisateur' }}</div>
+</div>
+
+<div class="messages" #messagesContainer>
+    @for (message of messages; track message) {
+    <div class="message" [class.system]="message.userId === 'system'">
+        <div class="meta">
+            <span class="author" [style.color]="getAuthorColor(message)">{{ message.name || message.userId }}</span>
+            <small class="time">{{ formatTime(message.at) }}</small>
+        </div>
+        <div class="bubble">{{ message.message }}</div>
+    </div>
+    }
+</div>
+
+<div class="send">
+    <input [(ngModel)]="messageText" placeholder="Écrire un message..." [maxlength]="maxMessageLength" [disabled]="!canSendMessage" />
+    <button (click)="submitMessage()" [disabled]="!canSendMessage || !messageText">↩</button>
+</div>

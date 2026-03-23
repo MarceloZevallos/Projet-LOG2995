@@ -8,20 +8,34 @@ import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiT
 import { Response } from 'express';
 import { validateTerrainAccessibility, validateTerrainCoverage } from './grid.verifier';
 
-type ValidationReason = { code: string; details?: string };
+interface ValidationReason {
+    code: string;
+    details?: string;
+}
+
+interface GridValidationResult {
+    shouldRejectImmediately: boolean;
+    reasons: ValidationReason[];
+}
 const PERCENT_SCALE = 100;
 const MIN_TERRAIN_PERCENT = 50;
 
 @ApiTags('Games')
 @Controller('games')
 export class GameController {
-    constructor(private readonly gamesService: GameService,
+    constructor(private readonly gameService: GameService,
         private readonly adminGateway: AdminGateway,
     ) {}
 
     private sendError(response: Response, error: unknown): Response {
-        if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
-        return response.status(HttpStatus.INTERNAL_SERVER_ERROR).send(String(error));
+        if (error instanceof HttpException) {
+            const errorResponse = error.getResponse();
+            if (typeof errorResponse === 'string') {
+                return response.status(error.getStatus()).json({ message: errorResponse });
+            }
+            return response.status(error.getStatus()).json(errorResponse);
+        }
+        return response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message: 'INTERNAL_SERVER_ERROR' });
     }
 
     private pushTerrainCoverageReason(reasons: ValidationReason[], coverage: number): void {
@@ -29,6 +43,43 @@ export class GameController {
             code: 'TERRAIN_COVERAGE_INSUFFICIENT',
             details: `${Math.round(coverage * PERCENT_SCALE)}% < ${MIN_TERRAIN_PERCENT}%`,
         });
+    }
+
+    private buildInaccessibleTerrainReason(grid: number[][]): ValidationReason | null {
+        const access = validateTerrainAccessibility(grid);
+        if (access.ok) {
+            return null;
+        }
+
+        const sampleText = access.sample?.map((sampleCell) => `(${sampleCell.row},${sampleCell.col})`).join(', ') ?? 'n/a';
+        return {
+            code: 'INACCESSIBLE_TERRAIN',
+            details: `${access.unreachableCount} tuiles terrain inaccessibles (ex: ${sampleText})`,
+        };
+    }
+
+    private validateGrid(grid?: number[][], includeAccessibility = false): GridValidationResult {
+        const reasons: ValidationReason[] = [];
+        if (!grid) {
+            return { shouldRejectImmediately: false, reasons };
+        }
+
+        const coverage = validateTerrainCoverage(grid);
+        if (!coverage.ok) {
+            this.pushTerrainCoverageReason(reasons, coverage.coverage);
+            return { shouldRejectImmediately: true, reasons };
+        }
+
+        if (!includeAccessibility) {
+            return { shouldRejectImmediately: false, reasons };
+        }
+
+        const inaccessibleTerrainReason = this.buildInaccessibleTerrainReason(grid);
+        if (inaccessibleTerrainReason) {
+            reasons.push(inaccessibleTerrainReason);
+        }
+
+        return { shouldRejectImmediately: false, reasons };
     }
 
     @ApiOkResponse({
@@ -42,7 +93,7 @@ export class GameController {
     @Get('/')
     async allGames(@Res() response: Response): Promise<void> {
         try {
-            const games = await this.gamesService.getAllGames();
+            const games = await this.gameService.getAllGames();
             response.status(HttpStatus.OK).json(games);
         } catch (error) {
             this.sendError(response, error);
@@ -60,7 +111,7 @@ export class GameController {
     @Get('/visible')
     async visibleGames(@Res() response: Response): Promise<void> {
         try {
-            const games = await this.gamesService.getVisibleGames();
+            const games = await this.gameService.getVisibleGames();
             response.status(HttpStatus.OK).json(games);
         } catch (error) {
             this.sendError(response, error);
@@ -75,9 +126,9 @@ export class GameController {
         description: 'Return INTERNAL_SERVER_ERROR http status when request fails',
     })
     @Get('/:id')
-    async subjectCode(@Param('id') id: string, @Res() response: Response): Promise<void> {
+    async getGameById(@Param('id') id: string, @Res() response: Response): Promise<void> {
         try {
-            const game = await this.gamesService.getGame(id);
+            const game = await this.gameService.getGame(id);
             response.status(HttpStatus.OK).json(game);
         } catch (error) {
             this.sendError(response, error);
@@ -93,14 +144,11 @@ export class GameController {
     @Put('/:id')
     async modifyGame(@Param('id') id: string, @Body() gameDto: UpdateGameDto, @Res() response: Response): Promise<void> {
         try {
-            const reasons: ValidationReason[] = [];
+            const validation = this.validateGrid(gameDto.grid);
+            const reasons = validation.reasons;
 
-            if (gameDto.grid) {
-                const result = validateTerrainCoverage(gameDto.grid);
-                if (!result.ok) {
-                    this.pushTerrainCoverageReason(reasons, result.coverage);
-                    throw new HttpException({ message: 'GAME_INVALID', reasons }, HttpStatus.BAD_REQUEST);
-                }
+            if (validation.shouldRejectImmediately) {
+                throw new HttpException({ message: 'GAME_INVALID', reasons }, HttpStatus.BAD_REQUEST);
             }
 
             if (reasons.length > 0) {
@@ -108,7 +156,7 @@ export class GameController {
                 return;
             }
 
-            const updated = await this.gamesService.modifyGame(id, gameDto);
+            const updated = await this.gameService.modifyGame(id, gameDto);
             this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.OK).json(updated);
         } catch (error) {
@@ -125,24 +173,11 @@ export class GameController {
     @Post('/')
     async addGame(@Body() gameDto: CreateGameDto, @Res() response: Response): Promise<void> {
         try {
-            const reasons: ValidationReason[] = [];
+            const validation = this.validateGrid(gameDto.grid, true);
+            const reasons = validation.reasons;
 
-            if (gameDto.grid) {
-                const result = validateTerrainCoverage(gameDto.grid);
-                const access = validateTerrainAccessibility(gameDto.grid);
-
-                if (!result.ok) {
-                    this.pushTerrainCoverageReason(reasons, result.coverage);
-                    throw new HttpException({ message: 'GAME_INVALID', reasons }, HttpStatus.BAD_REQUEST);
-                }
-
-                if (!access.ok) {
-                    const sampleText = access.sample?.map((s) => `(${s.r},${s.c})`).join(', ') ?? 'n/a';
-                    reasons.push({
-                        code: 'INACCESSIBLE_TERRAIN',
-                        details: `${access.unreachableCount} tuiles terrain inaccessibles (ex: ${sampleText})`,
-                    });
-                }
+            if (validation.shouldRejectImmediately) {
+                throw new HttpException({ message: 'GAME_INVALID', reasons }, HttpStatus.BAD_REQUEST);
             }
 
             if (reasons.length > 0) {
@@ -150,7 +185,7 @@ export class GameController {
                 return;
             }
 
-            const created = await this.gamesService.addGame(gameDto);
+            const created = await this.gameService.addGame(gameDto);
             this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.CREATED).json(created);
         } catch (error) {
@@ -168,7 +203,7 @@ export class GameController {
     @Patch('/:id/visibility')
     async modifyVisibility(@Param('id') id: string, @Body() visibilityDto: UpdateVisibilityDto, @Res() response: Response): Promise<void> {
         try {
-            const game = await this.gamesService.setVisibility(id, visibilityDto.isHidden);
+            const game = await this.gameService.setVisibility(id, visibilityDto.isHidden);
             this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.OK).json(game);
         } catch (error) {
@@ -185,7 +220,7 @@ export class GameController {
     @Delete('/:id')
     async deleteGame(@Param('id') id: string, @Res() response: Response): Promise<void> {
         try {
-            await this.gamesService.deleteGame(id);
+            await this.gameService.deleteGame(id);
             this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.OK).send();
         } catch (error) {

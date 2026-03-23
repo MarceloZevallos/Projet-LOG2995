@@ -1,6 +1,6 @@
+<app-toast></app-toast>
 <div class="container">
-
-    <h1>Administration des Jeux</h1>
+    <h1>Administration des jeux</h1>
     <div class="header-actions">
         <p>Nombre de jeux : {{ length() }}</p>
     </div>
@@ -8,54 +8,59 @@
     <div class="games-list">
         @for (game of gameList(); track game.name) {
         <div class="game content-zone">
-            <div class="game-presentation ">
-
+            <div class="game-presentation">
                 <div class="game-header">
                     <h3>{{ game.name }}</h3>
-                    <img [src]="game.previewImage" [alt]="game.name + ' preview'"
-                        class="game-preview-image tooltip-sibling">
+                    <img [src]="game.previewImage" [alt]="game.name + ' preview'" class="game-preview-image tooltip-sibling">
                     <div class="sub-content-zone tooltip">
-                        <h4>Description: </h4>
+                        <h4>Description:</h4>
                         <p>{{ game.description }}</p>
                     </div>
-                </div>
 
-
-                <div class="sub-content-zone">
-                    <div class="information">
-                        <h4>Taille: </h4>
-                        <p>{{ getSizeLabel(game.size) }}</p>
-                    </div>
-                    <div class="information">
-                        <h4>Mode: </h4>
-                        <p>{{ game.mode === 1 ? 'Classique' : 'Capture the Flag' }}</p>
-                    </div>
-                    <div class="information">
-                        <h4>Visibilité: </h4>
-                        <p>{{ game.isHidden ? 'Caché' : 'Visible' }}</p>
-                    </div>
-                    <div class="information">
-                        <h4>Dernière modification: </h4>
-                        <p>{{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
+                    <div class="game-buttons">
+                        <button type="button" (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
+                        <button type="button" (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
+                        <button type="button" (click)="enterEditionMode(game._id)">Editer la partie</button>
+                        @if (isDeleteConfirmationOpen(game)) {
+                        <div class="delete-confirmation">
+                            <p>Supprimer "{{ game.name }}" ?</p>
+                            <button type="button" (click)="deleteGame(game)">Confirmer</button>
+                            <button type="button" (click)="cancelDeleteGame()">Annuler</button>
+                        </div>
+                        }
+                        @else {
+                        <button type="button" (click)="requestDeleteGame(game)">Supprimer</button>
+                        }
                     </div>
                 </div>
 
-                <div class="game-buttons">
-                    <!-- <div class="button-container"> -->
-                    <button (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
-                    <button (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
-                    <button (click)="enterEditionMode(game._id)">Éditer la partie</button>
-                    <button (click)="deleteGame(game)">Supprimer</button>
-                    <!-- </div> -->
+                <div class="left-zone">
+                    <div class="sub-content-zone">
+                        <div class="information">
+                            <h4>Taille:</h4>
+                            <p>{{ game.size | sizeLabel }}</p>
+                        </div>
+                        <div class="information">
+                            <h4>Mode:</h4>
+                            <p>{{ game.mode === modeId.Classic ? 'Classique' : 'Capture the Flag' }}</p>
+                        </div>
+                        <div class="information">
+                            <h4>Visibilite:</h4>
+                            <p>{{ game.isHidden ? 'Cache' : 'Visible' }}</p>
+                        </div>
+                        <div class="information">
+                            <h4>Derniere modification:</h4>
+                            <p>{{ game.lastModified | date:'dd/MM/yyyy HH:mm' }}</p>
+                        </div>
+                    </div>
                 </div>
             </div>
-
         </div>
         }
     </div>
 
     <div class="create-game-button">
-        <button class="btn-create" (click)="openCreateGameForm()">+ Créer un nouveau jeu</button>
+        <button class="btn-create" type="button" (click)="openCreateGameForm()">+ Creer un nouveau jeu</button>
         <button type="button" class="btn-secondary" (click)="goToHome()">Retour</button>
     </div>
 </div>
