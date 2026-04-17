@@ -1,40 +1,24 @@
 import { Injectable } from '@angular/core';
-import { GridCoord } from '@common/game';
-import { CombatPosture, CombatState, InspectInfo, PartyId, PartyPlayer, PartySnapshot, PlayerId, TurnState } from '@common/party';
+import type { CreateSessionPayload, JoinSessionPayload } from '@common/game-session';
+import { CombatState, EndGameStatistics, InspectInfo, PartyId, PartySnapshot, PlayerId, TurnState } from '@common/party';
+import { BuffState } from '@common/player';
 import { environment } from '@environments/environment';
 import { map, Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
-
-type PlayerInput = Omit<PartyPlayer, 'spawn' | 'position'>;
-
-interface CreateSessionPayload {
-    partyId: string;
-    gameId: string;
-    host: PlayerInput;
-    spawnPoints: GridCoord[];
-    grid: number[][];
-}
-
-interface JoinSessionPayload {
-    partyId: string;
-    player: PlayerInput;
-}
+import {
+    ChooseBuffOptionPayload,
+    ChooseCombatPosturePayload,
+    CompleteCombatRoundAnimationPayload,
+    ExecuteAttackPayload,
+    ExecuteBuffPayload,
+    MovePlayerPayload,
+    RequestReverseDoorPayload,
+    TileUpdatedPayload,
+} from './game-socket.types';
 
 interface EndTurnPayload {
     partyId: string;
     playerId: string;
-}
-
-export interface ExecuteAttackPayload {
-    partyId: string;
-    attackerId: string;
-    targetId: string;
-}
-
-export interface ChooseCombatPosturePayload {
-    partyId: PartyId;
-    playerId: PlayerId;
-    posture: CombatPosture;
 }
 
 interface LeaveSessionPayload {
@@ -59,12 +43,18 @@ export interface GameEndedPayload {
     winnerId: string | null;
     reason: string;
     redirectInMs: number;
+    statistics?: EndGameStatistics;
+}
+export interface RequestFlagTransferPayload {
+    partyId: PartyId;
+    requesterId: PlayerId;
+    targetId: PlayerId;
 }
 
-export interface MovePlayerPayload {
+export interface RespondToFlagTransferPayload {
     partyId: PartyId;
-    player: PlayerId;
-    newPosition: GridCoord;
+    playerId: PlayerId;
+    accept: boolean;
 }
 
 interface SnapshotResponse {
@@ -77,7 +67,11 @@ const GAME_EVENTS = {
     startSession: 'startSession',
     timerTick: 'timerTick',
     executeAttack: 'executeAttack',
+    executeBuff: 'executeBuff',
+    incrementBuffs: 'incrementBuffs',
     chooseCombatPosture: 'chooseCombatPosture',
+    chooseBuffOption: 'chooseBuffOption',
+    completeCombatRoundAnimation: 'completeCombatRoundAnimation',
     endTurn: 'endTurn',
     setInteractionAvailability: 'setInteractionAvailability',
     leaveSession: 'leaveSession',
@@ -89,6 +83,10 @@ const GAME_EVENTS = {
     gameEnded: 'gameEnded',
     movePlayer: 'movePlayer',
     toggleDebugMode: 'toggleDebugMode',
+    requestReverseDoor: 'requestReverseDoor',
+    tileUpdated: 'tileUpdated',
+    requestFlagTransfer: 'requestFlagTransfer',
+    respondToFlagTransfer: 'respondToFlagTransfer',
 
 } as const;
 
@@ -100,7 +98,7 @@ export class GameSocketService {
 
     constructor() {
         this.socket = io(environment.wsUrl, {
-            transports: ['websocket'],
+            transports: ['polling'],
         });
     }
 
@@ -115,6 +113,10 @@ export class GameSocketService {
         return this.onSessionUpdated().pipe(map((snapshot) => snapshot.combat));
     }
 
+    onBuffUpdated(): Observable<BuffState | undefined> {
+        return this.onSessionUpdated().pipe(map(snapshot => snapshot.buff));
+    }
+
     onSessionClosed(): Observable<void> {
         return new Observable((observer) => {
             this.socket.on(GAME_EVENTS.sessionClosed, () => observer.next());
@@ -126,6 +128,13 @@ export class GameSocketService {
         return new Observable((observer) => {
             this.socket.on(GAME_EVENTS.gameEnded, (payload: GameEndedPayload) => observer.next(payload));
             return () => this.socket.off(GAME_EVENTS.gameEnded);
+        });
+    }
+
+    onTileUpdated(): Observable<TileUpdatedPayload> {
+        return new Observable((observer) => {
+            this.socket.on(GAME_EVENTS.tileUpdated, (payload: TileUpdatedPayload) => observer.next(payload));
+            return () => this.socket.off(GAME_EVENTS.tileUpdated);
         });
     }
 
@@ -160,8 +169,28 @@ export class GameSocketService {
         this.socket.emit(GAME_EVENTS.executeAttack, payload);
     }
 
+    executeBuff(payload: ExecuteBuffPayload): void {
+        this.socket.emit(GAME_EVENTS.executeBuff, payload);
+    }
+
+    incrementBuffs(): void {
+        this.socket.emit(GAME_EVENTS.incrementBuffs);
+    }
+
+    reverseDoor(payload: RequestReverseDoorPayload): void {
+        this.socket.emit(GAME_EVENTS.requestReverseDoor, payload);
+    }
+
     chooseCombatPosture(payload: ChooseCombatPosturePayload): void {
         this.socket.emit(GAME_EVENTS.chooseCombatPosture, payload);
+    }
+
+    chooseBuffOption(payload: ChooseBuffOptionPayload): void {
+        this.socket.emit(GAME_EVENTS.chooseBuffOption, payload);
+    }
+
+    completeCombatRoundAnimation(payload: CompleteCombatRoundAnimationPayload): void {
+        this.socket.emit(GAME_EVENTS.completeCombatRoundAnimation, payload);
     }
 
     endTurn(payload: EndTurnPayload): void {
@@ -198,8 +227,15 @@ export class GameSocketService {
         this.socket.emit(GAME_EVENTS.toggleDebugMode, { partyId, playerId });
     }
 
+    requestFlagTransfer(payload: RequestFlagTransferPayload): void {
+        this.socket.emit(GAME_EVENTS.requestFlagTransfer, payload);
+    }
+
+    respondToFlagTransfer(payload: RespondToFlagTransferPayload): void {
+        this.socket.emit(GAME_EVENTS.respondToFlagTransfer, payload);
+    }
+
     disconnect(): void {
         this.socket.disconnect();
     }
-
 }

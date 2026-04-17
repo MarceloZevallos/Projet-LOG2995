@@ -5,19 +5,19 @@
 
 .main-container {
     height: 100dvh;
-    padding: 1.25vh 1.5vw;
-    overflow: hidden;
+    padding: calc(clamp(0.85rem, 1vw, 1.25rem) + 3.75rem) 1.5vw 1.5rem;
+    overflow: auto;
 }
 
 .editor-shell {
-    height: 100%;
+    min-height: 100%;
     display: grid;
     grid-template-columns: minmax(16rem, 0.9fr) minmax(24rem, 1.3fr) minmax(16rem, 0.85fr);
     grid-template-areas:
         ". title ."
         "form board selectors"
         ". actions .";
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: stretch;
     align-content: start;
     justify-content: center;
@@ -32,7 +32,7 @@
 
 .input-container {
     grid-area: form;
-    height: auto;
+    height: fit-content;
     min-height: 0;
     padding: 1.5vh 1.5vw;
     display: flex;
@@ -68,24 +68,16 @@
     width: min(100%, 20rem);
 }
 
+.field-error {
+    width: min(100%, 20rem);
+    margin: 0;
+    color: #ff8a8a;
+    font-size: 0.9rem;
+    line-height: 1.2;
+}
+
 .description-input {
     min-height: clamp(6.5rem, 15dvh, 10rem);
-}
-
-.side-actions {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: stretch;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-}
-
-.side-actions button {
-    flex: 1 1 12rem;
-    width: auto;
-    min-width: 0;
-    max-width: none;
 }
 
 .validation-board {
@@ -165,11 +157,21 @@
     grid-area: actions;
     display: flex;
     justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
 }
 
 .bottom-buttons button {
-    width: min(100%, 20rem);
+    width: min(100%, 18rem);
     max-width: none;
+}
+
+.save-button {
+    order: 2;
+}
+
+.reset-button {
+    order: 1;
 }
 
 .loading-shell {
@@ -187,7 +189,6 @@
     .main-container {
         height: auto;
         min-height: 100dvh;
-        overflow: visible;
     }
 
     .editor-shell {

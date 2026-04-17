@@ -1,6 +1,6 @@
 import { SelectedAvatarDto } from '@app/model/dto/joinable-game/selected-avatar.dto';
 import { JoinableGameService } from '@app/services/joinable-game/joinable-game.service';
-import { LobbyService } from '@app/services/lobby.service';
+import { LobbyService } from '@app/services/lobby/lobby.service';
 import { ConflictException, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
@@ -82,6 +82,27 @@ describe('JoinableGameService', () => {
         expect(result.locked).toBe(true);
     });
 
+    it('getJoinableGame includes avatars already used by virtual players', async () => {
+        model.findOne.mockResolvedValue(makeJoinableGame({ toObject: () => makeJoinableGame() }));
+        lobbyService.getLobby.mockReturnValue({
+            players: [
+                { socketId: 'socket-1', userId: 'user-1', name: 'Alice', avatar: 'assets/avatars/Ares.png' },
+                {
+                    socketId: 'virtual-1',
+                    userId: 'jv-1',
+                    name: 'JV-1',
+                    avatar: 'assets/avatars/Zeus.png',
+                    virtualProfile: 'aggressive',
+                },
+            ],
+            locked: false,
+        });
+
+        const result = await service.getJoinableGame('id-1');
+
+        expect(result.selectedAvatars).toContainEqual({ socketId: 'virtual-1', avatar: 'assets/avatars/Zeus.png' });
+    });
+
     it('getJoinableGame throws NotFoundException if game is missing', async () => {
         model.findOne.mockResolvedValue(null);
 
@@ -149,13 +170,41 @@ describe('JoinableGameService', () => {
 
     it('joinJoinableGame updates the game and handles if game isnt found', async () => {
         const updated = makeJoinableGame();
+        model.findOne.mockResolvedValue(makeJoinableGame({ toObject: () => makeJoinableGame() }));
         model.updateOne.mockResolvedValue(undefined);
         model.findOneAndUpdate.mockResolvedValue(updated);
-        expect(await service.joinJoinableGame('id-1', 'socket-1', 'a.png')).toBe(updated);
+        await expect(service.joinJoinableGame('id-1', 'socket-1', 'a.png')).resolves.toMatchObject(updated);
 
+        model.findOne.mockResolvedValue(makeJoinableGame({
+            toObject: () => makeJoinableGame({ reservedAvatars: [{ socketId: 'socket-2', avatar: 'a.png' }] }),
+            reservedAvatars: [{ socketId: 'socket-2', avatar: 'a.png' }],
+        }));
+        await expect(service.joinJoinableGame('id-1', 'socket-1', 'a.png'))
+            .rejects.toBeInstanceOf(ConflictException);
+
+        model.findOne.mockResolvedValue(makeJoinableGame({ toObject: () => makeJoinableGame() }));
         model.findOneAndUpdate.mockResolvedValue(null);
         await expect(service.joinJoinableGame('id-1', 'socket-1', 'a.png'))
             .rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('joinJoinableGame rejects an avatar already used by a virtual player', async () => {
+        model.findOne.mockResolvedValue(makeJoinableGame({ toObject: () => makeJoinableGame() }));
+        lobbyService.getLobby.mockReturnValue({
+            players: [
+                {
+                    socketId: 'virtual-1',
+                    userId: 'jv-1',
+                    name: 'JV-1',
+                    avatar: 'assets/avatars/Zeus.png',
+                    virtualProfile: 'aggressive',
+                },
+            ],
+            locked: false,
+        });
+
+        await expect(service.joinJoinableGame('id-1', 'socket-1', 'assets/avatars/Zeus.png'))
+            .rejects.toThrow('Le personnage a deja ete selectionne.');
     });
 
     it('reserveAvatar prevents duplicates from happening ', async () => {
@@ -181,7 +230,7 @@ describe('JoinableGameService', () => {
         }) as never);
         const reservedUpdated = makeJoinableGame({ reservedAvatars: [{ socketId: 's2', avatar: 'a.png' }] });
         model.findOneAndUpdate.mockResolvedValue(reservedUpdated);
-        expect(await service.reserveAvatar('id-1', 's2', 'a.png')).toBe(reservedUpdated);
+        await expect(service.reserveAvatar('id-1', 's2', 'a.png')).resolves.toMatchObject(reservedUpdated);
 
         model.updateOne.mockResolvedValue(undefined);
 
@@ -204,7 +253,7 @@ describe('JoinableGameService', () => {
         const updated = makeJoinableGame({ characterCreationSocketIds: ['socket-1'] });
 
         model.findOneAndUpdate.mockResolvedValue(updated);
-        expect(await service.joinCharacterCreation('id-1', 'socket-1')).toBe(updated);
+        await expect(service.joinCharacterCreation('id-1', 'socket-1')).resolves.toMatchObject(updated);
 
         model.findOneAndUpdate.mockResolvedValue(null);
         await expect(service.joinCharacterCreation('id-1', 'socket-1'))
@@ -232,7 +281,7 @@ describe('JoinableGameService', () => {
         model.findOneAndUpdate.mockResolvedValue(leaveUpdated);
 
         const cleaned = await service.removeSocketSelections('socket-1');
-        expect(cleaned).toEqual([leaveUpdated]);
+        expect(cleaned).toEqual([expect.objectContaining(leaveUpdated)]);
 
         model.findByIdAndUpdate.mockResolvedValue(null);
         model.exists.mockResolvedValue(false);

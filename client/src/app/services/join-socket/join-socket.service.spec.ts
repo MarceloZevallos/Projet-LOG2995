@@ -83,6 +83,25 @@ describe('JoinSocketService', () => {
         expect(socketSpy.disconnect).toHaveBeenCalled();
     });
 
+    it('should recreate the socket after disconnect', () => {
+        const nextSocket = jasmine.createSpyObj('nextSocket', ['on', 'off', 'emit', 'disconnect']) as typeof socketSpy;
+        nextSocket.id = 'socket-2';
+        nextSocket.connected = true;
+        nextSocket.on.and.callFake((event: string, handler: (...args: unknown[]) => void) => {
+            handlers[event] = handlers[event] || [];
+            handlers[event].push(handler);
+        });
+        nextSocket.off.and.callFake((event: string) => {
+            delete handlers[event];
+        });
+
+        service.disconnect();
+        socketFactory = nextSocket;
+
+        expect(service.getSocketId()).toBe('socket-2');
+        expect(socketSpy.disconnect).toHaveBeenCalled();
+    });
+
 
     it('cleanupSelections should emit disconnectPlayer', () => {
         service.cleanupSelections();
@@ -104,7 +123,11 @@ describe('JoinSocketService', () => {
                 listIndex: 0,
                 isHidden: false,
                 lastModified: new Date(),
-                objects: { spawn: [] },
+                objects: {
+                    spawn: [],
+                    attackSanctuaries: [],
+                    healthSanctuaries: [],
+                },
                 previewImage: '',
             },
             roomId: 'room-1',
@@ -132,7 +155,11 @@ describe('JoinSocketService', () => {
                 listIndex: 0,
                 isHidden: false,
                 lastModified: new Date(),
-                objects: { spawn: [] },
+                objects: {
+                    spawn: [],
+                    attackSanctuaries: [],
+                    healthSanctuaries: [],
+                },
                 previewImage: '',
             },
             roomId: 'room-1',

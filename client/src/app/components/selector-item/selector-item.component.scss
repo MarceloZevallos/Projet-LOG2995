@@ -1,66 +1,90 @@
-$selector-item-width: 6vw;
-
-.selector-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: min(6vw, 10vh);
-    border-radius: 7.5px;
-    position: relative;
-    margin-bottom: 0.5rem;
-    user-select: none;
-}
-
-.selector-item img {
-    width: 80%;
-}
-
-.selector-item p {
-    font-size: clamp(0.75em, 1vw, 1em);
-    margin: 0.25em 0;
-    text-align: center;
-}
-
-.hover {
-    padding-top: 1em;
+.info {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 100%;
-    width: 100%;
+    text-align: center;
 }
 
-.hover:hover {
+.selector-item {
+    position: relative;
+    padding: 1rem 0.85rem 0.75rem;
+    width: 100%;
+    min-height: 8.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.selector-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(245, 205, 56, 0.5);
+}
+
+p {
+    margin: 0;
+    margin-top: 0.5vh;
+}
+
+img {
+    width: min(100%, 3.4rem);
+    image-rendering: pixelated;
+}
+
+.object-count { 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    background-color: var(--color-primary);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    text-align: center;
+    top: -0.45rem;
+    right: -0.35rem;
+    z-index: 100;
 }
 
 .active-item {
     outline: 2px solid var(--color-primary);
 }
 
-.tooltip {
-    width: 10vw;
-    height: 10vh;
-    transform: translateY(-10vh);
-}
-
-.object-count {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: absolute;
-    left: $selector-item-width - 1vw;
-    top: -1vh;
-    background-color: var(--color-primary);
-    border-radius: 100px;
-    width: 1.5em;
-    aspect-ratio: 1 / 1;
-    text-align: center;
-}
-.active-item.used-item{
-    outline: none;
-}
 .used-item {
     background-color: var(--color-used-object-bg);
+    outline: none;
+}
+
+.tooltip {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    min-width: min(14rem, calc(100vw - 2rem));
+    width: max-content;
+    max-width: min(18rem, calc(100vw - 2rem));
+    height: auto;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    text-align: center;
+}
+
+.selector-item:hover .tooltip {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease;
+    margin: 0 auto;
+    transform: translate(-50%, calc(-100% - 0.75rem));
+    height: fit-content;
+    backdrop-filter: blur(5px);
+    z-index: 200;
+    color: var(--color-text-one);
+}
+
+.selector-item .description {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
 }

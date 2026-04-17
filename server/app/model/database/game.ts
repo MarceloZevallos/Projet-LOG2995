@@ -31,8 +31,11 @@ export class Game implements GameInterface {
     @Prop({
         type: {
             spawn: [{ row: Number, col: Number }],
+            flag: [{ row: Number, col: Number }],
+            attackSanctuaries: [{ row: Number, col: Number }],
+            healthSanctuaries: [{ row: Number, col: Number }],
         },
-        default: { spawn: [] },
+        default: { spawn: [], attackSanctuaries: [], healthSanctuaries: [], flag: [] },
         required: true,
     })
     objects: GameObjects;

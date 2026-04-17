@@ -1,4 +1,4 @@
-import { CombatPosture } from '@common/party';
+import { CombatPosture, GameMode } from '@common/party';
 import { TestBed } from '@angular/core/testing';
 import { GameSocketService } from './game-socket.service';
 
@@ -38,13 +38,14 @@ describe('GameSocketService', () => {
         expect(socket.off).toHaveBeenCalledWith('sessionUpdated');
     });
 
-    it('should emit createSession, executeAttack, chooseCombatPosture and setInteractionAvailability events', () => {
+    it('should emit createSession, executeAttack, chooseCombatPosture, completeCombatRoundAnimation and setInteractionAvailability events', () => {
         const socket = (service as unknown as { socket: { emit: (event: string, payload: unknown) => void } }).socket;
         spyOn(socket, 'emit');
 
         service.createSession({
             partyId: 'party-test',
             gameId: 'game-test',
+            mode: GameMode.Classic,
             host: {
                 attributes: {
                     id: 'host',
@@ -70,12 +71,18 @@ describe('GameSocketService', () => {
                     victories: 0,
                     team: null,
                     active: true,
-                    hasFlag: false,
+                    carriedFlag: undefined,
                     spawn: { row: 0, col: 0 },
+                    buff: {
+                        attack: {},
+                        health: {},
+                    },
                 },
             },
+            sanctuaries: [],
             spawnPoints: [{ row: 0, col: 0 }],
             grid: [[0]],
+            objects: { spawn: [{ row: 0, col: 0 }] },
         });
 
         service.setInteractionAvailability({
@@ -97,9 +104,16 @@ describe('GameSocketService', () => {
             posture: CombatPosture.Offensive,
         });
 
+        service.completeCombatRoundAnimation({
+            partyId: 'party-test',
+            playerId: 'host',
+            round: 1,
+        });
+
         expect(socket.emit).toHaveBeenCalledWith('createSession', jasmine.any(Object));
         expect(socket.emit).toHaveBeenCalledWith('executeAttack', jasmine.any(Object));
         expect(socket.emit).toHaveBeenCalledWith('chooseCombatPosture', jasmine.any(Object));
+        expect(socket.emit).toHaveBeenCalledWith('completeCombatRoundAnimation', jasmine.any(Object));
         expect(socket.emit).toHaveBeenCalledWith('setInteractionAvailability', jasmine.any(Object));
     });
 });

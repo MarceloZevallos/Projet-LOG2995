@@ -1,7 +1,10 @@
+import { ObjectTexture, Size } from '@app/constants/board.constants';
 import { SPAWN } from '@app/interfaces/board-payload';
-import { Size } from '@app/constants/board.constants';
 import { Cell } from './cell';
 import { SelectorObject } from './selector-object';
+
+const LARGE_SANCTUARY_COUNT = 4;
+const COORD_THREE = 3;
 
 describe('SelectorObject', () => {
     it('should have a maxAmount for spawn texture', () => {
@@ -46,5 +49,48 @@ describe('SelectorObject', () => {
         obj.apply(cell);
         expect(cell.object).toBeNull();
         expect(obj.placedAmount).toBe(0);
+    });
+
+    it('should set sanctuary max amount based on board size', () => {
+        const small = new SelectorObject(
+            'assets/objects/sanctuary-attack.png',
+            ObjectTexture.SanctuaryAttack,
+            'Sanctuary Attack',
+            '',
+            Size.Small,
+        );
+        const medium = new SelectorObject(
+            'assets/objects/sanctuary-attack.png',
+            ObjectTexture.SanctuaryAttack,
+            'Sanctuary Attack',
+            '',
+            Size.Medium,
+        );
+        const large = new SelectorObject(
+            'assets/objects/sanctuary-attack.png',
+            ObjectTexture.SanctuaryAttack,
+            'Sanctuary Attack',
+            '',
+            Size.Large,
+        );
+
+        expect(small.maxAmount).toBe(1);
+        expect(medium.maxAmount).toBe(2);
+        expect(large.maxAmount).toBe(LARGE_SANCTUARY_COUNT);
+    });
+
+    it('apply should use the clicked tile as the one to hold sanctuary', () => {
+        const sanctuary = new SelectorObject(
+            'assets/objects/sanctuary-health.png',
+            ObjectTexture.SanctuaryHealth,
+            'Sanctuary Health',
+            '',
+            Size.Small,
+        );
+        const sanctCell = new Cell(2, COORD_THREE);
+
+        sanctuary.apply(sanctCell);
+
+        expect(sanctCell.object).toBe(sanctuary);
     });
 });

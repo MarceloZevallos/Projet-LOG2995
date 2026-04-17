@@ -27,7 +27,11 @@ describe('JoinPageComponent', () => {
         listIndex: 0,
         isHidden: false,
         lastModified: new Date(),
-        objects: { spawn: [] },
+        objects: {
+            spawn: [],
+            attackSanctuaries: [],
+            healthSanctuaries: [],
+        },
         previewImage: '',
     };
 
@@ -142,5 +146,15 @@ describe('JoinPageComponent', () => {
         expect(characterCreationServiceStub.previousPage).toBe(AppRoutePath.JoinGame);
         expect(characterCreationServiceStub.joinableGame).toEqual(joinableGame);
         expect(component.showCreateCharacterForm()).toBeTrue();
+    });
+
+    it('should reload joinable games when the socket emits an update', () => {
+        const loadJoinableGamesSpy = spyOn(component, 'loadJoinableGames').and.callThrough();
+
+        fixture.detectChanges();
+        loadJoinableGamesSpy.calls.reset();
+        joinableGamesUpdated$.next();
+
+        expect(loadJoinableGamesSpy).toHaveBeenCalledTimes(1);
     });
 });

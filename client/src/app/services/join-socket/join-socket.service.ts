@@ -8,50 +8,49 @@ import { io, Socket } from 'socket.io-client';
     providedIn: 'root',
 })
 export class JoinSocketService {
-    private socket: Socket;
-
-    constructor() {
-        this.socket = this.createSocket();
-    }
+    private socket: Socket | null = this.createSocket();
 
     protected createSocket(): Socket {
         return io(environment.wsUrl, {
-            transports: ['websocket'],
+            transports: ['polling'],
         });
     }
 
     onJoinableGamesUpdated(): Observable<void> {
         return new Observable((observer) => {
-            this.socket.on('joinableGamesUpdated', () => {
+            const socket = this.getSocket();
+            socket.on('joinableGamesUpdated', () => {
                 observer.next();
             });
 
             return () => {
-                this.socket.off('joinableGamesUpdated');
+                socket.off('joinableGamesUpdated');
             };
         });
     }
 
     onAvatarsUpdated(): Observable<JoinableGameAvatarState> {
         return new Observable((observer) => {
-            this.socket.on('reservedAvatarsUpdated', (avatarState) => {
+            const socket = this.getSocket();
+            socket.on('reservedAvatarsUpdated', (avatarState) => {
                 observer.next(avatarState);
             });
 
             return () => {
-                this.socket.off('reservedAvatarsUpdated');
+                socket.off('reservedAvatarsUpdated');
             };
         });
     }
 
     getSocketId(): string | undefined {
-        return this.socket?.id;
+        return this.getSocket().id;
     }
 
     disconnect(): void {
         if (this.socket) {
             this.socket.emit('disconnectPlayer');
             this.socket.disconnect();
+            this.socket = null;
         }
     }
 
@@ -62,19 +61,27 @@ export class JoinSocketService {
     }
 
     joinRoom(joinableGame: JoinableGame): void {
-        this.socket.emit('joinRoom', joinableGame.roomId);
+        this.getSocket().emit('joinRoom', joinableGame.roomId);
     }
 
     joinCharacterCreation(joinableGame: JoinableGame): void {
-        this.socket.emit('joinCharacterCreation', {
+        this.getSocket().emit('joinCharacterCreation', {
             joinableGameId: joinableGame._id,
         });
     }
 
     updateSelectedAvatars(joinableGameId: string, selectedAvatar: string): void {
-        this.socket.emit('avatarReservationRequest', {
+        this.getSocket().emit('avatarReservationRequest', {
             joinableGameId,
             selectedAvatar,
         });
+    }
+
+    private getSocket(): Socket {
+        if (!this.socket) {
+            this.socket = this.createSocket();
+        }
+
+        return this.socket;
     }
 }

@@ -9,9 +9,11 @@ import { ChatEvents } from './chat.gateway.events';
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
     @WebSocketServer() private server: Server;
 
-    private readonly room = PRIVATE_ROOM_ID;
+    private readonly room: string;
 
-    constructor(private readonly logger: Logger) {}
+    constructor(private readonly logger: Logger) {
+        this.room = PRIVATE_ROOM_ID;
+    }
 
     @SubscribeMessage(ChatEvents.Validate)
     validate(socket: Socket, word: string) {

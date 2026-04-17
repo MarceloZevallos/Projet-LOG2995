@@ -3,9 +3,9 @@ import { JoinableGame } from '@app/model/database/joinable-game';
 import { CreateJoinableGameDto } from '@app/model/dto/joinable-game/create-joinable-game.dto';
 import { JoinJoinableGameDto } from '@app/model/dto/joinable-game/join-joinable-game.dto';
 import { JoinableGameService } from '@app/services/joinable-game/joinable-game.service';
-import { isJoinableGameFull } from '@common/joinable-game';
+import { isJoinableGameFull } from '@common/joinable-game.utils';
 import { Body, ConflictException, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Query, Res } from '@nestjs/common';
-import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 
 @ApiTags('Joinable games')
@@ -119,7 +119,7 @@ export class JoinableGameController {
             const joinableGame = await this.joinableGameService.getJoinableGame(id);
             const hasReservedSlot = joinableGame.characterCreationSocketIds?.includes(joinDto.playerSocketId);
             if (isJoinableGameFull(joinableGame) && !hasReservedSlot) {
-                throw new ConflictException('Joinable game full');
+                throw new ConflictException('La partie joignable est complete.');
             }
 
             const rawSelections = (joinableGame.selectedAvatars ?? []) as unknown[];
@@ -130,7 +130,7 @@ export class JoinableGameController {
                 return false;
             });
             if (alreadySelected) {
-                throw new ConflictException('Character has already been selected');
+                throw new ConflictException('Le personnage a deja ete selectionne.');
             }
 
             const updatedJoinableGame = await this.joinableGameService.joinJoinableGame(id, joinDto.playerSocketId, joinDto.selectedAvatar);
@@ -144,7 +144,7 @@ export class JoinableGameController {
         }
     }
 
-    @ApiOkResponse({
+    @ApiNoContentResponse({
         description: 'Delete a joinable game',
     })
     @ApiInternalServerErrorResponse({
@@ -155,9 +155,10 @@ export class JoinableGameController {
         try {
             await this.joinableGameService.deleteJoinableGame(id);
             this.joinGateway.notifyJoinableGamesUpdated();
-            response.status(HttpStatus.OK).send();
+            response.status(HttpStatus.NO_CONTENT).send();
         } catch (error) {
             this.sendError(response, error);
         }
     }
 }
+

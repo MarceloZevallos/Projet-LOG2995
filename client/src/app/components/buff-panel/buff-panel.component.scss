@@ -1,0 +1,168 @@
+:host {
+    --buff-accent: 255 142 61;
+    --buff-accent-strong: 255 147 64;
+    --buff-accent-dark: 120 31 16;
+    --buff-highlight: 255 214 176;
+    --buff-card-border: 255 215 168;
+    --buff-card-glow: 255 173 104;
+    --buff-title: 255 213 168;
+    box-sizing: border-box;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 1rem;
+    border: 1px solid rgb(var(--buff-accent) / 38%);
+    border-radius: 1rem;
+    background:
+        linear-gradient(180deg, rgb(var(--buff-accent-strong) / 14%), rgb(var(--buff-accent-dark) / 16%)),
+        rgb(18 15 17 / 82%);
+    box-shadow: inset 0 1px 0 rgb(var(--buff-highlight) / 14%), 0 0.9rem 2rem rgb(0 0 0 / 18%);
+    overflow: hidden;
+}
+
+:host(.buff-panel--health) {
+    --buff-accent: 89 186 123;
+    --buff-accent-strong: 83 176 114;
+    --buff-accent-dark: 23 89 50;
+    --buff-highlight: 178 228 198;
+    --buff-card-border: 122 201 156;
+    --buff-card-glow: 104 196 149;
+    --buff-title: 210 255 230;
+}
+
+h3 {
+    margin: 0 0 1vw;
+    color: rgb(var(--buff-title) / 1);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.buff-header {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 22rem));
+    gap: 1rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.option-container {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: 0.85rem;
+    background: rgb(255 255 255 / 4%);
+}
+
+.option {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.75rem;
+    border: 1px solid rgb(var(--buff-card-border) / 14%);
+    border-radius: 0.75rem;
+    background:
+        radial-gradient(circle at 20% 20%, rgb(var(--buff-card-glow) / 12%), transparent 58%),
+        rgb(255 255 255 / 3%);
+}
+
+.option-name {
+    color: rgb(var(--buff-title) / 1);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.probability {
+    color: var(--color-input-two);
+    font-size: 0.9rem;
+}
+
+.statistics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem 0.75rem;
+    color: var(--color-text-one);
+    font-size: 0.95rem;
+}
+
+.stat {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 0.55rem;
+    align-items: center;
+    justify-content: start;
+}
+
+.stat-name {
+    color: var(--color-input-two);
+    overflow-wrap: anywhere;
+}
+
+.value {
+    font-weight: 700;
+    color: rgb(var(--buff-title) / 1);
+}
+
+button {
+    min-height: 2.6rem;
+    border: 1px solid rgb(var(--buff-accent) / 55%);
+    border-radius: 0.65rem;
+    background:
+        linear-gradient(180deg, rgb(var(--buff-accent-strong) / 35%), rgb(var(--buff-accent-dark) / 55%)),
+        rgb(40 33 35 / 85%);
+    color: rgb(var(--buff-title) / 1);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 1px 0 rgb(var(--buff-highlight) / 22%), 0 0.4rem 0.9rem rgb(0 0 0 / 25%);
+    transition: transform 50ms ease, box-shadow 50ms ease, border-color 50ms ease, filter 50ms ease;
+}
+
+button[disabled] {
+    border-color: rgb(var(--buff-accent) / 18%);
+    background:
+        linear-gradient(180deg, rgb(120 120 120 / 18%), rgb(60 60 60 / 32%)),
+        rgb(35 32 34 / 75%);
+    color: rgb(var(--buff-title) / 55%);
+    box-shadow: none;
+    cursor: not-allowed;
+    filter: grayscale(0.35) brightness(0.9);
+}
+
+button:active {
+    box-shadow: inset 0 2px 6px rgb(0 0 0 / 25%);
+    filter: brightness(0.98);
+    transform: translateY(0);
+}
+
+.context {
+    grid-column: 1 / span 2;
+    color: var(--color-text-one);
+    font-size: 14px;
+    text-align: center;
+}
+
+.info {
+    grid-column: 1 / span 2;
+    width: fit-content;
+    margin: 0.35rem auto 0;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid rgb(var(--buff-accent) / 25%);
+    border-radius: 10px;
+    background:
+        radial-gradient(circle at 15% 20%, rgb(var(--buff-card-glow) / 18%), transparent 60%),
+        rgb(255 255 255 / 4%);
+    color: rgb(var(--buff-title) / 1);
+    font-size: 12.5px;
+    text-align: center;
+    box-shadow: inset 0 1px 0 rgb(var(--buff-highlight) / 14%);
+}
+
+.cancel-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 1.5vh;
+}

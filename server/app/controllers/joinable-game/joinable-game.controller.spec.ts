@@ -114,6 +114,7 @@ describe('JoinableGameController', () => {
         await controller.joinJoinableGame('id-1', { playerSocketId: 's1', selectedAvatar: 'a.png' } as never, res);
 
         expect(res.status).toHaveBeenCalledWith(HttpStatus.CONFLICT);
+        expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ message: 'La partie joignable est complete.' }));
     });
 
     it('joinJoinableGame should return conflict when avatar already selected', async () => {
@@ -124,6 +125,7 @@ describe('JoinableGameController', () => {
         await controller.joinJoinableGame('id-1', { playerSocketId: 's2', selectedAvatar: 'a.png' } as never, res);
 
         expect(res.status).toHaveBeenCalledWith(HttpStatus.CONFLICT);
+        expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ message: 'Le personnage a deja ete selectionne.' }));
     });
 
     it('joinJoinableGame should join game and notify', async () => {
@@ -145,7 +147,7 @@ describe('JoinableGameController', () => {
 
         await controller.deleteJoinableGame('id-1', res);
         expect(joinGateway.notifyJoinableGamesUpdated).toHaveBeenCalled();
-        expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NO_CONTENT);
     });
 
 });

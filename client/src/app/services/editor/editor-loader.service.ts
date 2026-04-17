@@ -8,7 +8,7 @@ import { EditBoardService } from '@app/services/board/edit-board.service';
 import { GameObjects } from '@common/game';
 import { SelectorService } from './selector.service';
 
-export interface LoadResult {
+interface LoadResult {
     board: Board;
     objects?: GameObjects;
 }
@@ -45,9 +45,10 @@ export class EditorLoaderService {
             this.boardConfigService.setConfig(storageMode, storageSize);
         }
         const board = this.boardConfigService.createBoard();
-        Cell.nextId = 0;
-        this.selectorService.initItems(board.grid.size);
-        return { board };
+        Cell.resetNextId();
+        this.selectorService.initItems(board.grid.size, board.mode);
+        const result: LoadResult = { board };
+        return result;
     }
 
     private async loadExistingBoard(boardId: string): Promise<LoadResult> {
@@ -55,9 +56,11 @@ export class EditorLoaderService {
         this.editService.boardId = boardId;
         const board = await this.editService.getBoard();
         if (board) {
-            const objects = this.editService.objects ?? { spawn: [] };
-            this.selectorService.initItemsEdit(board, objects);
-            return { board, objects };
+            const objects = this.editService.getObjects();
+            this.boardConfigService.setConfig(board.mode, board.size);
+            this.selectorService.initItemsEdit(board, objects, board.mode);
+            const result: LoadResult = { board, objects };
+            return result;
         }
         return this.createNewBoard();
     }
@@ -67,18 +70,22 @@ export class EditorLoaderService {
             this.editService.boardId = boardId;
             const board = await this.editService.getBoard();
             if (board) {
-                const objects = this.editService.objects ?? { spawn: [] };
-                this.selectorService.initItemsEdit(board, objects);
-                return { board, objects };
+                const objects = this.editService.getObjects();
+                this.boardConfigService.setConfig(board.mode, board.size);
+                this.selectorService.initItemsEdit(board, objects, board.mode);
+                const result: LoadResult = { board, objects };
+                return result;
             }
         }
         return this.resetNewBoard();
     }
 
     private resetNewBoard(): LoadResult {
-        Cell.nextId = 0;
+        Cell.resetNextId();
         const board = this.boardConfigService.createBoard();
-        this.selectorService.initItems(board.grid.size);
-        return { board };
+        const mode = this.boardConfigService.getConfig().mode;
+        this.selectorService.initItems(board.grid.size, mode);
+        const result: LoadResult = { board };
+        return result;
     }
 }

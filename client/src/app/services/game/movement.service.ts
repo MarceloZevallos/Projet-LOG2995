@@ -1,17 +1,12 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Cell } from '@app/classes/cell';
 import { Grid } from '@app/classes/grid';
 import { MinHeap } from '@app/classes/min-heap';
-import { WALL } from '@app/constants/board-mapping.constants';
+import { DOOR_CLOSED, WALL } from '@app/constants/board-mapping.constants';
+import { SanctuaryService } from '@app/services/sanctuary/sanctuary.service';
 import { GridCoord } from '@common/game';
 import { PartyPlayer } from '@common/party';
-
-export enum Direction {
-    Up = 'up',
-    Down = 'down',
-    Left = 'left',
-    Right = 'right',
-}
+import { Direction } from './movement.types';
 
 interface HeapNode {
     pos: GridCoord;
@@ -30,6 +25,7 @@ const DIRECTION_VECTORS: Record<Direction, GridCoord> = {
 })
 export class MovementService {
     private readonly directions: GridCoord[] = Object.values(DIRECTION_VECTORS);
+    private readonly sanctuaryService = inject(SanctuaryService);
 
     calculateReachableTiles(player: PartyPlayer, grid: Grid): void {
         if (player.state.movementLeft === undefined) {
@@ -66,7 +62,7 @@ export class MovementService {
                 if (!this.isValidPosition(next, grid)) continue;
 
                 const cell = grid.cells[next.col][next.row];
-                if (!this.isTileWalkable(cell)) continue;
+                if (!this.isTileWalkable(cell, grid)) continue;
 
                 const newDist = dist + cell.getMovementCost();
                 if (newDist > player.state.movementLeft) continue;
@@ -96,7 +92,7 @@ export class MovementService {
         const targetCell = grid.cells[to.col][to.row];
         const hasEnoughMovement = targetCell.getMovementCost() <= player.state.movementLeft;
 
-        return this.isTileWalkable(targetCell) && hasEnoughMovement;
+        return this.isTileWalkable(targetCell, grid) && hasEnoughMovement;
     }
 
     executeMove(player: PartyPlayer, direction: Direction, grid: Grid): boolean {
@@ -131,8 +127,9 @@ export class MovementService {
         return withinHorizontalBounds && withinVerticalBounds;
     }
 
-    private isTileWalkable(cell: Cell): boolean {
-        return cell.texture !== WALL && !cell.isAvatar;
+    private isTileWalkable(cell: Cell, grid: Grid): boolean {
+        return cell.texture !== WALL && !cell.isAvatar &&
+            cell.texture !== DOOR_CLOSED && !this.sanctuaryService.isUnderSanctuary(cell, grid);
     }
     getDirectionVector(direction: Direction): GridCoord {
         return {

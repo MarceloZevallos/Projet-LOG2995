@@ -25,7 +25,11 @@ describe('EditBoardService', () => {
         deletedAt: undefined,
         isHidden: false,
         lastModified: new Date(0),
-        objects: { spawn: [{ row: 1, col: 2 }] },
+        objects: {
+            spawn: [{ row: 1, col: 2 }],
+            attackSanctuaries: [],
+            healthSanctuaries: [],
+        },
         previewImage: '',
     };
 

@@ -1,5 +1,7 @@
 <app-toast></app-toast>
 <div class="container">
+    <button type="button" class="floating-back-button" (click)="goToHome()">Retour</button>
+    <button type="button" class="floating-create-button" (click)="openCreateGameForm()">+ Creer un nouveau jeu</button>
     <h1>Administration des jeux</h1>
     <div class="header-actions">
         <p>Nombre de jeux : {{ length() }}</p>
@@ -7,19 +9,27 @@
 
     <div class="games-list">
         @for (game of gameList(); track game.name) {
-        <div class="game content-zone">
+        <div class="game content-zone  descrp-preview  descrp-preview">
             <div class="game-presentation">
                 <div class="game-header">
                     <h3>{{ game.name }}</h3>
-                    <img [src]="game.previewImage" [alt]="game.name + ' preview'" class="game-preview-image tooltip-sibling">
-                    <div class="sub-content-zone tooltip">
-                        <h4>Description:</h4>
-                        <p>{{ game.description }}</p>
+                    <div class="image-wrapper">
+                        <img [src]="game.previewImage" [alt]="game.name + ' preview'" class="game-preview-image">
                     </div>
 
+
+
                     <div class="game-buttons">
-                        <button type="button" (click)="changeVisibility(game)" [disabled]="!game.isHidden">Rendre visible</button>
-                        <button type="button" (click)="changeVisibility(game)" [disabled]="game.isHidden">Cacher partie</button>
+                        <label class="toolbar-toggle" (click)="changeVisibility(game)">
+                            <span class="toolbar-toggle__label" [class.selectedToggle]="!game.isHidden">
+                                {{ 'Visible '}}
+                            </span>
+                            <span class="toolbar-toggle__label" [class.selectedToggle]="game.isHidden">
+                                {{ 'Cahée'}}
+
+                            </span>
+                        </label>
+
                         <button type="button" (click)="enterEditionMode(game._id)">Editer la partie</button>
                         @if (isDeleteConfirmationOpen(game)) {
                         <div class="delete-confirmation">
@@ -54,13 +64,14 @@
                         </div>
                     </div>
                 </div>
+
+
+            </div>
+            <div class="descrp">
+                <h4>Description:</h4>
+                <p>{{ game.description }}</p>
             </div>
         </div>
         }
-    </div>
-
-    <div class="create-game-button">
-        <button class="btn-create" type="button" (click)="openCreateGameForm()">+ Creer un nouveau jeu</button>
-        <button type="button" class="btn-secondary" (click)="goToHome()">Retour</button>
     </div>
 </div>

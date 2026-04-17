@@ -1,5 +1,6 @@
 h1 {
     margin-bottom: 1vh;
+    color: var(--color-primary);
 }
 
 .container {
@@ -12,6 +13,7 @@ h1 {
     text-align: center;
     font-size: x-large;
     font-weight: bold;
+    color: var(--color-text-one);
 }
 
 .games-list {
@@ -25,6 +27,7 @@ h1 {
 
 p {
     user-select: text;
+    color: var(--color-text-one);
 }
 
 .back-button {
@@ -47,6 +50,14 @@ p {
 
 .joinable-game {
     cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.joinable-game:hover,
+.joinable-game:focus-visible {
+    transform: translateY(-0.2rem);
+    box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 25%);
+    outline: none;
 }
 
 .empty-state {
@@ -60,4 +71,14 @@ p {
     color: var(--color-text-one);
     user-select: text;
     line-height: 1.5;
+}
+
+.game-header h3,
+.information h4 {
+    color: var(--color-primary);
+}
+
+.information p,
+.game-header p {
+    color: var(--color-text-one);
 }

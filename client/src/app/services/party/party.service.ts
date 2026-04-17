@@ -1,17 +1,9 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { Character } from '@common/character';
 import { GridCoord } from '@common/game';
-import { Message } from '@common/message';
 import { PartyId, PartyPlayer, PlayerId } from '@common/party';
-
-export interface PartyContext {
-    partyId: PartyId;
-    gameId: string;
-    expectedPlayers: number;
-    debugMode: boolean;
-    player: PartyPlayer;
-    waitingRoomMessages?: Message[];
-}
+import { VirtualPlayerBonuses, VirtualPlayerProfile } from '@common/player';
+import { PartyContext } from './party.types';
 
 interface SessionPlayerIdentity {
     userId: string;
@@ -19,6 +11,9 @@ interface SessionPlayerIdentity {
     avatar?: string;
     character: Character;
     isOrganizer: boolean;
+    isVirtual?: boolean;
+    virtualProfile?: VirtualPlayerProfile;
+    virtualBonuses?: VirtualPlayerBonuses;
 }
 
 const PARTY_CONTEXT_STORAGE_KEY = 'party-context';
@@ -79,6 +74,9 @@ export class PartyService {
                 name: identity.name,
                 avatar: identity.avatar || identity.character.avatar,
                 isOrganizer: identity.isOrganizer,
+                isVirtual: identity.isVirtual,
+                virtualProfile: identity.virtualProfile,
+                virtualBonuses: identity.virtualBonuses,
                 stats: {
                     maxHealth: identity.character.health,
                     speed: identity.character.speed,
@@ -97,11 +95,25 @@ export class PartyService {
                 movementLeft: identity.character.speed,
                 actionLeft: 1,
                 victories: 0,
+                visitedTilesCount: 0,
+                visitedTilesPercentage: 0,
                 team: null,
                 active: false,
-                hasFlag: false,
+                carriedFlag: undefined,
                 spawn: { ...DEFAULT_POSITION },
                 abandoned: false,
+                buff: {
+                    attack: {
+                        sanctuaryPos: undefined,
+                        timeSinceBuffed: undefined,
+                        isDouble: undefined,
+                    },
+                    health: {
+                        sanctuaryPos: undefined,
+                        timeSinceBuffed: undefined,
+                        isDouble: undefined,
+                    },
+                },
             },
         };
     }

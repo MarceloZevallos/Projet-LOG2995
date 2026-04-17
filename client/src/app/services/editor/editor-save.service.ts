@@ -2,15 +2,17 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Board } from '@app/interfaces/board';
+import { BoardValidation } from '@app/interfaces/board-validation';
 import { BoardPayloadService } from '@app/services/board/board-payload.service';
 import { BoardValidationService } from '@app/services/board/board-validation.service';
 import { EditBoardService } from '@app/services/board/edit-board.service';
 import { GameService } from '@app/services/game/game.service';
 import { Game } from '@common/game';
 import { Observable, Subject } from 'rxjs';
+import { SaveResult } from './editor-save.types';
 
 interface InvalidReason {
-    code: string;
+    code: InvalidReasonCode | string;
     detail?: string;
     details?: string;
 }
@@ -22,6 +24,31 @@ interface SaveErrorResponse {
     reasons?: InvalidReason[];
 }
 
+enum InvalidReasonCode {
+    NameRequired = 'name_required',
+    DescriptionRequired = 'description_required',
+    SizeInvalid = 'size_invalid',
+    ModeInvalid = 'mode_invalid',
+    GridInvalid = 'grid_invalid',
+    SpawnCount = 'spawn_count',
+    FlagCount = 'flag_count',
+    FlagNotAllowed = 'flag_not_allowed',
+    FlagOutOfBounds = 'flag_out_of_bounds',
+    FlagOnWall = 'flag_on_wall',
+    SanctuaryCount = 'sanctuary_count',
+    SanctuaryOutOfBounds = 'sanctuary_out_of_bounds',
+    SanctuaryOnInvalidTile = 'sanctuary_on_invalid_tile',
+    SanctuaryOverlap = 'sanctuary_overlap',
+    SanctuaryNotAccessible = 'sanctuary_not_accessible',
+    DoorInvalid = 'door_invalid',
+    SpawnOutOfBounds = 'spawn_out_of_bounds',
+    GridNotAccessible = 'grid_not_accessible',
+    InaccessibleTerrainLegacy = 'INACCESSIBLE_TERRAIN',
+    GridTerrainCoverage = 'grid_terrain_coverage',
+    TerrainCoverageInsufficientLegacy = 'TERRAIN_COVERAGE_INSUFFICIENT',
+    SpawnOnWall = 'spawn_on_wall',
+}
+
 const SAVE_SUCCESS_MESSAGE = 'Jeu sauvegarde avec succes!';
 const RECREATED_SAVE_SUCCESS_MESSAGE = 'Le jeu original avait ete supprime. Vos modifications ont ete enregistrees comme un nouveau jeu.';
 const DUPLICATE_NAME_ERROR_MESSAGE = 'Un jeu avec ce nom existe deja. Veuillez choisir un autre nom.';
@@ -29,12 +56,31 @@ const MISSING_GAME_ERROR_MESSAGE = 'Le jeu que vous modifiez n\'existe plus. Ret
 const SERVER_ERROR_MESSAGE = 'Le serveur a rencontre une erreur lors de la sauvegarde. Verifiez votre connexion et reessayez.';
 const NETWORK_ERROR_MESSAGE = 'Impossible de joindre le serveur. Verifiez votre connexion et reessayez.';
 const INVALID_GAME_ERROR_MESSAGE = 'Le jeu ne peut pas etre sauvegarde tant que la carte contient des erreurs.';
-
-export interface SaveResult {
-    success: boolean;
-    message: string;
-    newBoardId?: string;
-}
+const PREVIEW_GENERATION_ERROR_MESSAGE = 'Impossible de generer l\'image de previsualisation. Reessayez la sauvegarde.';
+const LOCAL_INVALID_GAME_ERROR_PREFIX = 'Sauvegarde impossible';
+const INVALID_REASON_MESSAGES = new Map<InvalidReasonCode, string>([
+    [InvalidReasonCode.NameRequired, 'le nom du jeu est obligatoire et ne peut pas contenir seulement des espaces.'],
+    [InvalidReasonCode.DescriptionRequired, 'la description du jeu est obligatoire et ne peut pas contenir seulement des espaces.'],
+    [InvalidReasonCode.SizeInvalid, 'la taille de la carte est invalide.'],
+    [InvalidReasonCode.ModeInvalid, 'le mode de jeu est invalide.'],
+    [InvalidReasonCode.GridInvalid, 'la grille du jeu est invalide.'],
+    [InvalidReasonCode.SpawnCount, 'le nombre de points de depart est invalide.'],
+    [InvalidReasonCode.FlagCount, 'le mode CTF exige exactement un drapeau place sur la carte.'],
+    [InvalidReasonCode.FlagNotAllowed, 'le drapeau est reserve aux jeux en mode CTF.'],
+    [InvalidReasonCode.FlagOutOfBounds, 'le drapeau est place hors de la carte.'],
+    [InvalidReasonCode.FlagOnWall, 'le drapeau doit etre place sur une tuile de terrain valide.'],
+    [InvalidReasonCode.SanctuaryCount, 'le nombre de sanctuaires est invalide.'],
+    [InvalidReasonCode.SanctuaryOutOfBounds, 'au moins un sanctuaire depasse les limites de la carte.'],
+    [InvalidReasonCode.SanctuaryOnInvalidTile, 'un sanctuaire doit etre place sur 4 tuiles de terrain libres.'],
+    [InvalidReasonCode.SanctuaryOverlap, 'un sanctuaire ne peut pas chevaucher un autre objet.'],
+    [InvalidReasonCode.SanctuaryNotAccessible, 'chaque sanctuaire doit avoir au moins une case adjacente atteignable.'],
+    [InvalidReasonCode.DoorInvalid, 'chaque porte doit etre entre deux murs sur un axe et sur du terrain sur l autre axe.'],
+    [InvalidReasonCode.SpawnOutOfBounds, 'au moins un point de depart est place hors de la carte.'],
+    [InvalidReasonCode.GridNotAccessible, 'toutes les tuiles de terrain doivent etre accessibles.'],
+    [InvalidReasonCode.InaccessibleTerrainLegacy, 'toutes les tuiles de terrain doivent etre accessibles.'],
+    [InvalidReasonCode.GridTerrainCoverage, 'au moins 50 % de la carte doit etre compose de terrain.'],
+    [InvalidReasonCode.TerrainCoverageInsufficientLegacy, 'au moins 50 % de la carte doit etre compose de terrain.'],
+]);
 
 @Injectable({
     providedIn: 'root',
@@ -49,16 +95,24 @@ export class EditorSaveService {
     private readonly saveResultSubject = new Subject<SaveResult>();
     saveResult$: Observable<SaveResult> = this.saveResultSubject.asObservable();
 
-    saveBoard(board: Board, boardId: string | undefined): SaveResult | null {
+    async saveBoard(board: Board, boardId: string | undefined): Promise<SaveResult | null> {
         const validation = this.boardValidationService.validateBoard(board);
         if (!validation.isValid) {
             return {
                 success: false,
-                message: `Erreur de sauvegarde ici: ${validation.message}`,
+                message: this.formatLocalValidationError(validation),
             };
         }
 
-        const payload = this.boardPayloadService.boardToPayload(board);
+        let payload: Partial<Game>;
+        try {
+            payload = await this.boardPayloadService.boardToPayload(board);
+        } catch {
+            return {
+                success: false,
+                message: PREVIEW_GENERATION_ERROR_MESSAGE,
+            };
+        }
 
         if (boardId) {
             this.updateBoard(boardId, payload);
@@ -86,16 +140,21 @@ export class EditorSaveService {
                         newBoardId,
                     });
                 },
-                error: (err: HttpErrorResponse) => {
+                error: (httpError: HttpErrorResponse) => {
+                    if (this.shouldRecreateMissingGame(httpError)) {
+                        this.createBoard(payload, RECREATED_SAVE_SUCCESS_MESSAGE);
+                        return;
+                    }
+
                     this.saveResultSubject.next({
                         success: false,
-                        message: this.formatSaveError(err),
+                        message: this.formatSaveError(httpError),
                     });
                 },
             });
     }
 
-    private createBoard(payload: Partial<Game>): void {
+    private createBoard(payload: Partial<Game>, successMessage: string = SAVE_SUCCESS_MESSAGE): void {
         this.gameService
             .createGame(payload)
             .pipe(takeUntilDestroyed(this.destroyRef))
@@ -106,14 +165,14 @@ export class EditorSaveService {
                     if (newBoardId) sessionStorage.setItem('id', newBoardId);
                     this.saveResultSubject.next({
                         success: true,
-                        message: SAVE_SUCCESS_MESSAGE,
+                        message: successMessage,
                         newBoardId,
                     });
                 },
-                error: (err: HttpErrorResponse) => {
+                error: (httpError: HttpErrorResponse) => {
                     this.saveResultSubject.next({
                         success: false,
-                        message: this.formatSaveError(err),
+                        message: this.formatSaveError(httpError),
                     });
                 },
             });
@@ -126,19 +185,19 @@ export class EditorSaveService {
         return SAVE_SUCCESS_MESSAGE;
     }
 
-    private formatSaveError(err: HttpErrorResponse): string {
-        if (err.status === 0) {
+    private formatSaveError(httpError: HttpErrorResponse): string {
+        if (httpError.status === 0) {
             return NETWORK_ERROR_MESSAGE;
         }
 
-        const body = this.readErrorBody(err.error);
+        const body = this.readErrorBody(httpError.error);
         const message = this.readMessage(body);
         const messageSpecificError = this.getMessageSpecificError(message, body?.reasons);
         if (messageSpecificError) {
             return messageSpecificError;
         }
 
-        const statusSpecificError = this.getStatusSpecificError(err.status, body);
+        const statusSpecificError = this.getStatusSpecificError(httpError.status, body);
         if (statusSpecificError) {
             return statusSpecificError;
         }
@@ -147,8 +206,8 @@ export class EditorSaveService {
             return body.detail;
         }
 
-        const rawError = typeof err.error === 'string' ? err.error : null;
-        const fallbackMessage = message || rawError || `Erreur HTTP ${err.status}`;
+        const rawError = typeof httpError.error === 'string' ? httpError.error : null;
+        const fallbackMessage = message || rawError || `Erreur HTTP ${httpError.status}`;
         return `Erreur de sauvegarde: ${fallbackMessage}`;
     }
 
@@ -199,32 +258,82 @@ export class EditorSaveService {
             return INVALID_GAME_ERROR_MESSAGE;
         }
 
-        const reasonMessage = this.describeInvalidReason(reasons[0]);
-        return reasonMessage ? `Sauvegarde impossible: ${reasonMessage}` : INVALID_GAME_ERROR_MESSAGE;
+        const reasonMessages = [...new Set(
+            reasons
+                .map((reason) => this.describeInvalidReason(reason))
+                .filter((message): message is string => !!message),
+        )];
+
+        if (!reasonMessages.length) {
+            return INVALID_GAME_ERROR_MESSAGE;
+        }
+
+        if (reasonMessages.length === 1) {
+            return `${LOCAL_INVALID_GAME_ERROR_PREFIX}: ${reasonMessages[0]}`;
+        }
+
+        return `${LOCAL_INVALID_GAME_ERROR_PREFIX}:\n- ${reasonMessages.join('\n- ')}`;
     }
 
     private describeInvalidReason(reason: InvalidReason): string | null {
-        switch (reason.code) {
-            case 'name_required':
-                return 'le nom du jeu est obligatoire.';
-            case 'description_required':
-                return 'la description du jeu est obligatoire.';
-            case 'size_invalid':
-                return 'la taille de la carte est invalide.';
-            case 'grid_invalid':
-                return 'la grille du jeu est invalide.';
-            case 'spawn_count':
-                return 'le nombre de points de depart est invalide.';
-            case 'spawn_out_of_bounds':
-                return 'au moins un point de depart est place hors de la carte.';
-            case 'grid_not_accessible':
-            case 'INACCESSIBLE_TERRAIN':
-                return 'toutes les tuiles de terrain doivent etre accessibles.';
-            case 'grid_terrain_coverage':
-            case 'TERRAIN_COVERAGE_INSUFFICIENT':
-                return 'au moins 50 % de la carte doit etre compose de terrain.';
-            default:
-                return reason.detail || reason.details || null;
+        if (reason.code === InvalidReasonCode.SpawnOnWall) {
+            return `au moins un point de depart est place sur un mur${this.formatPositionDetail(reason)}.`;
         }
+
+        const mappedMessage = INVALID_REASON_MESSAGES.get(reason.code as InvalidReasonCode);
+        if (mappedMessage) {
+            return mappedMessage;
+        }
+
+        const unknownReasonMessage = this.formatUnknownReasonDetail(reason);
+        if (unknownReasonMessage) {
+            return unknownReasonMessage;
+        }
+
+        return null;
+    }
+
+    private formatPositionDetail(reason: InvalidReason): string {
+        const rawDetail = (reason.detail ?? reason.details ?? '').trim();
+        const simpleTupleMatch = rawDetail.match(/^(\d+)\s*,\s*(\d+)$/);
+        if (simpleTupleMatch) {
+            return ` a la position (${simpleTupleMatch[1]},${simpleTupleMatch[2]})`;
+        }
+        return '';
+    }
+
+    private formatUnknownReasonDetail(reason: InvalidReason): string | null {
+        const rawDetail = (reason.detail ?? reason.details ?? '').trim();
+        if (!rawDetail) {
+            return null;
+        }
+
+        const simpleTupleMatch = rawDetail.match(/^(\d+)\s*,\s*(\d+)$/);
+        if (simpleTupleMatch) {
+            return `une regle de validation a echoue a la position (${simpleTupleMatch[1]},${simpleTupleMatch[2]}).`;
+        }
+
+        return rawDetail;
+    }
+
+    private shouldRecreateMissingGame(httpError: HttpErrorResponse): boolean {
+        if (httpError.status !== HttpStatusCode.NotFound) {
+            return false;
+        }
+
+        const body = this.readErrorBody(httpError.error);
+        const message = this.readMessage(body);
+        return message === 'GAME_NOT_FOUND' || message === 'Game not found';
+    }
+
+    private formatLocalValidationError(validation: BoardValidation): string {
+        const failedChecks = validation.checks?.filter((check) => !check.isValid).map((check) => check.label) ?? [];
+        if (failedChecks.length === 0) {
+            return validation.message ? `${LOCAL_INVALID_GAME_ERROR_PREFIX}: ${validation.message}` : INVALID_GAME_ERROR_MESSAGE;
+        }
+
+        return failedChecks.length === 1
+            ? `${LOCAL_INVALID_GAME_ERROR_PREFIX}: ${failedChecks[0]}`
+            : `${LOCAL_INVALID_GAME_ERROR_PREFIX}:\n- ${failedChecks.join('\n- ')}`;
     }
 }

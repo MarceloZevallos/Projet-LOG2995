@@ -1,5 +1,5 @@
-import { GridCoord } from './game';
-import { Player, PlayerState } from './player';
+import { GameObjects, GridCoord } from './game';
+import type { BuffType, Player, PlayerState } from './player';
 
 export type PlayerId = string;
 export type PartyId = string;
@@ -9,6 +9,7 @@ export enum TurnPhase {
     Turn = 'turn',
     Combat = 'combat',
     Ended = 'ended',
+    Buff = 'buff',
 }
 
 export enum SessionState {
@@ -22,11 +23,32 @@ export enum GameMode {
     Ctf = 'ctf',
 }
 
+export const CTF_TEAM_COUNT = 2;
+
 export enum GameStatus {
     Waiting = 'waiting',
     Running = 'running',
     Ended = 'ended',
     Cancelled = 'cancelled',
+}
+
+export enum TeamName {
+    TheOlympians = 'The Olympians',
+    TheTitans = 'The Titans',
+    TheAegis = 'The Aegis',
+    TheSpartans = 'The Spartans',
+    ThePegasi = 'The Pegasi',
+}
+
+export interface PartyTeam {
+    name: TeamName;
+    players: PartyPlayer[];
+}
+
+export interface FlagTransferRequest {
+    id: number;
+    requesterId: PlayerId;
+    targetId: PlayerId;
 }
 
 export enum CombatPosture {
@@ -73,17 +95,41 @@ export interface PartyPlayer {
     state: PlayerState;
 }
 
+export interface SanctuaryState {
+    pos: GridCoord;
+    timeSinceUsed?: number;
+    type: BuffType;
+}
+
 export interface PartySnapshot {
     id: PartyId;
     state: SessionState;
     gameId: string;
+    mode: GameMode;
     turn: TurnState;
     players: PartyPlayer[];
+    teams?: PartyTeam[];
     visibleSpawns: GridCoord[];
     debugMode: boolean;
     endedWithoutWinner?: boolean;
     combat?: CombatState;
     combatFeedback?: CombatFeedback;
+    sanctuaries: SanctuaryState[];
+    buff?: BuffState;
+    flag: GridCoord | undefined;
+    objects?: GameObjects;
+    flagTransferRequest?: FlagTransferRequest;
+}
+
+export interface EndGamePlayerSummary {
+    avatar: string;
+    defeats: number;
+    id: PlayerId;
+    name: string;
+    totalHealthDealt: number;
+    totalHealthLost: number;
+    victories: number;
+    visitedTilesPercentage: number;
 }
 
 export interface GameMapState {
@@ -105,6 +151,36 @@ export interface GameState {
     combat?: CombatState;
 }
 
+export interface EndGamePlayerStatistics {
+    id: PlayerId;
+    name: string;
+    avatar: string;
+    combats: number;
+    victories: number;
+    defeats: number;
+    hpLost: number;
+    hpDealt: number;
+    tilesVisitedPercentage: number;
+    abandoned: boolean;
+}
+
+export interface EndGameGlobalStatistics {
+    gameDurationSeconds: number;
+    totalTurns: number;
+    tilesVisitedPercentage: number;
+    doorsManipulatedPercentage: number;
+    sanctuariesUsedPercentage: number;
+    flagHoldersCount: number;
+    doorsApplicable?: boolean;
+    sanctuariesApplicable?: boolean;
+    flagHoldersApplicable?: boolean;
+}
+
+export interface EndGameStatistics {
+    players: EndGamePlayerStatistics[];
+    global: EndGameGlobalStatistics;
+}
+
 export interface CombatState {
     p1Id: PlayerId;
     p2Id: PlayerId;
@@ -115,6 +191,20 @@ export interface CombatState {
     choices: CombatChoiceState;
     lastRound?: CombatRoundResult;
     result?: CombatResult;
+}
+
+export interface BuffState {
+    pId: PlayerId;
+    sanctuaryPos: GridCoord;
+    choice: BuffChoice;
+    playerSubmitted: boolean;
+}
+
+export enum BuffChoice {
+    None = 'none',
+    Regular = 'regular',
+    DoubleOrNothing = 'doubleOrNothing',
+    Cancel = 'cancel',
 }
 
 export interface CombatPostureState {
@@ -144,6 +234,14 @@ export interface CombatRoundPlayerResult {
     damageDealt: number;
     damageReceived: number;
     remainingHealth: number;
+}
+
+export interface BuffRoundPlayerResult {
+    playerId: PlayerId;
+    choice: BuffChoice;
+    bonusAttack: number;
+    bonusDefense: number;
+    bonusHealth: number;
 }
 
 export interface CombatRoundResult {

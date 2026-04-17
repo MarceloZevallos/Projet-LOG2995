@@ -1,3 +1,5 @@
+export const MAX_FLAG_COUNT = 1;
+
 export enum GameMode {
     Classic = 'classic',
     Ctf = 'ctf',
@@ -8,10 +10,15 @@ export enum TileTexture {
     Water = 'water',
     Ice = 'ice',
     Wall = 'wall',
+    DoorClosed = 'door-closed',
+    DoorOpened = 'door-opened',
 }
 
 export enum ObjectTexture {
     Spawn = 'spawn',
+    Flag = 'flag',
+    SanctuaryAttack = 'sanctuary-attack',
+    SanctuaryHealth = 'sanctuary-health',
 }
 
 export enum Size {
@@ -36,6 +43,10 @@ export enum TileId {
     Water = 1,
     Ice = 2,
     Wall = 3,
+    DoorClosed = 4,
+    DoorOpened = 5,
 }
 
 export const TERRAIN: readonly string[] = [TileTexture.Base, TileTexture.Water, TileTexture.Ice];
+
+

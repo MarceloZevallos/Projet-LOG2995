@@ -1,14 +1,16 @@
 import { WritableSignal } from '@angular/core';
 import { Cell } from '@app/classes/cell';
-import { ICE, WALL, WATER } from '@app/constants/board-mapping.constants';
+import { SelectorObject } from '@app/classes/selector-object';
+import { DOOR_CLOSED, DOOR_OPENED, ICE, SPAWN, WALL, WATER } from '@app/constants/board-mapping.constants';
 import { TileId } from '@app/constants/board.constants';
 import { Board } from '@app/interfaces/board';
+import { BoardConfigService } from '@app/services/board/board-config.service';
 import { EditBoardService } from '@app/services/board/edit-board.service';
 import { SelectorService } from '@app/services/editor/selector.service';
 import { GameSocketService } from '@app/services/socket/game-socket.service';
 import { NotificationService } from '@app/services/utils/notification.service';
 import { GridCoord } from '@common/game';
-import { PartyPlayer, PartySnapshot, SessionState } from '@common/party';
+import { PartyPlayer, PartySnapshot, SessionState, TurnPhase } from '@common/party';
 
 export const SNAPSHOT_WAIT_ATTEMPTS = 20;
 export const SNAPSHOT_WAIT_DELAY_MS = 250;
@@ -18,26 +20,12 @@ interface BoardLoadDependencies {
     editBoardService: EditBoardService;
     selectorService: SelectorService;
     notificationService: NotificationService;
+    boardConfigService: BoardConfigService;
 }
 
 interface BoardLoadTargets {
     boardSignal: WritableSignal<Board>;
     spawnPointsSignal: WritableSignal<GridCoord[]>;
-}
-
-export function buildOrderedPlayers(snapshot: PartySnapshot | null): PartyPlayer[] {
-    if (!snapshot) return [];
-
-    const playersById = new Map(snapshot.players.map((player) => [player.attributes.id, player] as const));
-    const ordered = snapshot.turn.order
-        .map((playerId) => playersById.get(playerId))
-        .filter((player): player is PartyPlayer => !!player);
-    const remaining = snapshot.players.filter((player) => !snapshot.turn.order.includes(player.attributes.id));
-    return [...ordered, ...remaining];
-}
-
-export function countConnectedPlayers(snapshot: PartySnapshot | null): number {
-    return snapshot?.players.filter((player) => !player.state.abandoned).length ?? 0;
 }
 
 export function serializeBoardGrid(board: Board): number[][] {
@@ -49,7 +37,7 @@ export async function loadGameBoard(
     dependencies: BoardLoadDependencies,
     targets: BoardLoadTargets,
 ): Promise<boolean> {
-    const { editBoardService, selectorService, notificationService } = dependencies;
+    const { editBoardService, selectorService, notificationService, boardConfigService } = dependencies;
     const { boardSignal, spawnPointsSignal } = targets;
     editBoardService.boardId = gameId;
     const board = await editBoardService.getBoard();
@@ -59,8 +47,10 @@ export async function loadGameBoard(
     }
 
     boardSignal.set(board);
-    const objects = editBoardService.objects ?? { spawn: [] };
-    selectorService.initItemsEdit(boardSignal(), objects);
+    const objects = editBoardService.getObjects();
+    const mode = board.mode;
+    boardConfigService.setConfig(board.mode, board.size);
+    selectorService.initItemsEdit(boardSignal(), objects, mode);
     spawnPointsSignal.set(editBoardService.objects?.spawn ?? []);
     return true;
 }
@@ -78,35 +68,17 @@ export async function waitForSnapshot(
 }
 
 export function renderSnapshotOnBoard(board: Board, snapshot: PartySnapshot, spawnPoints: GridCoord[]): void {
-    for (const column of board.grid.cells) {
-        for (const cell of column) {
-            cell.isUnusedSpawnPoint = false;
-            if (cell.isAvatar) {
-                cell.updateObject(cell.object);
-            }
-        }
-    }
-
     const occupiedKeys = new Set(
         snapshot.players
             .filter((player) => !player.state.abandoned)
             .map((player) => positionToKey(player.state.position)),
     );
+    const visibleSpawnKeys = new Set(snapshot.visibleSpawns.map(positionToKey));
 
-    for (const spawnPoint of spawnPoints) {
-        const cell = board.grid.cells[spawnPoint.col]?.[spawnPoint.row];
-        if (!cell) continue;
-        cell.isUnusedSpawnPoint = !occupiedKeys.has(positionToKey(spawnPoint));
-    }
-
-    for (const player of snapshot.players) {
-        if (player.state.abandoned) continue;
-        const position = player.state.position;
-        const cell = board.grid.cells[position.col]?.[position.row];
-        if (cell) {
-            cell.placeAvatar(player.attributes.avatar);
-        }
-    }
+    resetBoardRenderState(board);
+    renderVisibleSpawns(board, spawnPoints, occupiedKeys, visibleSpawnKeys);
+    renderPlayers(board, snapshot);
+    renderFlag(board, snapshot.flag);
 }
 
 export function findPlayerAtCell(snapshot: PartySnapshot | null, cell: Cell): PartyPlayer | undefined {
@@ -120,30 +92,31 @@ export function findPlayerAtCell(snapshot: PartySnapshot | null, cell: Cell): Pa
 
 export function canPlayersFight(player: PartyPlayer, target: PartyPlayer, adjacentDistance: number): boolean {
     if (player.attributes.id === target.attributes.id || target.state.abandoned) return false;
+    if (player.state.team && target.state.team && player.state.team === target.state.team) return false;
 
     const playerPosition = player.state.position;
     const targetPosition = target.state.position;
-    const isSameColumn = playerPosition.col === targetPosition.col;
-    const isSameRow = playerPosition.row === targetPosition.row;
-    if (!isSameColumn && !isSameRow) return false;
+    const rowDistance = Math.abs(playerPosition.row - targetPosition.row);
+    const colDistance = Math.abs(playerPosition.col - targetPosition.col);
 
-    const isLeft = playerPosition.col - adjacentDistance === targetPosition.col;
-    const isRight = playerPosition.col + adjacentDistance === targetPosition.col;
-    const isBelow = playerPosition.row + adjacentDistance === targetPosition.row;
-    const isAbove = playerPosition.row - adjacentDistance === targetPosition.row;
+    const isHorizontalFight = rowDistance === 0 && colDistance === adjacentDistance;
+    const isVerticalFight = colDistance === 0 && rowDistance === adjacentDistance;
 
-    return (isSameColumn && (isAbove || isBelow)) || (isSameRow && (isLeft || isRight));
+    return isHorizontalFight || isVerticalFight;
 }
 
-export function collectSnapshotMessages(
+export function collectJournalMessages(
     previousSnapshot: PartySnapshot | null,
     currentSnapshot: PartySnapshot,
     currentPlayerId: string | null,
 ): string[] {
     const messages: string[] = [];
     appendLifecycleMessages(messages, previousSnapshot, currentSnapshot);
-    appendTurnMessages(messages, previousSnapshot, currentSnapshot);
+    appendCombatMessages(messages, previousSnapshot, currentSnapshot);
     appendRosterMessages(messages, previousSnapshot, currentSnapshot, currentPlayerId);
+    appendFlagMessages(messages, previousSnapshot, currentSnapshot);
+    appendBuffMessages(messages, previousSnapshot, currentSnapshot);
+    appendTurnMessages(messages, previousSnapshot, currentSnapshot);
     return messages;
 }
 
@@ -166,6 +139,10 @@ function getTileId(texture: string): number {
             return TileId.Ice;
         case WALL:
             return TileId.Wall;
+        case DOOR_CLOSED:
+            return TileId.DoorClosed;
+        case DOOR_OPENED:
+            return TileId.DoorOpened;
         default:
             return TileId.Base;
     }
@@ -173,6 +150,64 @@ function getTileId(texture: string): number {
 
 function positionToKey(position: GridCoord): string {
     return `${position.row}:${position.col}`;
+}
+
+function resetBoardRenderState(board: Board): void {
+    for (const column of board.grid.cells) {
+        for (const cell of column) {
+            cell.isUnusedSpawnPoint = false;
+            if (cell.isAvatar) {
+                cell.updateObject(cell.object);
+                continue;
+            }
+            if (cell.object?.texture === 'flag') {
+                cell.resetObject();
+            }
+        }
+    }
+}
+
+function renderVisibleSpawns(
+    board: Board,
+    spawnPoints: GridCoord[],
+    occupiedKeys: Set<string>,
+    visibleSpawnKeys: Set<string>,
+): void {
+    for (const spawnPoint of spawnPoints) {
+        const cell = board.grid.cells[spawnPoint.col]?.[spawnPoint.row];
+        if (!cell) continue;
+
+        const spawnKey = positionToKey(spawnPoint);
+        const isVisibleSpawn = visibleSpawnKeys.has(spawnKey);
+
+        cell.objectPath = `assets/objects/${SPAWN}.png`;
+        cell.isUnusedSpawnPoint = isVisibleSpawn && !occupiedKeys.has(spawnKey);
+    }
+}
+
+function renderPlayers(board: Board, snapshot: PartySnapshot): void {
+    for (const player of snapshot.players) {
+        if (player.state.abandoned) continue;
+        const position = player.state.position;
+        const cell = board.grid.cells[position.col]?.[position.row];
+        cell?.placeAvatar(player.attributes.avatar);
+    }
+}
+
+function renderFlag(board: Board, flag: GridCoord | undefined): void {
+    if (!flag) return;
+
+    const flagCell = board.grid.cells[flag.col]?.[flag.row];
+    if (!flagCell || flagCell.isAvatar) return;
+
+    const flagObject = {
+        texture: 'flag',
+        textureDisplay: 'Drapeau',
+        path: 'assets/objects/flag.png',
+        description: 'Ramenez-le a votre point de depart pour gagner',
+    } as SelectorObject;
+    flagCell.object = flagObject;
+    flagCell.objectPath = 'assets/objects/flag.png';
 }
 
 function appendLifecycleMessages(
@@ -199,10 +234,63 @@ function appendTurnMessages(
     const currentActiveId = currentSnapshot.turn.order[currentSnapshot.turn.currentIndex];
     if (!currentActiveId || currentActiveId === previousActiveId) return;
 
+    if (currentSnapshot?.state !== SessionState.Started) return;
+
     const currentActivePlayer = currentSnapshot.players.find((player) => player.attributes.id === currentActiveId);
     if (currentActivePlayer) {
         messages.push(`Tour de ${currentActivePlayer.attributes.name}.`);
     }
+}
+
+function appendCombatMessages(
+    messages: string[],
+    previousSnapshot: PartySnapshot | null,
+    currentSnapshot: PartySnapshot,
+): void {
+    const previousPhase = previousSnapshot?.turn.phase;
+    const currentPhase = currentSnapshot.turn.phase;
+
+    if (previousPhase !== TurnPhase.Combat && currentPhase === TurnPhase.Combat && currentSnapshot.combat) {
+        const player1 = currentSnapshot.players.find(p => p.attributes.id === currentSnapshot.combat?.p1Id);
+        const player2 = currentSnapshot.players.find(p => p.attributes.id === currentSnapshot.combat?.p2Id);
+
+        if (player1 && player2) {
+            messages.push(`Combat entre ${player1.attributes.name} et ${player2.attributes.name}.`);
+        }
+    }
+
+    const feedback = currentSnapshot.combatFeedback;
+    const previousFeedback = previousSnapshot?.combatFeedback;
+    if (feedback && feedback.id !== previousFeedback?.id) {
+        const resultMessage = formatCombatResultMessage(currentSnapshot, feedback);
+        if (resultMessage) {
+            messages.push(resultMessage);
+        }
+    }
+}
+
+function formatCombatResultMessage(
+    snapshot: PartySnapshot,
+    feedback: { p1Id: string; p2Id: string; result: { winnerId: string | null; endedByAbandon: boolean } },
+): string | null {
+    const player1 = snapshot.players.find(p => p.attributes.id === feedback.p1Id);
+    const player2 = snapshot.players.find(p => p.attributes.id === feedback.p2Id);
+
+    if (!player1 || !player2) return null;
+
+    const winnerId = feedback.result.winnerId;
+    if (winnerId === null) {
+        return `Le combat entre ${player1.attributes.name} et ${player2.attributes.name} se termine par une égalité.`;
+    }
+
+    const winner = winnerId === player1.attributes.id ? player1 : player2;
+    const loser = winnerId === player1.attributes.id ? player2 : player1;
+
+    if (feedback.result.endedByAbandon) {
+        return `${winner.attributes.name} remporte le combat contre ${loser.attributes.name} par abandon.`;
+    }
+
+    return `${winner.attributes.name} remporte le combat contre ${loser.attributes.name}.`;
 }
 
 function appendRosterMessages(
@@ -221,4 +309,49 @@ function appendRosterMessages(
             messages.push(`${player.attributes.name} a abandonné.`);
         }
     }
+}
+
+function appendFlagMessages(
+    messages: string[],
+    previousSnapshot: PartySnapshot | null,
+    currentSnapshot: PartySnapshot,
+): void {
+    const previousHolder = previousSnapshot ? findFlagHolder(previousSnapshot) : undefined;
+    const currentHolder = findFlagHolder(currentSnapshot);
+    if (!currentHolder || previousHolder?.attributes.id === currentHolder.attributes.id) {
+        return;
+    }
+
+    if (!previousHolder) {
+        messages.push(`${currentHolder.attributes.name} a ramassé le drapeau.`);
+        return;
+    }
+
+    messages.push(`${currentHolder.attributes.name} a reçu le drapeau de ${previousHolder.attributes.name}.`);
+}
+
+function appendBuffMessages(
+    messages: string[],
+    previousSnapshot: PartySnapshot | null,
+    currentSnapshot: PartySnapshot,
+): void {
+    const currentBuff = currentSnapshot.buff;
+    const previousBuff = previousSnapshot?.buff;
+
+    if (!currentBuff) return;
+
+    if (previousBuff?.pId === currentBuff.pId &&
+        previousBuff?.sanctuaryPos?.row === currentBuff.sanctuaryPos?.row &&
+        previousBuff?.sanctuaryPos?.col === currentBuff.sanctuaryPos?.col) {
+        return;
+    }
+
+    const player = currentSnapshot.players.find(p => p.attributes.id === currentBuff.pId);
+    if (player) {
+        messages.push(`${player.attributes.name} a interagi avec un sanctuaire.`);
+    }
+}
+
+function findFlagHolder(snapshot: PartySnapshot): PartyPlayer | undefined {
+    return snapshot.players.find((player) => !player.state.abandoned && !!player.state.carriedFlag);
 }

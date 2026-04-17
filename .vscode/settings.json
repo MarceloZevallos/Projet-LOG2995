@@ -19,4 +19,22 @@
     "[html]": {
         "editor.defaultFormatter": "vscode.html-language-features"
     },
+    "editor.minimap.enabled": false,
+    "editor.inlineSuggest.enabled": false,
+    "editor.codeLens": false,
+    "workbench.startupEditor": "none",
+    "files.watcherExclude": {
+        "**/node_modules/**": true,
+        "**/.git/**": true
+    },
+    "search.followSymlinks": false,
+    "files.exclude": {
+    "**/node_modules": true,
+    "**/dist": true
+    },
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/dist": true
+    },
+    
 }

@@ -9,6 +9,7 @@
         "build": "nest build",
         "format": "prettier --config ../.prettierrc.yaml --write \"app/**/*\"",
         "start": "nest start --watch",
+        "start:prod": "node out/server/app/index.js",
         "start:debug": "nest start --watch --debug",
         "lint": "eslint --config eslint.config.mjs \"./app/**/*.ts\"",
         "lint:fix": "eslint --config eslint.config.mjs \"./app/**/*.ts\" --fix",
@@ -82,7 +83,8 @@
         "testEnvironment": "node",
         "moduleNameMapper": {
             "^@app(.*)$": "<rootDir>/app/$1",
-            "^@common(.*)$": "<rootDir>/../common/$1"
+            "^@common(.*)$": "<rootDir>/../common/$1",
+            "^@external/(.*)$": "<rootDir>/$1"
         }
     }
 }

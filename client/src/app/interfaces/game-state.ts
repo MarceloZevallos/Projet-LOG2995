@@ -5,6 +5,7 @@ export enum TileType {
 
 export enum ObjectType {
     Spawn = 'spawn',
+    Flag = 'flag',
     None = 'none',
 }
 
@@ -12,6 +13,7 @@ export enum SelectedTool {
     Terrain = 'terrain',
     Wall = 'wall',
     Spawn = 'spawn',
+    Flag = 'flag',
 }
 
 export interface Tile {

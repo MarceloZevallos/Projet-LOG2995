@@ -1,11 +1,21 @@
+import { BuffType } from "./player";
+
 export interface GridCoord {
     row: number;
     col: number;
 }
 
 export interface GameObjects {
-    [key: string]: GridCoord[];
+    [key: string]: GridCoord[] | undefined;
     spawn: GridCoord[];
+    flag?: GridCoord[];
+    attackSanctuaries?: GridCoord[];
+    healthSanctuaries?: GridCoord[];
+}
+
+export interface Sanctuary {
+    pos: GridCoord;
+    type: BuffType;
 }
 
 export interface Game {

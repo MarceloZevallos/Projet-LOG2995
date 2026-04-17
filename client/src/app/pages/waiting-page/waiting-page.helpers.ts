@@ -1,15 +1,20 @@
-import { ChatMessage } from '@app/services/lobby/lobby-client.service';
 import { Character } from '@common/character';
+import { SPAWN_LIMITS_BY_GRID_SIZE } from '@common/object-limits';
+import { GameMode } from '@common/party';
 
 export interface WaitingState {
     lobbyId?: string;
     userId?: string;
     gameId?: string;
+    gameMode?: GameMode;
     maxPlayers?: number | string;
+    gameSize?: number | string;
     character?: Character | null;
     name?: string;
     avatar?: string;
     organizer?: boolean | string;
+    winnerName?: string;
+    winnerAvatar?: string;
 }
 
 export interface PersistedWaitingState extends WaitingState {
@@ -20,11 +25,15 @@ export const WAITING_STORAGE_KEYS = {
     lobbyId: 'waiting.lobbyId',
     userId: 'waiting.userId',
     gameId: 'waiting.gameId',
+    gameMode: 'waiting.gameMode',
     maxPlayers: 'waiting.maxPlayers',
+    gameSize: 'waiting.gameSize',
     name: 'waiting.name',
     avatar: 'waiting.avatar',
     character: 'waiting.character',
     organizer: 'waiting.organizer',
+    winnerName: 'waiting.winnerName',
+    winnerAvatar: 'waiting.winnerAvatar',
 } as const;
 
 export function readWaitingState(navigationState: WaitingState, storage: Storage): WaitingState {
@@ -34,12 +43,32 @@ export function readWaitingState(navigationState: WaitingState, storage: Storage
         lobbyId: firstString(navigationState.lobbyId, storage.getItem(WAITING_STORAGE_KEYS.lobbyId)),
         userId: firstString(navigationState.userId, storage.getItem(WAITING_STORAGE_KEYS.userId)),
         gameId: firstString(navigationState.gameId, storage.getItem(WAITING_STORAGE_KEYS.gameId)),
+        gameMode: firstString(navigationState.gameMode, storage.getItem(WAITING_STORAGE_KEYS.gameMode)) as GameMode | undefined,
         maxPlayers: firstDefined(navigationState.maxPlayers, storage.getItem(WAITING_STORAGE_KEYS.maxPlayers) ?? undefined),
+        gameSize: firstDefined(navigationState.gameSize, storage.getItem(WAITING_STORAGE_KEYS.gameSize) ?? undefined),
         character: isCharacter(navigationState.character) ? navigationState.character : storedCharacter,
         name: firstString(navigationState.name, storage.getItem(WAITING_STORAGE_KEYS.name)),
         avatar: firstString(navigationState.avatar, storage.getItem(WAITING_STORAGE_KEYS.avatar)),
         organizer: firstDefined(navigationState.organizer, storage.getItem(WAITING_STORAGE_KEYS.organizer) ?? undefined),
+        winnerName: firstString(navigationState.winnerName, storage.getItem(WAITING_STORAGE_KEYS.winnerName)),
+        winnerAvatar: firstString(navigationState.winnerAvatar, storage.getItem(WAITING_STORAGE_KEYS.winnerAvatar)),
     };
+}
+
+export function hasPersistedWaitingState(storage: Storage): boolean {
+    return hasNonEmptyStoredValue(storage, WAITING_STORAGE_KEYS.lobbyId)
+        && hasNonEmptyStoredValue(storage, WAITING_STORAGE_KEYS.userId)
+        && hasNonEmptyStoredValue(storage, WAITING_STORAGE_KEYS.name)
+        && hasNonEmptyStoredValue(storage, WAITING_STORAGE_KEYS.avatar)
+        && !!readStoredCharacter(storage);
+}
+
+export function isWaitingStateComplete(state: WaitingState): boolean {
+    return hasNonEmptyString(state.lobbyId)
+        && hasNonEmptyString(state.userId)
+        && hasNonEmptyString(state.name)
+        && hasNonEmptyString(state.avatar)
+        && isCharacter(state.character);
 }
 
 export function isCharacter(value: unknown): value is Character {
@@ -63,13 +92,23 @@ export function parseOptionalNumber(value: number | string | undefined): number 
     return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+export function getMaxPlayersForGameSize(size: number | string | undefined): number | undefined {
+    const normalizedSize = parseOptionalNumber(size);
+    if (normalizedSize === undefined) return undefined;
+    return SPAWN_LIMITS_BY_GRID_SIZE[normalizedSize]?.max;
+}
+
 export function persistWaitingState(storage: Storage, state: PersistedWaitingState): void {
     if (state.lobbyId) storage.setItem(WAITING_STORAGE_KEYS.lobbyId, state.lobbyId);
     if (state.userId) storage.setItem(WAITING_STORAGE_KEYS.userId, state.userId);
     if (state.gameId) storage.setItem(WAITING_STORAGE_KEYS.gameId, state.gameId);
     else storage.removeItem(WAITING_STORAGE_KEYS.gameId);
+    if (state.gameMode) storage.setItem(WAITING_STORAGE_KEYS.gameMode, state.gameMode);
+    else storage.removeItem(WAITING_STORAGE_KEYS.gameMode);
     if (typeof state.maxPlayers === 'number') storage.setItem(WAITING_STORAGE_KEYS.maxPlayers, String(state.maxPlayers));
     else storage.removeItem(WAITING_STORAGE_KEYS.maxPlayers);
+    if (typeof state.gameSize === 'number') storage.setItem(WAITING_STORAGE_KEYS.gameSize, String(state.gameSize));
+    else storage.removeItem(WAITING_STORAGE_KEYS.gameSize);
     if (state.name) storage.setItem(WAITING_STORAGE_KEYS.name, state.name);
     if (state.avatar) storage.setItem(WAITING_STORAGE_KEYS.avatar, state.avatar);
     if (state.character) storage.setItem(WAITING_STORAGE_KEYS.character, JSON.stringify(state.character));
@@ -90,37 +129,6 @@ export function getInitials(name: string | undefined): string {
     return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-export function formatTime(at?: string): string {
-    if (!at) return '';
-    const date = new Date(at);
-    if (Number.isNaN(date.getTime())) return '';
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const seconds = String(date.getSeconds()).padStart(2, '0');
-    return `${hours}:${minutes}:${seconds}`;
-}
-
-export function createPlayerRemovedMessage(name: string, reason: string): ChatMessage {
-    if (reason === 'kicked_by_organizer') return createSystemMessage(`${name} a été expulsé par l'organisateur`);
-    if (reason === 'disconnected') return createSystemMessage(`${name} a été déconnecté`);
-    if (reason === 'left') return createSystemMessage(`${name} a quitté la salle`);
-    return createSystemMessage(`${name} a été retiré de la salle`);
-}
-
-export function getAuthorColor(message: ChatMessage): string {
-    const colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf'];
-    const hashMultiplier = 31;
-    if (message.userId === 'system') return 'rgba(255,255,255,0.55)';
-
-    const normalizedName = message.name?.trim().toLowerCase();
-    const colorKey = normalizedName && normalizedName.length > 0 ? normalizedName : message.userId;
-    let hash = 0;
-    for (const char of colorKey) {
-        hash = (hash * hashMultiplier + char.charCodeAt(0)) % colors.length;
-    }
-    return colors[hash];
-}
-
 function readStoredCharacter(storage: Storage): Character | undefined {
     const rawCharacter = storage.getItem(WAITING_STORAGE_KEYS.character);
     if (!rawCharacter) return undefined;
@@ -133,19 +141,18 @@ function readStoredCharacter(storage: Storage): Character | undefined {
     }
 }
 
-function createSystemMessage(message: string): ChatMessage {
-    return {
-        userId: 'system',
-        name: 'Systeme',
-        message,
-        at: new Date().toISOString(),
-    };
-}
-
 function firstDefined<T>(...values: (T | null | undefined)[]): T | undefined {
     return values.find((value) => value !== undefined && value !== null);
 }
 
 function firstString(...values: (string | null | undefined)[]): string | undefined {
     return values.find((value): value is string => typeof value === 'string' && value.length > 0);
+}
+
+function hasNonEmptyStoredValue(storage: Storage, key: string): boolean {
+    return hasNonEmptyString(storage.getItem(key));
+}
+
+function hasNonEmptyString(value: string | null | undefined): value is string {
+    return typeof value === 'string' && value.trim().length > 0;
 }

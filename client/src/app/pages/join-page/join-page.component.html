@@ -1,5 +1,5 @@
 @if (!showCreateCharacterForm()) {
-<button type="button" class="back-button" [routerLink]="routeLinks.home">Retour</button>
+<button type="button" class="floating-back-button" routerLink="/home">Retour</button>
 <div class="container">
     <h1>Joindre une partie</h1>
     <div class="header-actions">
@@ -8,31 +8,29 @@
     @if (!joinableGames().length) {
     <div class="empty-state content-zone">
         <h3>Aucune partie rejoignable</h3>
-        <p>Les salles ouvertes apparaitront ici des qu'une partie sera prete a accueillir des joueurs.</p>
+        <p>Les salles ouvertes apparaitront ici dès qu'une partie sera prête à accueillir des joueurs.</p>
     </div>
     }
     @else {
     <div class="games-list">
         @for (joinableGame of joinableGames(); track joinableGame._id) {
-        <div
-            class="game joinable-game content-zone"
-            tabindex="0"
-            role="button"
+        <div class="game joinable-game content-zone" tabindex="0" role="button"
             (click)="proceedToCharacterCreation(joinableGame)"
             (keydown.enter)="proceedToCharacterCreation(joinableGame)"
-            (keydown.space)="proceedToCharacterCreation(joinableGame); $event.preventDefault()"
-        >
+            (keydown.space)="proceedToCharacterCreation(joinableGame); $event.preventDefault()">
             <div class="game-presentation">
                 <div class="game-header">
                     <h3>{{ joinableGame.game.name }}</h3>
                     @if (joinableGame.game.previewImage) {
-                    <img [src]="joinableGame.game.previewImage" [alt]="joinableGame.game.name + ' preview'" class="game-preview-image tooltip-sibling">
+                    <img [src]="joinableGame.game.previewImage" [alt]="joinableGame.game.name + ' preview'"
+                        class="game-preview-image tooltip-sibling">
                     <div class="sub-content-zone tooltip">
                         <h4>Description:</h4>
                         <p>{{ joinableGame.game.description }}</p>
                     </div>
                     }
-                    <button type="button" class="btn-create" (click)="proceedToCharacterCreation(joinableGame); $event.stopPropagation()">
+                    <button type="button" class="btn-create"
+                        (click)="proceedToCharacterCreation(joinableGame); $event.stopPropagation()">
                         Rejoindre la partie
                     </button>
                 </div>
@@ -61,6 +59,5 @@
 </div>
 }
 @else {
-<button type="button" class="back-button" (click)="navigateBack()">Retour</button>
 <app-character-creation></app-character-creation>
 }

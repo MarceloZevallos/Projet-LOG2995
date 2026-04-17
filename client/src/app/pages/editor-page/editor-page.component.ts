@@ -12,10 +12,11 @@ import { Board } from '@app/interfaces/board';
 import { BoardValidation } from '@app/interfaces/board-validation';
 import { SelectorItem } from '@app/interfaces/selector-item';
 
+
 import { CommonModule } from '@angular/common';
 import { ToastComponent } from '@app/components/toast/toast.component';
+import { GameMode, ObjectTexture } from '@app/constants/board.constants';
 import { KeyboardKey, MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME } from '@app/constants/editor.constants';
-import { APP_ROUTE_LINKS } from '@app/constants/navigation.constants';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { EditorMouseService } from '@app/services/editor/editor-mouse.service';
 import { EditorBoardFacadeService } from '@app/services/editor/editor-board-facade.service';
@@ -35,7 +36,6 @@ export class EditorPageComponent implements OnInit {
   readonly maxNameLength = MAX_LENGTH_NAME;
   readonly maxDescriptionLength = MAX_LENGTH_DESCRIPTION;
   readonly metaForm = this.editorBoardFacade.metaForm;
-  readonly routeLinks = APP_ROUTE_LINKS;
 
   ngOnInit(): void {
     void this.editorBoardFacade.initialize();
@@ -46,7 +46,10 @@ export class EditorPageComponent implements OnInit {
   }
 
   get objects(): SelectorObject[] {
-    return this.selectorService.objects;
+    const board = this.board;
+    if (!board) return this.selectorService.objects;
+    if (board.mode === GameMode.Ctf) return this.selectorService.objects;
+    return this.selectorService.objects.filter((objectItem) => objectItem.texture !== ObjectTexture.Flag);
   }
 
   get board(): Board | null {
@@ -55,6 +58,14 @@ export class EditorPageComponent implements OnInit {
 
   get boardValidation(): BoardValidation {
     return this.editorBoardFacade.getBoardValidation();
+  }
+
+  nameErrorMessage(): string | null {
+    return this.editorBoardFacade.getFieldErrorMessage('name');
+  }
+
+  descriptionErrorMessage(): string | null {
+    return this.editorBoardFacade.getFieldErrorMessage('description');
   }
 
   @HostListener('mouseup')
@@ -83,8 +94,9 @@ export class EditorPageComponent implements OnInit {
   }
 
   onCellClick(eventData: CellClickEvent): void {
+    if (!this.board) return;
     const { cell, event } = eventData;
-    this.mouseService.handleCellClick(cell, event);
+    this.mouseService.handleCellClick(cell, event, this.board.grid);
   }
 
   onCellMouseEnter(cell: Cell): void {

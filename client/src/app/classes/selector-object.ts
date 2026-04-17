@@ -1,7 +1,7 @@
-import { TERRAIN } from '@app/constants/board.constants';
-import { SPAWN } from '@app/interfaces/board-payload';
+import { FLAG, SPAWN } from '@app/constants/board-mapping.constants';
+import { MAX_FLAG_COUNT, TERRAIN } from '@app/constants/board.constants';
 import { SelectorItem } from '@app/interfaces/selector-item';
-import { getSpawnLimitsByGridSize } from '@app/services/board/spawn-limits';
+import { getSanctuaryLimitsByGridSize, getSpawnLimitsByGridSize } from '@app/services/board/object-limits';
 import { Cell } from './cell';
 import { SIZES, SizeKey } from './grid';
 
@@ -23,8 +23,14 @@ export class SelectorObject implements SelectorItem {
         this.placedAmount = 0;
         if (texture === SPAWN) {
             const gridSizeValue = SIZES.get(gridSize) ?? 0;
-            const limits = getSpawnLimitsByGridSize(gridSizeValue);
-            this.maxAmount = limits.max;
+            const spawnLimits = getSpawnLimitsByGridSize(gridSizeValue);
+            this.maxAmount = spawnLimits.max;
+        } else if (texture === FLAG) {
+            this.maxAmount = MAX_FLAG_COUNT;
+        } else if (texture.includes('sanctuary')) {
+            const gridSizeValue = SIZES.get(gridSize) ?? 0;
+            const limit = getSanctuaryLimitsByGridSize(gridSizeValue);
+            this.maxAmount = limit;
         } else {
             this.maxAmount = 0;
         }

@@ -5,13 +5,15 @@ h1 {
 
 .container {
     min-height: 100vh;
-    padding: 3vh 5vw 6vh;
+    padding: calc(clamp(1rem, 2vw, 1.5rem) + 3.75rem) 5vw 6vh;
+    max-width: 1440px;
+    margin: 0 auto;
 }
 
 .header-actions p {
     justify-content: center;
     text-align: center;
-    font-size: x-large;    
+    font-size: clamp(1rem, 0.85rem + 0.4vw, 1.35rem);
     font-weight: bold;
 }
 
@@ -37,14 +39,8 @@ h1 {
     height: 100%;
 }
 
-p{
+p {
     user-select: text;
-}
-
-.back-button {
-    position: absolute;
-    left: 2.5vw;
-    padding: 5px;
 }
 
 .left-zone {
@@ -67,4 +63,8 @@ p{
 
 .information:last-of-type {
     margin-top: 10px;
+}
+
+.games-list {
+    align-items: stretch;
 }

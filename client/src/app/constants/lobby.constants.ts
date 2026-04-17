@@ -1,6 +1,7 @@
 export const LOBBY_EVENTS = {
     state: 'lobby_state',
     chat: 'chat_message',
+    playerAdded: 'player_added',
     kicked: 'kicked',
     playerRemoved: 'player_removed',
     cancelled: 'lobby_cancelled',
@@ -22,6 +23,7 @@ export const LOBBY_EMIT_EVENTS = {
 
 export const LOBBY_LOCAL_KEY = '__local';
 export const LOBBY_CHAT_STORAGE_KEY = 'waiting.chat.messages';
+export const MIN_PLAYERS_STARTING = 2;
 
 export const LOBBY_REASONS = {
     kickedByOrganizer: 'kicked_by_organizer',
@@ -29,7 +31,15 @@ export const LOBBY_REASONS = {
     left: 'left',
 } as const;
 
+export enum LobbyRemovalReason {
+    KickedByOrganizer = 'kicked_by_organizer',
+    Disconnected = 'disconnected',
+    Left = 'left',
+}
+
+export type LobbyRemovalReasonCode = `${LobbyRemovalReason}`;
+
 export const SYSTEM_SENDER = {
     id: 'system',
-    name: 'Système',
+    name: 'System',
 } as const;

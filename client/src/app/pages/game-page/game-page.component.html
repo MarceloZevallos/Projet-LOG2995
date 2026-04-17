@@ -1,4 +1,5 @@
 <app-toast></app-toast>
+
 <div class="game-page">
     @if (isAssetLoading()) {
     <div class="loading-shell">
@@ -8,10 +9,6 @@
             <p>{{ loadingMessage() }}</p>
         </div>
     </div>
-    }
-
-    @if (debugMode()) {
-    <div class="debug-indicator">Mode debug actif</div>
     }
 
     @if (combatNotification(); as notification) {
@@ -24,38 +21,45 @@
     </div>
     }
 
-    @if (shouldShowCombatUi() && displayedCombat(); as activeCombat) {
-    <div class="combat-modal">
-        <div class="combat-modal__backdrop"></div>
-        <div class="combat-modal__panel">
-            <app-combat-panel [combat]="activeCombat" [currentPlayer]="player()" [opponent]="combatOpponent()"
-                [currentPlayerId]="player()?.attributes?.id ?? null" [selectedPosture]="selectedCombatPosture()"
-                [hasSubmittedChoice]="hasSubmittedCombatChoice()" [canChoosePosture]="canChooseCombatPosture()"
-                [playerRound]="combatRoundPlayer()" [opponentRound]="combatRoundOpponent()"
-                (postureSelected)="chooseCombatPosture($event)"
-                (finishingAnimationCompleted)="handleCombatFinishingAnimationCompleted()"></app-combat-panel>
-        </div>
-    </div>
+    @if (debugMode()) {
+    <div class="debug-indicator">Mode debug actif</div>
     }
 
     <div class="party-zone side-zone">
         <div class="game-info content-zone">
             <h3>Informations de la partie</h3>
             <div class="stats">
+                <label>Mode</label>
+                <div>{{ isCtfMode() ? 'Capture the Flag' : 'Classique' }}</div>
+
                 <label>Taille de la carte</label>
-                <div>{{ board().size }}</div>
+                <div>{{ boardSizeLabel() }}</div>
 
                 <label>Nombre de joueurs</label>
                 <div>{{ connectedPlayersCount() }}</div>
 
                 <label>Joueur actif</label>
                 <div>{{ activePlayer()?.attributes?.name || 'Aucun' }}</div>
+
+                @if (isCtfMode()) {
+                <label>Votre équipe</label>
+                <div>{{ currentTeamName() || 'En attente' }}</div>
+                }
             </div>
+
+            @if (isCtfMode()) {
+            <div class="info-callout">
+                <span class="info-callout__label">Objectif: </span>
+                <span class="info-callout__text">récuperer le drapeau puis revenir sur votre point de depart.</span>
+            </div>
+            }
         </div>
 
         <div class="buttons">
-            <button type="button" class="action-button" [disabled]="!isPlayerTurn() && !(debugMode() && isOrganizer())"
-                (click)="prepareAction()">Action</button>
+            <button type="button" class="action-button" [class.action-button--active]="actionPrimed()"
+                [disabled]="!isPlayerTurn()" (click)="prepareAction()">
+                {{ actionPrimed() ? 'Mode action actif' : 'Mode action' }}
+            </button>
             <button type="button" [class.debug-btn]="debugMode() && isOrganizer()"
                 [disabled]="!isPlayerTurn() && !(debugMode() && isOrganizer())" (click)="endTurn()">
                 {{ debugMode() && isOrganizer() ? 'Terminer le tour du joueur actif' : 'Terminer le tour' }}
@@ -63,76 +67,226 @@
             <button type="button" (click)="abandon()">Abandon</button>
         </div>
 
-        <aside class="chat">
-            <app-chat-box [messages]="messages()" [currentUserName]="player()?.attributes?.name || 'Player'"
-                [canSendMessage]="canChat()" [maxMessageLength]="userMessageMaxLength"
-                (messageSent)="onChatMessageSent($event)"></app-chat-box>
+        <aside class="chat chat-panel">
+            <app-chat-box [messages]="messages()" [journalMessages]="journalMessages()"
+                [currentUserName]="player()?.attributes?.name || 'Joueur'" [canSendMessage]="canChat()"
+                [maxMessageLength]="userMessageMaxLength" [showJournal]="true"
+                (messageSent)="onMessageSent($event)"></app-chat-box>
         </aside>
     </div>
 
     <div class="middle-zone">
+        @if (shouldShowCombatUi() && displayedCombat(); as activeCombat) {
+        <div class="combat-panel-container">
+            <app-combat-panel [combat]="activeCombat" [currentPlayer]="player()" [opponent]="combatOpponent()"
+                [currentPlayerId]="player()?.attributes?.id ?? null" [selectedPosture]="getSelectedCombatPosture()"
+                [hasSubmittedChoice]="hasSubmittedCombatChoice()"
+                [opponentHasSubmittedChoice]="opponentSubmittedCombatChoice()"
+                [submissionStatusLabel]="combatSubmissionStatusLabel()" [canChoosePosture]="canChooseCombatPosture()"
+                [playerRound]="combatRoundPlayer()" [opponentRound]="combatRoundOpponent()"
+                (postureSelected)="chooseCombatPosture($event)"
+                (roundAnimationCompleted)="handleCombatRoundAnimationCompleted($any($event))"
+                (finishingAnimationCompleted)="handleCombatFinishingAnimationCompleted()"></app-combat-panel>
+        </div>
+        } @else {
+        @if (shouldShowBuffUi() && displayedBuff(); as activeBuff) {
+        <div class="combat-panel-container">
+            <app-buff-panel [buff]="activeBuff" [sanctuary]="selectedSanctuary()" [currentPlayer]="player()"
+                [currentPlayerId]="player()?.attributes?.id ?? null" [selectedChoice]="selectedBuffChoice()"
+                (optionSelected)="onChooseBuffOption($event)"
+                [canChooseOption]="canPlayerUseSanctuary()"></app-buff-panel>
+        </div>
+        } @else {
         <app-editor-grid (cellClicked)="onCellClick($event)" (cellRightClicked)="onCellRightClick($event)"
-            [grid]="board().grid"></app-editor-grid>
+            [grid]="board().grid" interactionMode="readonly" [inactiveSanctuaries]="inactiveSanctuaries()"
+            [actionHighlightCoords]="actionHighlightCoords()">
+        </app-editor-grid>
+        }
+        }
     </div>
 
     <div class="player-zone side-zone">
-        <div class="player-info content-zone">
-            <h3>Informations du joueur</h3>
-            <div class="avatar">
-                @if (player()?.attributes?.avatar) {
-                <img [src]="player()?.attributes?.avatar" alt="avatar">
+        <div class="content-zone tabbed-player-panel">
+            <div class="player-panel-header">
+                @if (activePlayerPanelTab() === 'character') {
+                <h3>Informations du joueur</h3>
+                } @else {
+                <h3>Liste des joueurs</h3>
                 }
+
+                <div class="player-panel-tabs" role="tablist" aria-label="Panneau du joueur">
+                    <button type="button" role="tab" class="player-panel-tab"
+                        [class.player-panel-tab--active]="activePlayerPanelTab() === 'character'"
+                        [attr.aria-selected]="activePlayerPanelTab() === 'character'"
+                        (click)="selectPlayerPanelTab('character')">
+                        Info du personnage
+                    </button>
+                    <button type="button" role="tab" class="player-panel-tab"
+                        [class.player-panel-tab--active]="activePlayerPanelTab() === 'players'"
+                        [attr.aria-selected]="activePlayerPanelTab() === 'players'"
+                        (click)="selectPlayerPanelTab('players')">
+                        Liste des joueurs
+                    </button>
+                </div>
             </div>
-            <div class="stats">
-                <label>PV</label>
-                <div>{{ player()?.state?.health }}/{{ player()?.attributes?.stats?.maxHealth }}</div>
 
-                <label>Nom</label>
-                <div>{{ player()?.attributes?.name }}</div>
+            @if (activePlayerPanelTab() === 'character') {
+            <div class="player-info player-panel-view" role="tabpanel">
+                <div class="player-name-box">{{ player()?.attributes?.name }}</div>
+                <div class="avatar">
+                    @if (player()?.attributes?.avatar) {
+                    <img [src]="player()?.attributes?.avatar" alt="avatar" />
+                    }
+                </div>
+                <div class="stats">
+                    <label>PV</label>
+                    <div>{{ player()?.state?.health }}/{{ player()?.attributes?.stats?.maxHealth }}</div>
 
-                <label>Rapidite</label>
-                <div>{{ player()?.attributes?.stats?.speed }}</div>
+                    @if (isCtfMode()) {
+                    <label>Équipe</label>
+                    <div>{{ currentTeamName() || 'Aucune' }}</div>
 
-                <label>Attaque</label>
-                <div>{{ player()?.attributes?.stats?.attack }}</div>
+                    <label>Drapeau</label>
+                    <div>{{ playerHasFlag(player()) ? 'En votre possession' : 'Non' }}</div>
+                    }
 
-                <label>De d'attaque</label>
-                <div>{{ player()?.attributes?.dice?.attack }}</div>
+                    <label>Rapidité</label>
+                    <div>{{ player()?.attributes?.stats?.speed }}</div>
 
-                <label>Defense</label>
-                <div>{{ player()?.attributes?.stats?.defense }}</div>
+                    <label>Attaque</label>
+                    <div>{{ player()?.attributes?.stats?.attack }}</div>
 
-                <label>De de defense</label>
-                <div>{{ player()?.attributes?.dice?.defense }}</div>
+                    <label>Dé d'attaque</label>
+                    <div>{{ player()?.attributes?.dice?.attack }}</div>
 
-                <label>Nombre de mouvements restant</label>
-                <div>{{ player()?.state?.movementLeft }}</div>
+                    <label>Défense</label>
+                    <div>{{ player()?.attributes?.stats?.defense }}</div>
 
-                <label>Nombre d'actions restantes</label>
-                <div>{{ player()?.state?.actionLeft }}</div>
+                    <label>Dé de défense</label>
+                    <div>{{ player()?.attributes?.dice?.defense }}</div>
+
+                    <label>Mouvements restants</label>
+                    <div>{{ player()?.state?.movementLeft }}</div>
+
+                    <label>Mouvements bonus restants</label>
+                    <div>{{ bonusMovementLeft() }}</div>
+
+                    <label>Actions restantes</label>
+                    <div>{{ player()?.state?.actionLeft }}</div>
+
+                    <label>Cases visitées</label>
+                    <div>{{ player()?.state?.visitedTilesPercentage ?? 0 }}%</div>
+                </div>
             </div>
-        </div>
+            } @else {
+            <div class="player-list-panel player-panel-view" role="tabpanel">
+                <div class="turn-indicator">
+                    <span class="player-badge player-badge--active">
+                        Tour: {{ activePlayer()?.attributes?.name || 'Aucun' }}
+                    </span>
+                </div>
 
-        <div class="countdown content-zone">
-            <span>{{ countdownPrefix() }}</span>
-            <strong [class.countdown-critical]="isCountdownCritical()">{{ countdownLabel() }}</strong>
-        </div>
+                @if (isCtfMode()) {
+                <div class="ctf-summary">
+                    @if (currentTeamName()) {
+                    <span class="player-badge" [class.player-badge-team-1]="currentTeamName() === team1Name()"
+                        [class.player-badge-team-2]="currentTeamName() === team2Name()">
+                        Equipe: {{ currentTeamName() }}
+                    </span>
+                    }
 
-        <div class="content-zone">
-            <h3>Liste des joueurs</h3>
-            @for (currentPlayer of orderedPlayers(); track currentPlayer.attributes.id) {
-            <div class="player-row" [class.active]="currentPlayer.attributes.id === activePlayer()?.attributes?.id"
-                [class.abandoned]="currentPlayer.state.abandoned">
-                <label>{{ currentPlayer.attributes.name }}</label>
-                @if (currentPlayer.attributes.id === activePlayer()?.attributes?.id) {
-                <label>(Actif)</label>
+                    <span class="player-badge player-badge--flag">
+                        {{ flagHolderId() ? 'Le drapeau est transporte.' : 'Le drapeau est au sol.' }}
+                    </span>
+                </div>
                 }
-                @if (currentPlayer.attributes.isOrganizer) {
-                <label>(Organisateur)</label>
+                @if (pendingIncomingFlagTransfer()) {
+                <div class="flag-transfer-card">
+                    <strong>Transfert de drapeau</strong>
+                    <p>{{ getFlagTransferPrompt() }}</p>
+                    <div class="flag-transfer-card__actions">
+                        <button type="button" (click)="respondToFlagTransfer(true)">Accepter</button>
+                        <button type="button" (click)="respondToFlagTransfer(false)">Refuser</button>
+                    </div>
+                </div>
                 }
-                <label>Victoires: {{ currentPlayer.state.victories }}</label>
+
+                @if (pendingOutgoingFlagTransfer()) {
+                <div class="flag-transfer-card">
+                    <strong>Demande envoyee</strong>
+                    <p>{{ getPendingFlagTransferStatus() }}</p>
+                </div>
+                }
+
+                @for (currentPlayer of orderedPlayers(); track currentPlayer.attributes.id) {
+                <div class="player-row" [class.active]="currentPlayer.attributes.id === activePlayer()?.attributes?.id"
+                    [class.abandoned]="currentPlayer.state.abandoned" [class.virtual]="isVirtualPlayer(currentPlayer)">
+                    <img [src]="currentPlayer.attributes.avatar" [alt]="currentPlayer.attributes.name"
+                        class="player-row__avatar" />
+
+                    <div class="player-row__details">
+                        <div class="player-row__name">{{ currentPlayer.attributes.name }}</div>
+                        <div class="player-row__badges">
+                            @if (currentPlayer.attributes.id === player()?.attributes?.id) {
+                            <span class="player-badge player-badge--self">Vous</span>
+                            }
+                            @if (currentPlayer.attributes.id === activePlayer()?.attributes?.id) {
+                            <span class="player-badge player-badge--active">Actif</span>
+                            }
+                            @if (currentPlayer.attributes.isOrganizer) {
+                            <span class="player-badge player-badge--organizer">Organisateur</span>
+                            }
+                            @if (isVirtualPlayer(currentPlayer)) {
+                            <span class="player-badge player-badge--virtual">
+                                JV {{ currentPlayer.attributes.virtualProfile === 'aggressive' ? 'Agressif' : 'Defensif'
+                                }}
+                            </span>
+                            }
+                            @if (getTeamBadgeClass(currentPlayer); as teamBadgeClass) {
+                            <span class="player-badge"
+                                [class.player-badge-team-1]="teamBadgeClass === 'player-badge-team-1'"
+                                [class.player-badge-team-2]="teamBadgeClass === 'player-badge-team-2'">
+                                {{ currentPlayer.state.team }}
+                            </span>
+                            }
+                            @if (playerHasFlag(currentPlayer)) {
+                            <span class="player-badge player-badge--flag">Drapeau</span>
+                            }
+                            @if (currentPlayer.state.abandoned) {
+                            <span class="player-badge player-badge--abandoned">Abandon</span>
+                            }
+                        </div>
+
+                        <div class="player-row__stats">
+                            <div class="player-row__victories">Victoires: {{ currentPlayer.state.victories }}</div>
+                            <div class="player-row__defeats">Defaites: {{ currentPlayer.state.defeats ?? 0 }}</div>
+                            <div class="player-row__visited">Visite: {{ currentPlayer.state.visitedTilesPercentage ?? 0
+                                }}%</div>
+                        </div>
+                    </div>
+
+                    <div class="player-row__actions">
+                        @if (canInitiateFlagTransfer(currentPlayer)) {
+                        <button type="button" (click)="requestFlagTransfer(currentPlayer)">
+                            {{ getFlagTransferLabel(currentPlayer) }}
+                        </button>
+                        }
+                    </div>
+                </div>
+                }
             </div>
             }
+            <div class="countdown countdown-panel content-zone" [class.countdown--status-only]="!countdownLabel()"
+                [style.--countdown-progress]="countdownProgress() + '%'">
+                <div class="countdown__meta">
+                    <span class="countdown__label">{{ countdownPrefix() }}</span>
+                    @if (countdownLabel(); as countdownValue) {
+                    <strong [class.countdown-critical]="isCountdownCritical()">{{ countdownValue }}</strong>
+                    }
+                </div>
+                <div class="countdown__bar" aria-hidden="true">
+                    <span class="countdown__fill"></span>
+                </div>
+            </div>
         </div>
     </div>
-</div>

@@ -21,7 +21,11 @@ describe('JoinableGameService', () => {
         listIndex: 0,
         isHidden: false,
         lastModified: new Date(),
-        objects: { spawn: [] },
+        objects: {
+            spawn: [],
+            attackSanctuaries: [],
+            healthSanctuaries: [],
+        },
         previewImage: '',
     };
 

@@ -1,9 +1,23 @@
-<div class="container ">
+<div class="container" [class.container--interactive]="interactive">
     <img [src]="cell.path" class="tile" draggable="false" loading="eager" decoding="sync">
     @if(cell.isReachable){
     <div class="reachable"></div>
     }
-    @if ((cell.object || cell.isAvatar) && !(cell.isUnusedSpawnPoint)) {
-    <img [src]="cell.objectPath" class="object" draggable="false" loading="eager" decoding="sync">
+    @if (actionHighlighted) {
+    <div class="action-available"></div>
+    }
+    @if (cell.objectPath) {
+    <img [src]="cell.objectPath" class="object" [class.object--unused-spawn]="cell.isUnusedSpawnPoint" draggable="false"
+        loading="eager" decoding="sync"
+        [ngClass]="{ 'sanctuary': cell.objectPath.includes('sanctuary'), 'disabled': sanctDisabled && cell.objectPath.includes('sanctuary') }">
+    }
+    @if (cell.isAvatar && cell.avatarPath) {
+    <img [src]="cell.avatarPath" class="object object--avatar"
+        [class.object--avatar-walking]="cell.avatarAnimation === 'walking'" draggable="false" loading="eager"
+        decoding="sync">
+    }
+    @if (cell.object && !cell.isAvatar) {
+    <img [src]="cell.objectPath" class="object" [class.object--unused-spawn]="cell.isUnusedSpawnPoint" draggable="false"
+        loading="eager" decoding="sync">
     }
 </div>

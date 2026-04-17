@@ -40,7 +40,17 @@ export interface ResolveCombatRoundOptions {
     random?: () => number;
 }
 
-export const areCardinallyAdjacent = (source: GridCoord, target: GridCoord): boolean => {
+export const areCardinallyAdjacent = (source: GridCoord, target: GridCoord, isForSanctuary: boolean = false): boolean => {
+    if (isForSanctuary) {
+        let result = false;
+        for (let dx = 0; dx <= 1; ++dx) {
+            for (let dy = 0; dy <= 1; ++dy) {
+                const newCoord = { row: target.row + dx, col: target.col + dy };
+                result ||= areCardinallyAdjacent(source, newCoord);
+            }
+        }
+        return result;
+    }
     return getManhattanDistance(source, target) === 1;
 };
 
@@ -117,8 +127,16 @@ export const resolveCombatRound = ({
 export const applyCombatRound = (snapshot: PartySnapshot, round: CombatRoundResult): void => {
     const p1 = snapshot.players.find((player) => player.attributes.id === round.p1.playerId);
     const p2 = snapshot.players.find((player) => player.attributes.id === round.p2.playerId);
-    if (p1) p1.state.health = round.p1.remainingHealth;
-    if (p2) p2.state.health = round.p2.remainingHealth;
+    if (p1) {
+        p1.state.health = round.p1.remainingHealth;
+        p1.state.totalHealthDealt = (p1.state.totalHealthDealt ?? 0) + round.p1.damageDealt;
+        p1.state.totalHealthLost = (p1.state.totalHealthLost ?? 0) + round.p1.damageReceived;
+    }
+    if (p2) {
+        p2.state.health = round.p2.remainingHealth;
+        p2.state.totalHealthDealt = (p2.state.totalHealthDealt ?? 0) + round.p2.damageDealt;
+        p2.state.totalHealthLost = (p2.state.totalHealthLost ?? 0) + round.p2.damageReceived;
+    }
 };
 
 export const resolveCombatResult = (round: CombatRoundResult, endedByAbandon: boolean = false): CombatResult | undefined => {
@@ -179,11 +197,15 @@ export const applyKnockoutConsequences = (
 };
 
 export const applyCombatVictory = (snapshot: PartySnapshot, result: CombatResult | undefined): void => {
-    if (!result?.winnerId) return;
+    if (!result) return;
 
     const winner = snapshot.players.find((player) => player.attributes.id === result.winnerId);
+    const loser = snapshot.players.find((player) => player.attributes.id === result.loserId);
     if (winner) {
         winner.state.victories++;
+    }
+    if (loser) {
+        loser.state.defeats = (loser.state.defeats ?? 0) + 1;
     }
 };
 

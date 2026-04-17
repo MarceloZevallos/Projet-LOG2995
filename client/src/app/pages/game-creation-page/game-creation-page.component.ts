@@ -5,11 +5,11 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CharacterCreationComponent } from '@app/components/character-creation/character-creation.component';
 import { ModeId } from '@app/constants/board.constants';
-import { APP_ROUTE_LINKS, AppRoutePath } from '@app/constants/navigation.constants';
+import { AppRoutePath } from '@app/constants/navigation.constants';
 import { CharacterCreationService } from '@app/services/character/character-creation.service';
 import { GameService } from '@app/services/game/game.service';
 import { AdminSocketService } from '@app/services/socket/admin-socket.service';
-import { getSizeLabel } from '@app/utils';
+import { getSizeLabel } from '@app/utils/game-size-label.util';
 import { Game } from '@common/game';
 
 @Component({
@@ -25,7 +25,6 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     private readonly destroyRef = inject(DestroyRef);
     private readonly socketService = inject(AdminSocketService);
     readonly modeId = ModeId;
-    readonly routeLinks = APP_ROUTE_LINKS;
     readonly showCreateCharacterForm = signal(false);
     readonly gameList = signal<Game[]>([]);
 

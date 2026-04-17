@@ -1,14 +1,14 @@
+import { AdminGateway } from '@app/gateways/admin/admin.gateway';
+import { GameGateway } from '@app/gateways/game/game.gateway';
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { GameService } from '@app/services/game/game.service';
-import { AdminGateway } from '@app/gateways/admin/admin.gateway';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Response } from 'express';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { GameController } from './game.controller';
 import * as gridVerifier from './grid.verifier';
-
 
 const makeCreateGameDto = (o: Partial<CreateGameDto> = {}): CreateGameDto => ({
     name: 'Test game',
@@ -22,26 +22,44 @@ const makeCreateGameDto = (o: Partial<CreateGameDto> = {}): CreateGameDto => ({
     lastModified: new Date(),
     objects: {
         spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+        attackSanctuaries: [],
+        healthSanctuaries: [],
     },
     previewImage: '',
     ...o,
 });
 
+interface ResponseMock extends Response {
+    json: jest.Mock;
+    send: jest.Mock;
+    status: jest.Mock;
+}
+
+const createResponseMock = (): ResponseMock => {
+    const response = {} as ResponseMock;
+    response.status = jest.fn().mockReturnValue(response);
+    response.json = jest.fn().mockReturnValue(response);
+    response.send = jest.fn().mockReturnValue(response);
+    return response;
+};
 
 describe('GameController', () => {
     let controller: GameController;
     let gameService: SinonStubbedInstance<GameService>;
     let mockNotifyGamesUpdated: jest.Mock;
+    let mockLeaveSessionExternally: jest.Mock;
 
     beforeEach(async () => {
         gameService = createStubInstance(GameService);
         mockNotifyGamesUpdated = jest.fn();
+        mockLeaveSessionExternally = jest.fn();
 
         const module = await Test.createTestingModule({
             controllers: [GameController],
             providers: [
                 { provide: GameService, useValue: gameService },
                 { provide: AdminGateway, useValue: { notifyGamesUpdated: mockNotifyGamesUpdated } },
+                { provide: GameGateway, useValue: { leaveSessionExternally: mockLeaveSessionExternally } },
             ],
         }).compile();
 
@@ -58,208 +76,149 @@ describe('GameController', () => {
         }));
     });
 
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
     it('should be defined', () => {
         expect(controller).toBeDefined();
     });
 
-    it('allGames() should return all games', async () => {
+    it('allGames() should return every stored game', async () => {
         const fakeGames = [new Game(), new Game()];
         gameService.getAllGames.resolves(fakeGames);
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.OK);
-            return res;
-        };
-        res.json = (games) => {
-            expect(games).toEqual(fakeGames);
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.allGames(res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
+        expect(res.json).toHaveBeenCalledWith(fakeGames);
     });
 
-    it('allGames() should return NOT_FOUND when service unable to fetch games', async () => {
+    it('allGames() should forward the service error when fetching games fails', async () => {
         gameService.getAllGames.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.NOT_FOUND);
-            return res;
-        };
-        res.json = (body) => {
-            expect(body.message).toBe('Not found');
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.allGames(res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
+        expect(res.json).toHaveBeenCalledWith({ message: 'Not found' });
     });
 
     it('getGameById() should return the requested game', async () => {
         const fakeGame = new Game();
         gameService.getGame.resolves(fakeGame);
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.OK);
-            return res;
-        };
-        res.json = (games) => {
-            expect(games).toEqual(fakeGame);
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.getGameById('', res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
+        expect(res.json).toHaveBeenCalledWith(fakeGame);
     });
 
-    it('getGameById() should return NOT_FOUND when service unable to fetch the game', async () => {
+    it('getGameById() should forward the service error when fetching the game fails', async () => {
         gameService.getGame.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.NOT_FOUND);
-            return res;
-        };
-        res.json = (body) => {
-            expect(body.message).toBe('Not found');
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.getGameById('id', res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
+        expect(res.json).toHaveBeenCalledWith({ message: 'Not found' });
     });
 
-    it('addGame() should succeed if service able to add the game', async () => {
+    it('addGame() should create the game and notify the admin gateway', async () => {
         const created = new Game();
         gameService.addGame.resolves(created);
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.CREATED);
-            return res;
-        };
-        res.json = (body) => {
-            expect(body).toBe(created);
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.addGame(makeCreateGameDto(), res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.CREATED);
+        expect(res.json).toHaveBeenCalledWith(created);
         expect(mockNotifyGamesUpdated).toHaveBeenCalled();
     });
 
-    it('addGame() should return NOT_FOUND when service add the game', async () => {
+    it('addGame() should forward the service error when creation fails', async () => {
         gameService.addGame.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.NOT_FOUND);
-            return res;
-        };
-        res.json = (body) => {
-            expect(body.message).toBe('Not found');
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.addGame(makeCreateGameDto(), res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
+        expect(res.json).toHaveBeenCalledWith({ message: 'Not found' });
     });
 
-    it('modifyGame() should succeed if service able to modify the game', async () => {
+    it('modifyGame() should update the game and notify the admin gateway', async () => {
         jest.spyOn(gridVerifier, 'validateTerrainCoverage').mockImplementation(() => ({ ok: true, coverage: 1 }));
 
         const updated = new Game();
         gameService.modifyGame.resolves(updated);
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.OK);
-            return res;
-        };
-        res.json = (body) => {
-            expect(body).toBe(updated);
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.modifyGame('id123', makeCreateGameDto(), res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
+        expect(res.json).toHaveBeenCalledWith(updated);
+        expect(mockNotifyGamesUpdated).toHaveBeenCalled();
     });
 
-    it('modifyGame() should return NOT_FOUND when service cannot modify the game', async () => {
+    it('modifyGame() should forward the service error when the update fails', async () => {
         gameService.modifyGame.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.NOT_FOUND);
-            return res;
-        };
-        res.json = (body) => {
-            expect(body.message).toBe('Not found');
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.modifyGame('id123', makeCreateGameDto(), res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
+        expect(res.json).toHaveBeenCalledWith({ message: 'Not found' });
     });
 
-    it('deleteGame() should succeed if service able to delete the game', async () => {
+    it('deleteGame() should delete the game and notify the admin gateway', async () => {
         gameService.deleteGame.resolves();
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.OK);
-            return res;
-        };
-        res.send = () => res;
+        const res = createResponseMock();
 
         await controller.deleteGame('id123', res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NO_CONTENT);
+        expect(res.send).toHaveBeenCalled();
+        expect(mockNotifyGamesUpdated).toHaveBeenCalled();
     });
 
-    it('deleteGame() should return NOT_FOUND when service cannot delete the game', async () => {
+    it('deleteGame() should forward the service error when deletion fails', async () => {
         gameService.deleteGame.rejects(new HttpException('Not found', HttpStatus.NOT_FOUND));
-
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.NOT_FOUND);
-            return res;
-        };
-        res.json = (body) => {
-            expect(body.message).toBe('Not found');
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.deleteGame('', res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
+        expect(res.json).toHaveBeenCalledWith({ message: 'Not found' });
     });
 
-    it('allGames() should return all games name', async () => {
-        const fakeGames: Game[] = [new Game(), new Game()];
-        gameService.getAllGames.resolves(fakeGames);
+    it('leaveGameSession() should acknowledge unload requests and delegate the leave to the game gateway', async () => {
+        const res = createResponseMock();
 
-        const res = {} as Response;
-        res.status = (code) => {
-            expect(code).toBe(HttpStatus.OK); return res;
-        };
-        res.json = (games) => {
-            expect(games).toEqual(fakeGames); return res;
-        };
+        await controller.leaveGameSession({ partyId: 'party-test', playerId: 'host' }, res);
 
-        await controller.allGames(res);
+        expect(mockLeaveSessionExternally).toHaveBeenCalledWith('party-test', 'host');
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.ACCEPTED);
+        expect(res.json).toHaveBeenCalledWith({ ok: true });
     });
 
-    it('addGame() should return 400 when terrain coverage is insufficient', async () => {
+    it('addGame() should reject insufficient terrain coverage before calling the service', async () => {
         jest.spyOn(gridVerifier, 'validateTerrainCoverage').mockImplementation(() => ({ ok: false, coverage: 0.12 }));
-
-        const res = {} as unknown as Response;
-
-        res.status = (code) => {
-            expect(code).toBe(HttpStatus.BAD_REQUEST);
-            return res;
-        };
-
-        res.json = (body) => {
-            expect(body.message).toBe('GAME_INVALID');
-            return res;
-        };
+        const res = createResponseMock();
 
         await controller.addGame(makeCreateGameDto(), res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'GAME_INVALID',
+            reasons: [{ code: 'TERRAIN_COVERAGE_INSUFFICIENT', details: '12% < 50%' }],
+        });
+        expect(gameService.addGame.called).toBe(false);
+        expect(mockNotifyGamesUpdated).not.toHaveBeenCalled();
     });
 
-    it('addGame() should return 400 when terrain is inaccessible', async () => {
+    it('addGame() should reject inaccessible terrain before calling the service', async () => {
         jest.spyOn(gridVerifier, 'validateTerrainCoverage').mockImplementation(() => ({
             ok: true,
             coverage: 0.8,
@@ -271,16 +230,31 @@ describe('GameController', () => {
             sample: [{ row: 1, col: 2 }],
         }));
 
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toBe(HttpStatus.BAD_REQUEST);
-            return res;
-        };
-        res.json = (body) => {
-            expect(body.message).toBe('GAME_INVALID');
-            expect(body.reasons[0].code).toBe('INACCESSIBLE_TERRAIN');
-            return res;
-        };
+        const res = createResponseMock();
+
         await controller.addGame(makeCreateGameDto(), res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'GAME_INVALID',
+            reasons: [{ code: 'INACCESSIBLE_TERRAIN', details: '3 tuiles terrain inaccessibles (ex: (1,2))' }],
+        });
+        expect(gameService.addGame.called).toBe(false);
+        expect(mockNotifyGamesUpdated).not.toHaveBeenCalled();
+    });
+
+    it('modifyGame() should reject insufficient terrain coverage before calling the service', async () => {
+        jest.spyOn(gridVerifier, 'validateTerrainCoverage').mockImplementation(() => ({ ok: false, coverage: 0.4 }));
+        const res = createResponseMock();
+
+        await controller.modifyGame('id123', makeCreateGameDto(), res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'GAME_INVALID',
+            reasons: [{ code: 'TERRAIN_COVERAGE_INSUFFICIENT', details: '40% < 50%' }],
+        });
+        expect(gameService.modifyGame.called).toBe(false);
+        expect(mockNotifyGamesUpdated).not.toHaveBeenCalled();
     });
 });

@@ -1,7 +1,9 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { MAX_LENGTH_DESCRIPTION, MAX_LENGTH_NAME } from '@app/constants/editor.constants';
+import { APP_ROUTE_LINKS } from '@app/constants/navigation.constants';
 import { Board } from '@app/interfaces/board';
 import { BoardValidation } from '@app/interfaces/board-validation';
 import { BoardValidationService } from '@app/services/board/board-validation.service';
@@ -9,15 +11,29 @@ import { NotificationService } from '@app/services/utils/notification.service';
 import { EditorLoaderService } from './editor-loader.service';
 import { EditorSaveService } from './editor-save.service';
 
-enum DialogMessages {
-    InvalidForm = 'Veuillez remplir un nom et une description valides.',
-}
-
 const LOADING_VALIDATION: BoardValidation = {
     isValid: false,
     message: 'Chargement de la carte...',
     checks: [],
 };
+
+type MetaFieldName = 'name' | 'description';
+
+const FIELD_LABELS: Record<MetaFieldName, string> = {
+    name: 'Le nom du jeu',
+    description: 'La description',
+};
+
+function trimmedRequiredValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+        const value = control.value;
+        if (typeof value !== 'string') {
+            return Validators.required(control);
+        }
+
+        return value.trim().length > 0 ? null : { required: true };
+    };
+}
 
 @Injectable()
 export class EditorBoardFacadeService {
@@ -26,16 +42,17 @@ export class EditorBoardFacadeService {
     private readonly saveService = inject(EditorSaveService);
     private readonly validationService = inject(BoardValidationService);
     private readonly notificationService = inject(NotificationService);
+    private readonly router = inject(Router);
 
     readonly board = signal<Board | null>(null);
     readonly metaForm = new FormGroup({
         name: new FormControl('', {
             nonNullable: true,
-            validators: [Validators.required, Validators.maxLength(MAX_LENGTH_NAME)],
+            validators: [trimmedRequiredValidator(), Validators.maxLength(MAX_LENGTH_NAME)],
         }),
         description: new FormControl('', {
             nonNullable: true,
-            validators: [Validators.required, Validators.maxLength(MAX_LENGTH_DESCRIPTION)],
+            validators: [trimmedRequiredValidator(), Validators.maxLength(MAX_LENGTH_DESCRIPTION)],
         }),
     });
 
@@ -63,24 +80,21 @@ export class EditorBoardFacadeService {
     }
 
     saveBoard(): void {
+
         const board = this.board();
         if (!board) return;
 
         if (this.metaForm.invalid) {
             this.metaForm.markAllAsTouched();
-            this.notificationService.showError(DialogMessages.InvalidForm);
+            this.notificationService.showError(this.buildInvalidFormMessage());
             return;
         }
 
         const { name, description } = this.metaForm.getRawValue();
         board.name = name;
         board.description = description;
-
         const boardId = this.loaderService.getEditBoardId();
-        const validationError = this.saveService.saveBoard(board, boardId);
-        if (validationError) {
-            this.notificationService.showError(validationError.message);
-        }
+        void this.performSave(board, boardId);
     }
 
     private async loadBoard(loadAction: () => Promise<{ board: Board }>): Promise<void> {
@@ -91,8 +105,8 @@ export class EditorBoardFacadeService {
                 name: result.board.name,
                 description: result.board.description,
             });
-        } catch (err) {
-            this.notificationService.showError(`Failed to load board: ${err}`);
+        } catch (error) {
+            this.notificationService.showError(`Impossible de charger le jeu : ${error}`);
         }
     }
 
@@ -102,10 +116,55 @@ export class EditorBoardFacadeService {
             .subscribe((result) => {
                 if (result.success) {
                     this.notificationService.showSuccess(result.message);
+                    void this.router.navigate([APP_ROUTE_LINKS.home]);
                     return;
                 }
 
                 this.notificationService.showError(result.message);
             });
+    }
+
+    private async performSave(board: Board, boardId: string | undefined): Promise<void> {
+        const validationError = await this.saveService.saveBoard(board, boardId);
+        if (validationError) {
+            this.notificationService.showError(validationError.message);
+        }
+    }
+
+    getFieldErrorMessage(fieldName: MetaFieldName): string | null {
+        return this.getFieldErrorMessageInternal(fieldName, true);
+    }
+
+    private getFieldErrorMessageInternal(fieldName: MetaFieldName, requireTouched: boolean): string | null {
+        const control = this.metaForm.controls[fieldName];
+        if (requireTouched && !control.touched) {
+            return null;
+        }
+
+        if (control.hasError('required')) {
+            return `${FIELD_LABELS[fieldName]} est obligatoire.`;
+        }
+
+        if (control.hasError('maxlength')) {
+            const maxLength = fieldName === 'name' ? MAX_LENGTH_NAME : MAX_LENGTH_DESCRIPTION;
+            return `${FIELD_LABELS[fieldName]} ne peut pas depasser ${maxLength} caracteres.`;
+        }
+
+        return null;
+    }
+
+    private buildInvalidFormMessage(): string {
+        const errors = this.getFormErrorMessages();
+        if (!errors.length) {
+            return 'Veuillez corriger les informations du jeu avant de sauvegarder.';
+        }
+
+        return `Veuillez corriger les champs suivants :\n- ${errors.join('\n- ')}`;
+    }
+
+    private getFormErrorMessages(): string[] {
+        return (Object.keys(FIELD_LABELS) as MetaFieldName[])
+            .map((fieldName) => this.getFieldErrorMessageInternal(fieldName, false))
+            .filter((message): message is string => !!message);
     }
 }
