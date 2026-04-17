@@ -1,13 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ChatMessage } from '@app/services/lobby/lobby-client.service';
-
-const DEFAULT_MAX_MESSAGE_LENGTH = 200;
-const HASH_MULTIPLIER = 31;
-const SYSTEM_SENDER_ID = 'system';
-const SYSTEM_AUTHOR_COLOR = 'rgba(255,255,255,0.55)';
-const AUTHOR_COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf'];
+import { DEFAULT_MAX_MESSAGE_LENGTH } from '@app/constants/chat.constants';
+import { ChatMessage } from '@app/services/lobby/lobby-client.types';
+import { formatChatMessageTime, getChatAuthorColor } from '@app/utils/chat-message.utils';
 
 @Component({
     selector: 'app-chat-box',
@@ -18,18 +14,34 @@ const AUTHOR_COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#
 })
 export class ChatBoxComponent implements OnChanges {
     @Input() messages: ChatMessage[] = [];
+    @Input() journalMessages: ChatMessage[] = [];
     @Input() currentUserName = '';
     @Input() canSendMessage = false;
     @Input() maxMessageLength = DEFAULT_MAX_MESSAGE_LENGTH;
+    @Input() showJournal = false;
 
     @Output() messageSent = new EventEmitter<string>();
 
     @ViewChild('messagesContainer') private messagesContainer?: ElementRef<HTMLDivElement>;
+    @ViewChild('journalContainer') private journalContainer?: ElementRef<HTMLDivElement>;
 
     messageText = '';
+    activeTab: 'chat' | 'journal' = 'chat';
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes.messages) {
+            setTimeout(() => this.scrollMessagesToBottom());
+        }
+        if (changes.journalMessages) {
+            setTimeout(() => this.scrollJournalToBottom());
+        }
+    }
+
+    switchTab(tab: 'chat' | 'journal'): void {
+        this.activeTab = tab;
+        if (tab === 'journal') {
+            setTimeout(() => this.scrollJournalToBottom());
+        } else {
             setTimeout(() => this.scrollMessagesToBottom());
         }
     }
@@ -41,30 +53,29 @@ export class ChatBoxComponent implements OnChanges {
         this.messageText = '';
     }
 
+    handleEnterShortcut(event: Event): void {
+        const keyboardEvent = event instanceof KeyboardEvent ? event : null;
+        if (keyboardEvent?.shiftKey || keyboardEvent?.isComposing) return;
+        event.preventDefault();
+        this.submitMessage();
+    }
+
     formatTime(at?: string): string {
-        if (!at) return '';
-        const date = new Date(at);
-        if (Number.isNaN(date.getTime())) return '';
-        const hours = String(date.getHours()).padStart(2, '0');
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        const seconds = String(date.getSeconds()).padStart(2, '0');
-        return `${hours}:${minutes}:${seconds}`;
+        return formatChatMessageTime(at);
     }
 
     getAuthorColor(message: ChatMessage): string {
-        if (message.userId === SYSTEM_SENDER_ID) return SYSTEM_AUTHOR_COLOR;
-
-        const normalizedName = message.name?.trim().toLowerCase();
-        const colorKey = normalizedName && normalizedName.length > 0 ? normalizedName : message.userId;
-        let hash = 0;
-        for (const char of colorKey) {
-            hash = (hash * HASH_MULTIPLIER + char.charCodeAt(0)) % AUTHOR_COLORS.length;
-        }
-        return AUTHOR_COLORS[hash];
+        return getChatAuthorColor(message);
     }
 
     private scrollMessagesToBottom(): void {
         const container = this.messagesContainer?.nativeElement;
+        if (!container) return;
+        container.scrollTop = container.scrollHeight;
+    }
+
+    private scrollJournalToBottom(): void {
+        const container = this.journalContainer?.nativeElement;
         if (!container) return;
         container.scrollTop = container.scrollHeight;
     }

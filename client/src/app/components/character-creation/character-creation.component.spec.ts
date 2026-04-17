@@ -13,6 +13,7 @@ import {
   DiceType,
 } from '@app/constants/game-creation-page.constants';
 import { AppRoutePath } from '@app/constants/navigation.constants';
+import { AnimationPreloadService } from '@app/services/animation/animation-preload.service';
 import { CharacterCreationService } from '@app/services/character/character-creation.service';
 import { JoinSocketService } from '@app/services/join-socket/join-socket.service';
 import { JoinableGameService } from '@app/services/joinable-game/joinable-game.service';
@@ -20,8 +21,9 @@ import { NotificationService } from '@app/services/utils/notification.service';
 import { Character } from '@common/character';
 import { Game } from '@common/game';
 import { JoinableGame, JoinableGameAvatarState } from '@common/joinable-game';
-import { Subject, of, throwError } from 'rxjs';
+import { EMPTY, Subject, of, throwError } from 'rxjs';
 import { CharacterCreationComponent } from './character-creation.component';
+import { CharacterCreationErrorMessage } from './character-creation.constants';
 
 const mockGame: Game = {
   _id: 'game-id',
@@ -62,6 +64,7 @@ describe('CharacterCreationComponent', () => {
   let joinableGameServiceSpy: jasmine.SpyObj<JoinableGameService>;
   let joinSocketServiceSpy: jasmine.SpyObj<JoinSocketService>;
   let notificationServiceSpy: jasmine.SpyObj<NotificationService>;
+  let animationPreloadServiceSpy: jasmine.SpyObj<AnimationPreloadService>;
 
   const setPreviousPage = (previousPage: AppRoutePath.JoinGame | AppRoutePath.GameCreation): void => {
     Object.defineProperty(characterCreationServiceSpy, 'previousPage', {
@@ -78,6 +81,7 @@ describe('CharacterCreationComponent', () => {
     });
     joinableGameServiceSpy = jasmine.createSpyObj<JoinableGameService>('JoinableGameService', [
       'getJoinableGameAvailability',
+      'getJoinableGame',
       'joinJoinableGame',
       'createJoinableGame',
     ]);
@@ -85,16 +89,25 @@ describe('CharacterCreationComponent', () => {
       'getSocketId',
       'joinRoom',
       'joinCharacterCreation',
+      'onJoinableGamesUpdated',
       'onAvatarsUpdated',
       'updateSelectedAvatars',
     ]);
     notificationServiceSpy = jasmine.createSpyObj<NotificationService>('NotificationService', ['showError', 'showSuccess']);
+    animationPreloadServiceSpy = jasmine.createSpyObj<AnimationPreloadService>('AnimationPreloadService', [
+      'preloadAvatarAnimations',
+      'preloadAvatarAnimationsForAvatars',
+    ]);
 
     joinSocketServiceSpy.onAvatarsUpdated.and.returnValue(of({ selectedAvatars: [], reservedAvatars: [] }));
+    joinSocketServiceSpy.onJoinableGamesUpdated.and.returnValue(EMPTY);
     characterCreationServiceSpy.createCharacter.and.returnValue(of(mockCharacter));
     joinableGameServiceSpy.getJoinableGameAvailability.and.returnValue(of({ available: true, joinableGame: mockJoinableGame }));
     joinableGameServiceSpy.joinJoinableGame.and.returnValue(of(mockJoinableGame));
     joinableGameServiceSpy.createJoinableGame.and.returnValue(of(mockJoinableGame));
+    joinableGameServiceSpy.getJoinableGame.and.returnValue(of(mockJoinableGame));
+    animationPreloadServiceSpy.preloadAvatarAnimations.and.returnValue(Promise.resolve());
+    animationPreloadServiceSpy.preloadAvatarAnimationsForAvatars.and.returnValue(Promise.resolve());
 
     await TestBed.configureTestingModule({
       imports: [CharacterCreationComponent],
@@ -103,6 +116,7 @@ describe('CharacterCreationComponent', () => {
         { provide: JoinableGameService, useValue: joinableGameServiceSpy },
         { provide: JoinSocketService, useValue: joinSocketServiceSpy },
         { provide: NotificationService, useValue: notificationServiceSpy },
+        { provide: AnimationPreloadService, useValue: animationPreloadServiceSpy },
         { provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) },
       ],
     }).compileComponents();
@@ -115,6 +129,10 @@ describe('CharacterCreationComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should avoid preloading every avatar animation on init', () => {
+    expect(animationPreloadServiceSpy.preloadAvatarAnimationsForAvatars).not.toHaveBeenCalled();
   });
 
   it('should show an error instead of throwing when the join socket id is missing', () => {
@@ -172,6 +190,35 @@ describe('CharacterCreationComponent', () => {
     expect(form.get('bonusBase')?.value).toBeTruthy();
   });
 
+  it('should avoid animation preloading when generating a random character', () => {
+    spyOn(Math, 'random').and.returnValue(0);
+    animationPreloadServiceSpy.preloadAvatarAnimations.calls.reset();
+    joinSocketServiceSpy.updateSelectedAvatars.calls.reset();
+
+    component.generateRandomCharacter();
+
+    expect(animationPreloadServiceSpy.preloadAvatarAnimations).not.toHaveBeenCalled();
+    expect(joinSocketServiceSpy.updateSelectedAvatars).toHaveBeenCalled();
+  });
+
+  it('should refuse random avatar generation in join mode when all avatars are unavailable', () => {
+    setPreviousPage(AppRoutePath.JoinGame);
+
+    (component as unknown as { updateAvailableAvatars(avatarState: JoinableGameAvatarState): void }).updateAvailableAvatars({
+      selectedAvatars: [],
+      reservedAvatars: component.avatars().map((avatar, index) => ({
+        avatar,
+        socketId: `socket-${index}`,
+      })),
+    });
+    component.characterForm().patchValue({ avatar: '' });
+
+    component.generateRandomCharacter();
+
+    expect(notificationServiceSpy.showError).toHaveBeenCalledWith(CharacterCreationErrorMessage.NoAvailableAvatar);
+    expect(component.characterForm().get('avatar')?.value).toBe('');
+  });
+
   it('should change stats and dices based on selection', () => {
     component.characterForm().patchValue({
       bonusBase: BonusOption.Health,
@@ -207,6 +254,7 @@ describe('CharacterCreationComponent', () => {
     component.characterForm().patchValue({ avatar: 'assets/avatars/Ares.png' });
 
     expect(joinSocketServiceSpy.updateSelectedAvatars).toHaveBeenCalled();
+    expect(animationPreloadServiceSpy.preloadAvatarAnimations).toHaveBeenCalledWith('assets/avatars/Ares.png');
   });
 
   it('should keep your own avatar available when reserved', () => {
@@ -224,6 +272,28 @@ describe('CharacterCreationComponent', () => {
     });
 
     expect(component.availableAvatars()).toContain(ownAvatar);
+  });
+
+  it('should refresh available avatars when a virtual player takes one in the lobby', async () => {
+    setPreviousPage(AppRoutePath.JoinGame);
+    const joinableGameUpdates = new Subject<void>();
+    const updatedJoinableGame: JoinableGame = {
+      ...mockJoinableGame,
+      selectedAvatars: [{ socketId: 'virtual-1', avatar: 'assets/avatars/Zeus.png' }],
+    };
+
+    fixture.destroy();
+    joinSocketServiceSpy.onJoinableGamesUpdated.and.returnValue(joinableGameUpdates.asObservable());
+    joinableGameServiceSpy.getJoinableGame.and.returnValue(of(updatedJoinableGame));
+
+    fixture = TestBed.createComponent(CharacterCreationComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    joinableGameUpdates.next();
+
+    expect(component.availableAvatars()).not.toContain('assets/avatars/Zeus.png');
   });
 
   it('should reset avatar when unavailable and not your own selection', () => {

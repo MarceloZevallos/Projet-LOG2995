@@ -1,16 +1,11 @@
-
-
-/* Import a Greek-style font */
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap');
 
 
-/* You can add global styles to this file, and also import other style files */
 
-*{
-    font-size: clamp(0.75rem, 1vw, 1rem);
-    font-family: 'Cinzel';
+* {
+    font-size: clamp(0.78rem, 0.72rem + 0.18vw, 1rem);
+    font-family: 'Cinzel', serif;
     box-sizing: border-box;
-    user-select: none;
 }
 
 :root {
@@ -28,6 +23,9 @@
     --color-input-disabled-one:rgba(245, 205, 56, 0.3);
     --color-input-disabled-two:rgba(229, 180, 75, 0.7);
 
+    --color-toggle: #e9c551;
+    --color-text-toggle:rgb(16, 58, 61); 
+
     --color-container-bg:rgba(40, 37, 35, 0.6);
     --color-sub-content-accent:#433425;
     --color-sub-content-bg:rgba(40, 37, 35, 0.7);
@@ -36,7 +34,7 @@
     --color-text-one:#e0dec1;
     --color-text-two:#36537d;
     --color-text-three:#385e7d;
-    
+
     --color-text-incorrect:#a91515;
 
     --color-used-object-bg:rgba(105, 101, 98, 0.7);
@@ -55,11 +53,13 @@
 
 body {
     background-attachment: fixed;
-    background-image: url(assets/background/background04.png);
+    background-image: url(assets/background/background06-min.png);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     margin: 0;
+    color: var(--color-text-one);
+    line-height: 1.4;
 }
 
 body::before {
@@ -72,8 +72,8 @@ body::before {
     z-index: -1;
     background-image:
     linear-gradient(
-        var(--bg-high), 
-        var(--bg-middle), 
+        var(--bg-high),
+        var(--bg-middle),
         var(--bg-low)
     ),
     url(assets/background/background10.png);
@@ -100,10 +100,10 @@ h3 {
     text-align: center;
 }
 
-mat-card-title, 
-h2, 
-h3, 
-.team-name, 
+mat-card-title,
+h2,
+h3,
+.team-name,
 .team-members {
     font-weight:lighter;
     color:var(--color-primary)
@@ -142,19 +142,26 @@ textarea,
 button {
     border-radius: 10px;
     border: 2px solid var(--color-text-three);
+    font: inherit;
 }
 
 input,
 textarea {
     background-color: var(--color-sub-content-bg);
     color: var(--color-text-one);
-    text-align: center;
-    cursor: pointer;
+    text-align: left;
+    cursor: text;
+    user-select: text;
 }
 
 textarea {
-    min-height: 6lh; 
+    min-height: 6lh;
     resize: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: rgba(224, 222, 193, 0.62);
 }
 
 select,
@@ -162,19 +169,58 @@ button {
     color: var(--color-text-two);
     font-weight: bolder;
     border: 2px solid var(--color-accent-one);
-    max-width: 20vw;
+    max-width: min(100%, 20rem);
     max-height: 10vh;
     background-image: 	linear-gradient(to right, var(--color-input-one), var(--color-input-two));
-    
+
     min-height: 3em;
     width: max-content;
     align-self: center;
     justify-self: center;
     cursor: pointer;
+    user-select: none;
 }
 
 select {
     border-radius: 10px;
+}
+
+label,
+p,
+span,
+small,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+div {
+    cursor: default;
+}
+
+img {
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+.floating-back-button {
+    position: fixed;
+    top: clamp(0.85rem, 1.5vw, 1.25rem);
+    left: clamp(0.85rem, 1.75vw, 1.5rem);
+    right: auto;
+    z-index: 40;
+    min-width: 8rem;
+    max-width: none;
+    box-shadow: 0 0.8rem 1.8rem rgba(0, 0, 0, 0.24);
+}
+
+.floating-back-button:hover {
+    transform: translateY(-1px) scale(1.03);
 }
 
 
@@ -204,7 +250,7 @@ select {
     padding: 5px;
 }
 
-.sub-content-zone p, 
+.sub-content-zone p,
 .sub-content-zone label .sub-content-zone .attribute span::after {
     color: var(--color-text-one);
     margin: 0 1vw;
@@ -276,12 +322,15 @@ select {
 }
 
 .game-preview-image {
-    width: 15vw;
+    width: min(15vw, 100%);
+    max-width: 100%;
     aspect-ratio: 1 / 1;
-    object-fit: cover;
+    object-fit: contain;
     height: auto;
     border: 1.5px solid black;
     align-self: center;
+    image-rendering: pixelated;
+    background: rgb(0 0 0 / 18%);
 }
 
 .information {
@@ -371,7 +420,7 @@ select {
     position: relative;
     color: #f7f6f3;
     overflow: hidden;
-    height: 75vh; 
+    height: 75vh;
 }
 
 .chat::after {
@@ -380,4 +429,120 @@ select {
     inset: 0;
     box-shadow: inset 0 0 60px rgba(0,0,0,0.6);
     pointer-events: none;
+}
+
+
+.toolbar-toggle {
+    border:var(--color-input-disabled-one) 1px solid;
+    border-radius: 5px;
+    padding: 2px;
+
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 3fr 3fr;
+    align-items: center;
+    justify-items: center;
+    gap: 0.75rem;
+    color: var(--color-text-one);
+    *{
+        cursor: pointer;
+    }
+
+    user-select: none;
+    margin-bottom: 3vh;
+}
+
+.toolbar-toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.toolbar-toggle__track {
+    position: relative;
+    width: 3.35rem;
+    height: 1.85rem;
+    border-radius: 999px;
+    background: rgba(245, 205, 56, 0.28);;
+    border: 1px solid rgba(245, 205, 56, 0.35);
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.toolbar-toggle__thumb {
+    position: absolute;
+    top: 0.14rem;
+    left: 0.16rem;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background: #f7e7b0;
+    transition: transform 0.18s ease;
+}
+
+.toolbar-toggle input:checked + .toolbar-toggle__track {
+    background: rgba(245, 205, 56, 0.28);
+    border-color: rgba(245, 205, 56, 0.35);
+}
+
+.toolbar-toggle input:checked + .toolbar-toggle__track .toolbar-toggle__thumb {
+    transform: translateX(1.48rem);
+    background: #f7e7b0;
+}
+
+.toolbar-toggle__label {
+    width: 90%;
+    height: 3vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.toolbar-toggle--disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+
+.selectedToggle {
+    background-color: var(--color-toggle);
+    border-radius: 5px;
+    color: var(--color-text-toggle);
+}
+
+
+
+.descrp-preview {
+    position: relative;
+}
+
+.descrp-preview .descrp {
+    position: absolute;
+    top: 5%;
+    left: 5%;
+    width: 90%;
+
+    background-color: var(--color-tooltip-bg);
+    border: 2px solid var(--color-primary);
+    border-radius: 5px;
+    padding: 5px;
+
+    h4 {
+        color: var(--color-primary);
+    }
+
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.descrp-preview:has(.image-wrapper:hover) .descrp {
+    opacity: 1;
+    visibility: visible;
 }

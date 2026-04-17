@@ -12,7 +12,7 @@ import { GameService } from './game.service';
 const makeUpdateGameDto = (o: Partial<UpdateGameDto> = {}): UpdateGameDto => ({
     name: 'Updated game',
     size: 2,
-    mode: 0,
+    mode: 1,
     grid: [
         [0, 0],
         [0, 0],
@@ -20,6 +20,13 @@ const makeUpdateGameDto = (o: Partial<UpdateGameDto> = {}): UpdateGameDto => ({
     isDeleted: false,
     ...o,
 });
+
+interface GameServiceInternals {
+    start: () => Promise<void>;
+    populateDB: () => Promise<void>;
+}
+
+const getGameServiceInternals = (service: GameService): GameServiceInternals => service as unknown as GameServiceInternals;
 
 describe('GameService', () => {
     let service: GameService;
@@ -55,15 +62,17 @@ describe('GameService', () => {
 
     it('database should be populated when there is no data', async () => {
         jest.spyOn(gameModel, 'countDocuments').mockResolvedValue(0);
-        const spyPopulateDB = jest.spyOn(service, 'populateDB');
-        await service.start();
+        const gameServiceInternals = getGameServiceInternals(service);
+        const spyPopulateDB = jest.spyOn(gameServiceInternals, 'populateDB');
+        await gameServiceInternals.start();
         expect(spyPopulateDB).toHaveBeenCalled();
     });
 
     it('database should not be populated when there is some data', async () => {
         jest.spyOn(gameModel, 'countDocuments').mockResolvedValue(1);
-        const spyPopulateDB = jest.spyOn(service, 'populateDB');
-        await service.start();
+        const gameServiceInternals = getGameServiceInternals(service);
+        const spyPopulateDB = jest.spyOn(gameServiceInternals, 'populateDB');
+        await gameServiceInternals.start();
         expect(spyPopulateDB).not.toHaveBeenCalled();
     });
 });
@@ -100,6 +109,7 @@ describe('GameServiceEndToEnd', () => {
     });
 
     afterEach(async () => {
+        jest.restoreAllMocks();
         await gameModel.deleteMany({});
     });
 
@@ -114,15 +124,17 @@ describe('GameServiceEndToEnd', () => {
     });
 
     it('start() should populate the database when there is no data', async () => {
-        const spyPopulateDB = jest.spyOn(service, 'populateDB');
+        const gameServiceInternals = getGameServiceInternals(service);
+        const spyPopulateDB = jest.spyOn(gameServiceInternals, 'populateDB');
         await gameModel.deleteMany({});
-        await service.start();
+        await gameServiceInternals.start();
         expect(spyPopulateDB).toHaveBeenCalled();
     });
 
     it('populateDB() should add 5 new games', async () => {
+        const gameServiceInternals = getGameServiceInternals(service);
         const eltCountsBefore = await gameModel.countDocuments();
-        await service.populateDB();
+        await gameServiceInternals.populateDB();
         const eltCountsAfter = await gameModel.countDocuments();
         expect(eltCountsAfter).toBeGreaterThan(eltCountsBefore);
     });
@@ -149,6 +161,15 @@ describe('GameServiceEndToEnd', () => {
         await service.modifyGame(created._id.toString(), makeUpdateGameDto({ name: 'Modified Name' }));
         const gameFromDB = await gameModel.findById(created._id);
         expect(gameFromDB.name).toEqual('Modified Name');
+    });
+
+    it('modifyGame() should always hide the saved game', async () => {
+        const created = await gameModel.create({ ...getFakeGame(), isHidden: false });
+
+        await service.modifyGame(created._id.toString(), makeUpdateGameDto({ name: 'Modified Name' }));
+        const gameFromDB = await gameModel.findById(created._id);
+
+        expect(gameFromDB?.isHidden).toBe(true);
     });
 
     it('modifyGame() should fail if game does not exist', async () => {
@@ -213,6 +234,15 @@ describe('GameServiceEndToEnd', () => {
         expect(await gameModel.countDocuments()).toEqual(1);
     });
 
+    it('addGame() should force the created game to be hidden', async () => {
+        const dto = { ...getFakeCreatedGameDto(), isHidden: false };
+
+        await service.addGame(dto);
+        const created = await gameModel.findOne({ name: dto.name });
+
+        expect(created?.isHidden).toBe(true);
+    });
+
     it('addGame() should fail if mongo query failed', async () => {
         jest.spyOn(gameModel, 'create').mockImplementation(async () => {
             throw new Error('boom');
@@ -228,7 +258,7 @@ describe('GameServiceEndToEnd', () => {
     });
 });
 
-const THIRDY_SIX = 36;
+const THIRTY_SIX = 36;
 
 const getFakeGame = (): Omit<Game, '_id'> => ({
     name: getRandomString(),
@@ -241,6 +271,8 @@ const getFakeGame = (): Omit<Game, '_id'> => ({
     isDeleted: false,
     objects: {
         spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+        attackSanctuaries: [],
+        healthSanctuaries: [],
     },
     lastModified: new Date(),
     previewImage: '',
@@ -248,7 +280,7 @@ const getFakeGame = (): Omit<Game, '_id'> => ({
 
 
 const getFakeCreatedGameDto = (): CreateGameDto => ({
-    name: `game-${Math.random().toString(THIRDY_SIX).slice(2)}`,
+    name: `game-${Math.random().toString(THIRTY_SIX).slice(2)}`,
     description: 'desc',
     size: 10,
     mode: 1,
@@ -259,9 +291,11 @@ const getFakeCreatedGameDto = (): CreateGameDto => ({
     lastModified: new Date(),
     objects: {
         spawn: [{ row: 0, col: 0 }, { row: 1, col: 1 }],
+        attackSanctuaries: [],
+        healthSanctuaries: [],
     },
     previewImage: '',
 });
 
 
-const getRandomString = (): string => (Math.random() + 1).toString(THIRDY_SIX).substring(2);
+const getRandomString = (): string => (Math.random() + 1).toString(THIRTY_SIX).substring(2);

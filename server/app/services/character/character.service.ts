@@ -8,13 +8,13 @@ import { Model } from 'mongoose';
 @Injectable()
 export class CharacterService {
     constructor(
-        @InjectModel(Character.name) public characterModel: Model<CharacterDocument>,
+        @InjectModel(Character.name) private readonly characterModel: Model<CharacterDocument>,
         private readonly logger: Logger,
     ) {}
 
     async getCharacter(id: string): Promise<Character> {
         const character = await this.characterModel.findOne({ _id: id, deletedAt: { $exists: false } });
-        if (!character) throw new NotFoundException('Character not found');
+        if (!character) throw new NotFoundException('Personnage introuvable.');
         return character;
     }
 
@@ -29,8 +29,8 @@ export class CharacterService {
             });
             return created;
         } catch (error: unknown) {
-            this.logger.error(`Failed to insert character: ${formatError(error)}`);
-            throw new InternalServerErrorException(`Failed to insert character: ${formatError(error)}`);
+            this.logger.error(`Echec de creation du personnage : ${formatError(error)}`);
+            throw new InternalServerErrorException(`Echec de creation du personnage : ${formatError(error)}`);
         }
     }
 
@@ -44,17 +44,17 @@ export class CharacterService {
 
             if (!updated) {
                 const exists = await this.characterModel.exists({ _id: id });
-                if (exists) throw new ConflictException('Character already deleted');
-                throw new NotFoundException('Could not find character');
+                if (exists) throw new ConflictException('Le personnage a deja ete supprime.');
+                throw new NotFoundException('Impossible de trouver le personnage.');
             }
 
-            if (updated.isDeleted) throw new ConflictException('Character already deleted');
+            if (updated.isDeleted) throw new ConflictException('Le personnage a deja ete supprime.');
 
             updated.isDeleted = true;
             await updated.save();
         } catch (error: unknown) {
             if (error instanceof NotFoundException || error instanceof ConflictException) throw error;
-            throw new InternalServerErrorException(`Failed to delete character: ${formatError(error)}`);
+            throw new InternalServerErrorException(`Echec de suppression du personnage : ${formatError(error)}`);
         }
     }
 }

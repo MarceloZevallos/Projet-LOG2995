@@ -13,12 +13,9 @@
     margin: 0;
 }
 
-.selector-items{
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 1rem;
+.selector-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 0.8rem;
     width: 100%;
 }

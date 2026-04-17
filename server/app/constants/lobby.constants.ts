@@ -1,12 +1,12 @@
 export const LOBBY_ERRORS = {
-    notFound: 'Lobby not found',
-    locked: 'Lobby locked',
-    joinFailed: 'Could not join (full or locked)',
-    notMember: 'Not a member of this lobby',
-    notOrganizer: 'Not organizer',
-    playerNotFound: 'Player not found',
-    notEnoughPlayers: 'Not enough players',
-    virtualPlayerFailed: 'Cannot add virtual player',
+    notFound: 'Salle introuvable.',
+    locked: 'Salle verrouillee.',
+    joinFailed: 'Impossible de rejoindre la salle (pleine ou verrouillee).',
+    notMember: 'Vous ne faites pas partie de cette salle.',
+    notOrganizer: "Vous n'etes pas l'organisateur de cette salle.",
+    playerNotFound: 'Joueur introuvable.',
+    notEnoughPlayers: 'Pas assez de joueurs.',
+    virtualPlayerFailed: "Impossible d'ajouter un joueur virtuel.",
 } as const;
 
 export const DEFAULT_MAX_PLAYERS = 4;
@@ -32,11 +32,27 @@ export const VIRTUAL_PLAYER_AVATARS = [
     'assets/avatars/Demeter.png',
 ] as const;
 
+export const VIRTUAL_PLAYER_NAMES = [
+    'Ajax',
+    'Argos',
+    'Briaree',
+    'Cadmos',
+    'Castor',
+    'Drakon',
+    'Erebe',
+    'Helios',
+    'Icare',
+    'Lynx',
+    'Nestor',
+    'Orion',
+] as const;
+
 export const LOBBY_EVENTS = {
     state: 'lobby_state',
     closed: 'lobby_closed',
     cancelled: 'lobby_cancelled',
     chat: 'chat_message',
+    playerAdded: 'player_added',
     playerRemoved: 'player_removed',
     kicked: 'kicked',
     startGame: 'start_game',

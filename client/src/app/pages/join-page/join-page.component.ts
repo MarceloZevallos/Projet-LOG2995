@@ -3,12 +3,13 @@ import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { CharacterCreationComponent } from '@app/components/character-creation/character-creation.component';
-import { APP_ROUTE_LINKS, AppRoutePath } from '@app/constants/navigation.constants';
+import { AppRoutePath } from '@app/constants/navigation.constants';
 import { CharacterCreationService } from '@app/services/character/character-creation.service';
 import { JoinSocketService } from '@app/services/join-socket/join-socket.service';
 import { JoinableGameService } from '@app/services/joinable-game/joinable-game.service';
-import { getSizeLabel } from '@app/utils';
-import { getJoinableGameMaxPlayers, getJoinableGamePlayerCount, isJoinableGameFull, JoinableGame } from '@common/joinable-game';
+import { getSizeLabel } from '@app/utils/game-size-label.util';
+import { JoinableGame } from '@common/joinable-game';
+import { getJoinableGameMaxPlayers, getJoinableGamePlayerCount, isJoinableGameFull } from '@common/joinable-game.utils';
 
 @Component({
   selector: 'app-join-page',
@@ -21,7 +22,6 @@ export class JoinPageComponent implements OnInit {
   private readonly characterCreationService = inject(CharacterCreationService);
   private readonly joinableGameService = inject(JoinableGameService);
   private readonly joinSocketService = inject(JoinSocketService);
-  readonly routeLinks = APP_ROUTE_LINKS;
   readonly joinableGames = signal<JoinableGame[]>([]);
   readonly showCreateCharacterForm = signal(false);
 
@@ -69,3 +69,4 @@ export class JoinPageComponent implements OnInit {
       });
   }
 }
+

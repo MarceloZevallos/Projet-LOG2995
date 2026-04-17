@@ -2,6 +2,7 @@
 <div class="main-container" (contextmenu)="preventContext($event)">
     @if (board) {
     <div class="editor-shell">
+        <button type="button" class="floating-back-button" routerLink="/administrator">Retour</button>
         <h1 class="page-title">Informations de la partie</h1>
 
         <form class="content-zone input-container" [formGroup]="metaForm">
@@ -10,18 +11,19 @@
                     <h3>Nom :</h3>
                     <input class="name-input" id="name" placeholder="Entrer..." formControlName="name"
                         [maxlength]="maxNameLength">
+                    @if (nameErrorMessage(); as nameError) {
+                    <p class="field-error">{{ nameError }}</p>
+                    }
                 </div>
 
                 <div class="description-container">
                     <h3>Description :</h3>
                     <textarea class="description-input" id="description" name="description" placeholder="Entrer..."
                         formControlName="description" [maxlength]="maxDescriptionLength"></textarea>
+                    @if (descriptionErrorMessage(); as descriptionError) {
+                    <p class="field-error">{{ descriptionError }}</p>
+                    }
                 </div>
-            </div>
-
-            <div class="side-actions">
-                <button type="button" class="save-button" (click)="saveBoard()">Sauvegarder</button>
-                <button type="button" class="reset-button" (click)="reset()">Reinitialiser</button>
             </div>
 
             <div class="validation-board sub-content-zone">
@@ -52,7 +54,8 @@
         </div>
 
         <div class="bottom-buttons">
-            <button type="button" [routerLink]="routeLinks.administrator">Annuler</button>
+            <button type="button" class="reset-button" (click)="reset()">Reinitialiser</button>
+            <button type="button" class="save-button" (click)="saveBoard()">Sauvegarder</button>
         </div>
     </div>
     } @else {

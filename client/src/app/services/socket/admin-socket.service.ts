@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AdminEvents } from '@common/admin-events';
 import { environment } from '@environments/environment';
 import { Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
@@ -7,22 +8,23 @@ import { io, Socket } from 'socket.io-client';
     providedIn: 'root',
 })
 export class AdminSocketService {
-    private readonly socket: Socket;
+    private socket: Socket | null = this.createSocket();
 
-    constructor() {
-        this.socket = io(environment.wsUrl, {
-            transports: ['websocket'],
+    protected createSocket(): Socket {
+        return io(environment.wsUrl, {
+            transports: ['polling'],
         });
     }
 
     onGamesUpdated(): Observable<void> {
         return new Observable((observer) => {
-            this.socket.on('gamesUpdated', () => {
+            const socket = this.getSocket();
+            socket.on(AdminEvents.GamesUpdated, () => {
                 observer.next();
             });
 
             return () => {
-                this.socket.off('gamesUpdated');
+                socket.off(AdminEvents.GamesUpdated);
             };
         });
     }
@@ -30,6 +32,15 @@ export class AdminSocketService {
     disconnect(): void {
         if (this.socket) {
             this.socket.disconnect();
+            this.socket = null;
         }
+    }
+
+    private getSocket(): Socket {
+        if (!this.socket) {
+            this.socket = this.createSocket();
+        }
+
+        return this.socket;
     }
 }

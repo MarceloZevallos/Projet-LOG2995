@@ -21,20 +21,20 @@ export class BoardGridService {
         const sx = x0 < x1 ? 1 : -1;
         const dy = -Math.abs(y1 - y0);
         const sy = y0 < y1 ? 1 : -1;
-        let err = dx + dy;
+        let errorTerm = dx + dy;
 
         while (true) {
             if (this.isInsideGrid(grid, x0, y0)) {
                 cells.push(grid.cells[y0][x0]);
             }
             if (x0 === x1 && y0 === y1) break;
-            const e2 = 2 * err;
-            if (e2 >= dy) {
-                err += dy;
+            const doubledErrorTerm = 2 * errorTerm;
+            if (doubledErrorTerm >= dy) {
+                errorTerm += dy;
                 x0 += sx;
             }
-            if (e2 <= dx) {
-                err += dx;
+            if (doubledErrorTerm <= dx) {
+                errorTerm += dx;
                 y0 += sy;
             }
         }

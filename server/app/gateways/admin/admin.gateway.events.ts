@@ -1,3 +1,1 @@
-export enum AdminEvents {
-    GamesUpdated = 'gamesUpdated',
-}
+export { AdminEvents } from '@common/admin-events';

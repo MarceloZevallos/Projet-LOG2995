@@ -1,10 +1,11 @@
 import { AdminGateway } from '@app/gateways/admin/admin.gateway';
+import { GameGateway } from '@app/gateways/game/game.gateway';
 import { Game } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/game/create-game.dto';
 import { UpdateGameDto, UpdateVisibilityDto } from '@app/model/dto/game/update-game.dto';
 import { GameService } from '@app/services/game/game.service';
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Patch, Post, Put, Res } from '@nestjs/common';
-import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import { validateTerrainAccessibility, validateTerrainCoverage } from './grid.verifier';
 
@@ -17,6 +18,12 @@ interface GridValidationResult {
     shouldRejectImmediately: boolean;
     reasons: ValidationReason[];
 }
+
+interface LeaveSessionPayload {
+    partyId?: string;
+    playerId?: string;
+}
+
 const PERCENT_SCALE = 100;
 const MIN_TERRAIN_PERCENT = 50;
 
@@ -25,6 +32,7 @@ const MIN_TERRAIN_PERCENT = 50;
 export class GameController {
     constructor(private readonly gameService: GameService,
         private readonly adminGateway: AdminGateway,
+        private readonly gameGateway: GameGateway,
     ) {}
 
     private sendError(response: Response, error: unknown): Response {
@@ -211,7 +219,7 @@ export class GameController {
         }
     }
 
-    @ApiOkResponse({
+    @ApiNoContentResponse({
         description: 'Delete a game',
     })
     @ApiInternalServerErrorResponse({
@@ -222,9 +230,22 @@ export class GameController {
         try {
             await this.gameService.deleteGame(id);
             this.adminGateway.notifyGamesUpdated();
-            response.status(HttpStatus.OK).send();
+            response.status(HttpStatus.NO_CONTENT).send();
         } catch (error) {
             this.sendError(response, error);
         }
+    }
+
+    @ApiOkResponse({
+        description: 'Acknowledge a leave-session request sent during page unload',
+    })
+    @Post('/sessions/leave')
+    async leaveGameSession(@Body() payload: LeaveSessionPayload, @Res() response: Response): Promise<void> {
+        const { partyId, playerId } = payload;
+        if (typeof partyId === 'string' && partyId.length > 0 && typeof playerId === 'string' && playerId.length > 0) {
+            this.gameGateway.leaveSessionExternally(partyId, playerId);
+        }
+
+        response.status(HttpStatus.ACCEPTED).json({ ok: true });
     }
 }

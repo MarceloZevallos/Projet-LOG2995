@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { Cell } from '@app/classes/cell';
 import { GridCellComponent } from './grid-cell.component';
 

@@ -8,6 +8,7 @@ export enum AppRoutePath {
     JoinGame = 'join-game',
     CharacterCreation = 'character-creation',
     Game = 'game',
+    EndGame = 'end-game',
 }
 
 export const ROOT_ROUTE_PATH = '';
@@ -23,6 +24,7 @@ export const APP_ROUTE_LINKS = {
     joinGame: `/${AppRoutePath.JoinGame}`,
     characterCreation: `/${AppRoutePath.CharacterCreation}`,
     game: `/${AppRoutePath.Game}`,
+    endGame: `/${AppRoutePath.EndGame}`,
 } as const;
 
 export function toRouteLink(route: AppRoutePath): string {

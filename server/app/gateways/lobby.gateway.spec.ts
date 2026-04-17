@@ -1,21 +1,25 @@
+import { LOBBY_EVENTS, LOBBY_REASONS } from '@app/constants/lobby.constants';
 import { JoinEvents } from '@app/gateways/join/join.gateway.events';
+import { LobbyJoinableGameSyncService } from '@app/gateways/lobby/lobby-joinable-game-sync.service';
 import { JoinableGameService } from '@app/services/joinable-game/joinable-game.service';
-import { LobbyService } from '@app/services/lobby.service';
+import { LobbyService } from '@app/services/lobby/lobby.service';
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
-import { LobbyGateway } from './lobby.gateway';
-import { LOBBY_EVENTS, LOBBY_REASONS } from '@app/constants/lobby.constants';
+import { LobbyGateway } from './lobby/lobby.gateway';
 
 describe('LobbyGateway', () => {
     let gateway: LobbyGateway;
     let lobbyService: {
+        canStart: jest.Mock;
         entries: jest.Mock;
         closeLobby: jest.Mock;
         leaveLobby: jest.Mock;
         getLobby: jest.Mock;
+        joinLobby: jest.Mock;
     };
     let joinableGameService: {
+        getJoinableGame: jest.Mock;
         leaveJoinableGame: jest.Mock;
         deleteJoinableGameByRoomId: jest.Mock;
         transferSocketSelections: jest.Mock;
@@ -31,12 +35,15 @@ describe('LobbyGateway', () => {
             to: jest.fn().mockReturnValue(roomEmitter),
         };
         lobbyService = {
+            canStart: jest.fn(),
             entries: jest.fn(),
             closeLobby: jest.fn(),
             leaveLobby: jest.fn(),
             getLobby: jest.fn(),
+            joinLobby: jest.fn(),
         };
         joinableGameService = {
+            getJoinableGame: jest.fn(),
             leaveJoinableGame: jest.fn(),
             deleteJoinableGameByRoomId: jest.fn(),
             transferSocketSelections: jest.fn(),
@@ -51,6 +58,7 @@ describe('LobbyGateway', () => {
                 LobbyGateway,
                 { provide: LobbyService, useValue: lobbyService },
                 { provide: JoinableGameService, useValue: joinableGameService },
+                LobbyJoinableGameSyncService,
                 { provide: Logger, useValue: logger },
             ],
         }).compile();
@@ -110,5 +118,41 @@ describe('LobbyGateway', () => {
         expect(roomEmitter.emit).toHaveBeenCalledWith(LOBBY_EVENTS.closed, { lobbyId: 'room-joinable-2' });
         expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('write ECONNRESET'));
         expect(mockServer.emit).not.toHaveBeenCalledWith(JoinEvents.JoinableGamesUpdated);
+    });
+
+    it('should allow a locked lobby member to rejoin', async () => {
+        const lockedLobby = {
+            id: 'room-joinable-3',
+            locked: true,
+            players: [{ socketId: 'old-socket', userId: 'user-3', name: 'Charlie', isOrganizer: true }],
+        };
+        const updatedLobby = {
+            ...lockedLobby,
+            players: [{ socketId: 'new-socket', userId: 'user-3', name: 'Charlie', isOrganizer: true }],
+        };
+
+        lobbyService.getLobby.mockReturnValue(lockedLobby);
+        lobbyService.joinLobby.mockReturnValue(updatedLobby);
+
+        const client = {
+            id: 'new-socket',
+            join: jest.fn(),
+        } as unknown as Socket;
+
+        const response = await gateway.handleJoin(client, {
+            lobbyId: 'room-joinable-3',
+            userId: 'user-3',
+            name: 'Charlie',
+        });
+
+        expect(lobbyService.joinLobby).toHaveBeenCalledWith('room-joinable-3', {
+            socketId: 'new-socket',
+            userId: 'user-3',
+            name: 'Charlie',
+            avatar: undefined,
+        });
+        expect(client.join).toHaveBeenCalledWith('room-joinable-3');
+        expect(roomEmitter.emit).toHaveBeenCalledWith(LOBBY_EVENTS.state, updatedLobby);
+        expect(response).toEqual({ status: 'ok', lobby: updatedLobby });
     });
 });

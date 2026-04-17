@@ -1,4 +1,4 @@
-import { CombatPosture, PartyPlayer, PartySnapshot, SessionState, TurnPhase } from '@common/party';
+import { CombatPosture, GameMode, PartyPlayer, PartySnapshot, SessionState, TurnPhase } from '@common/party';
 import {
     COMBAT_POSTURE_BONUS,
     ICE_COMBAT_PENALTY,
@@ -70,9 +70,13 @@ const buildPlayer = ({
         victories: 0,
         team: null,
         active: false,
-        hasFlag: false,
+        carriedFlag: undefined,
         spawn: { ...spawn },
         abandoned: false,
+        buff: {
+            attack: {},
+            health: {},
+        },
     },
 });
 
@@ -80,6 +84,7 @@ const buildSnapshot = (players: PartyPlayer[]): PartySnapshot => ({
     id: 'party-test',
     state: SessionState.Started,
     gameId: 'game-test',
+    mode: GameMode.Classic,
     turn: {
         order: players.map((player) => player.attributes.id),
         currentIndex: 0,
@@ -90,6 +95,8 @@ const buildSnapshot = (players: PartyPlayer[]): PartySnapshot => ({
     players,
     visibleSpawns: [],
     debugMode: false,
+    flag: undefined,
+    sanctuaries: [],
 });
 
 describe('combat-engine.service', () => {
@@ -209,6 +216,10 @@ describe('combat-engine.service', () => {
 
         expect(snapshot.players[0].state.health).toBe(round.p1.remainingHealth);
         expect(snapshot.players[1].state.health).toBe(0);
+        expect(snapshot.players[0].state.totalHealthDealt).toBe(round.p1.damageDealt);
+        expect(snapshot.players[0].state.totalHealthLost).toBe(round.p1.damageReceived);
+        expect(snapshot.players[1].state.totalHealthDealt).toBe(round.p2.damageDealt);
+        expect(snapshot.players[1].state.totalHealthLost).toBe(round.p2.damageReceived);
         expect(result).toEqual({
             winnerId: 'p1',
             loserId: 'p2',
@@ -292,6 +303,7 @@ describe('combat-engine.service', () => {
         applyCombatVictory(snapshot, result);
 
         expect(snapshot.players[0].state.victories).toBe(1);
+        expect(snapshot.players[1].state.defeats).toBe(1);
         expect(result.endedByAbandon).toBe(true);
     });
 });

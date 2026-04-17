@@ -1,15 +1,17 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { Cell } from '@app/classes/cell';
 import { Grid } from '@app/classes/grid';
-import { GameMode, Size } from '@app/constants/board.constants';
+import { GameMode, ObjectTexture, Size } from '@app/constants/board.constants';
+import { APP_ROUTE_LINKS } from '@app/constants/navigation.constants';
 import { Board } from '@app/interfaces/board';
 import { SelectorItem } from '@app/interfaces/selector-item';
 import { BoardValidationService } from '@app/services/board/board-validation.service';
 import { EditorLoaderService } from '@app/services/editor/editor-loader.service';
 import { EditorMouseService } from '@app/services/editor/editor-mouse.service';
-import { EditorSaveService, SaveResult } from '@app/services/editor/editor-save.service';
+import { EditorSaveService } from '@app/services/editor/editor-save.service';
+import { SaveResult } from '@app/services/editor/editor-save.types';
 import { SelectorService } from '@app/services/editor/selector.service';
 import { NotificationService } from '@app/services/utils/notification.service';
 import { Subject } from 'rxjs';
@@ -50,6 +52,17 @@ describe('EditorPageComponent', () => {
     apply: jasmine.createSpy('apply'),
   });
 
+  const makePaletteObject = (texture: ObjectTexture) => ({
+    path: `assets/objects/${texture}.png`,
+    texture,
+    textureDisplay: texture,
+    description: texture,
+    isActive: false,
+    maxAmount: 1,
+    placedAmount: 0,
+    apply: jasmine.createSpy('apply'),
+  });
+
   const initializeComponent = async (board = makeBoard(), boardId?: string) => {
     loaderServiceSpy.getEditBoardId.and.returnValue(boardId);
     loaderServiceSpy.loadBoard.and.resolveTo({ board });
@@ -85,6 +98,7 @@ describe('EditorPageComponent', () => {
     boardValidationServiceSpy.validateBoard.and.returnValue({ isValid: true, message: '', checks: [] });
     loaderServiceSpy.loadBoard.and.resolveTo({ board: makeBoard() });
     loaderServiceSpy.resetBoard.and.resolveTo({ board: makeBoard() });
+    saveServiceSpy.saveBoard.and.resolveTo(null);
 
     await TestBed.configureTestingModule({
       imports: [EditorPageComponent],
@@ -123,13 +137,29 @@ describe('EditorPageComponent', () => {
     expect(item.isActive).toBeTrue();
   });
 
-  it('onCellClick should delegate to mouseService', () => {
+  it('objects should hide the flag in classic mode', async () => {
+    Object.defineProperty(selectorServiceSpy, 'objects', {
+      configurable: true,
+      get: () => [
+        makePaletteObject(ObjectTexture.Spawn),
+        makePaletteObject(ObjectTexture.Flag),
+      ],
+    });
+    await initializeComponent(makeBoard('', ''));
+
+    const textures = component.objects.map((objectItem) => objectItem.texture);
+    expect(textures).toContain(ObjectTexture.Spawn);
+    expect(textures).not.toContain(ObjectTexture.Flag);
+  });
+
+  it('onCellClick should delegate to mouseService', async () => {
     const cell = new Cell(0, 0);
     const event = { button: 0, preventDefault: jasmine.createSpy('preventDefault') } as unknown as MouseEvent;
+    await initializeComponent(makeBoard());
 
     component.onCellClick({ cell, event });
 
-    expect(mouseServiceSpy.handleCellClick).toHaveBeenCalledWith(cell, event);
+    expect(mouseServiceSpy.handleCellClick).toHaveBeenCalledWith(cell, event, component.board?.grid as Grid);
   });
 
   it('onCellMouseEnter should delegate to mouseService', async () => {
@@ -144,7 +174,14 @@ describe('EditorPageComponent', () => {
   it('reset should call loaderService.resetBoard', async () => {
     const board = makeBoard('Reloaded', 'Board');
     loaderServiceSpy.getEditBoardId.and.returnValue('abc');
-    loaderServiceSpy.resetBoard.and.resolveTo({ board, objects: { spawn: [] } });
+    loaderServiceSpy.resetBoard.and.resolveTo({
+      board,
+      objects: {
+        spawn: [],
+        attackSanctuaries: [],
+        healthSanctuaries: [],
+      },
+    });
 
     await component.reset();
 
@@ -181,15 +218,31 @@ describe('EditorPageComponent', () => {
     component.saveBoard();
 
     expect(component.metaForm.markAllAsTouched).toHaveBeenCalled();
-    expect(notificationServiceSpy.showError).toHaveBeenCalled();
+    expect(notificationServiceSpy.showError).toHaveBeenCalledWith(
+      'Veuillez corriger les champs suivants :\n'
+      + '- Le nom du jeu est obligatoire.\n'
+      + '- La description est obligatoire.',
+    );
+  });
+
+  it('should expose specific field error messages for whitespace-only values', async () => {
+    await initializeComponent(makeBoard());
+
+    component.metaForm.setValue({ name: '   ', description: '   ' });
+    component.metaForm.controls.name.markAsTouched();
+    component.metaForm.controls.description.markAsTouched();
+
+    expect(component.nameErrorMessage()).toBe('Le nom du jeu est obligatoire.');
+    expect(component.descriptionErrorMessage()).toBe('La description est obligatoire.');
   });
 
   it('saveBoard should stop when validation fails', async () => {
     await initializeComponent(makeBoard());
     setValidForm();
-    saveServiceSpy.saveBoard.and.returnValue({ success: false, message: 'Bad' });
+    saveServiceSpy.saveBoard.and.resolveTo({ success: false, message: 'Bad' });
 
     component.saveBoard();
+    await fixture.whenStable();
 
     expect(notificationServiceSpy.showError).toHaveBeenCalledWith('Bad');
   });
@@ -198,9 +251,9 @@ describe('EditorPageComponent', () => {
     await initializeComponent(makeBoard());
     setValidForm();
     loaderServiceSpy.getEditBoardId.and.returnValue(undefined);
-    saveServiceSpy.saveBoard.and.returnValue(null);
 
     component.saveBoard();
+    await fixture.whenStable();
 
     expect(saveServiceSpy.saveBoard).toHaveBeenCalledWith(component.board as Board, undefined);
   });
@@ -209,19 +262,23 @@ describe('EditorPageComponent', () => {
     await initializeComponent(makeBoard());
     setValidForm();
     loaderServiceSpy.getEditBoardId.and.returnValue('abc');
-    saveServiceSpy.saveBoard.and.returnValue(null);
 
     component.saveBoard();
+    await fixture.whenStable();
 
     expect(saveServiceSpy.saveBoard).toHaveBeenCalledWith(component.board as Board, 'abc');
   });
 
   it('should handle save result from saveService', async () => {
     await initializeComponent(makeBoard());
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
 
     saveResultSubject.next({ success: true, message: 'Saved!' });
+    await fixture.whenStable();
 
     expect(notificationServiceSpy.showSuccess).toHaveBeenCalledWith('Saved!');
+    expect(navigateSpy).toHaveBeenCalledWith([APP_ROUTE_LINKS.home]);
   });
 
   it('preventContext should prevent the default event action', () => {

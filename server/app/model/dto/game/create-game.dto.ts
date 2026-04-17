@@ -22,6 +22,24 @@ export class GameObjectsDto {
     @Type(() => CoordDto)
     @ArrayMaxSize(ARRAY_MAX_SIZE)
     spawn: CoordDto[];
+
+    @IsArray()
+    @IsOptional()
+    @ValidateNested({ each: true })
+    @Type(() => CoordDto)
+    @ArrayMaxSize(ARRAY_MAX_SIZE)
+    flag?: CoordDto[];
+
+    @ValidateNested({ each: true })
+    @Type(() => CoordDto)
+    @ArrayMaxSize(ARRAY_MAX_SIZE)
+    attackSanctuaries: CoordDto[];
+
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordDto)
+    @ArrayMaxSize(ARRAY_MAX_SIZE)
+    healthSanctuaries: CoordDto[];
 }
 export class CreateGameDto {
     @ApiProperty({ maxLength: GAME_NAME_MAX_LENGTH })

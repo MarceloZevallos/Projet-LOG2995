@@ -1,11 +1,14 @@
 <div class="content-zone" (mouseenter)="onGridMouseEnter()" (mouseleave)="onGridMouseLeave()" (click)="hideTooltip()">
-    <div class="grid" [attr.size]="grid.size">
+    <div #gridEl class="grid" [attr.size]="grid.size">
         @for (row of grid.cells; track $index) {
         <div class="row" [attr.size]="grid.size">
             @for (cell of row; track cell.id) {
-            <app-grid-cell [cell]="cell" (mousedown)="onCellClick(cell, $event)"
+            <app-grid-cell [cell]="cell" [interactive]="interactionMode === 'editor'"
+                (mousedown)="shouldSanctuaryBeUsable(cell) && onCellClick(cell, $event)"
+                (click)="shouldSanctuaryBeUsable(cell) && onCellActivate(cell, $event)"
                 (contextmenu)="onCellRightClick(cell, $event)" (mouseenter)="onCellMouseEnter(cell)"
-                (mouseup)="onCellUnclick()"></app-grid-cell>
+                (mouseup)="shouldSanctuaryBeUsable(cell) && onCellUnclick()" [sanctDisabled]="isSanctuaryInactive(cell)"
+                [actionHighlighted]="isActionHighlighted(cell)"></app-grid-cell>
             }
         </div>
         }

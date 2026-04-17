@@ -1,0 +1,159 @@
+<div class="end-game-container">
+    <button class="floating-back-button" (click)="returnToInitialView()">Retour a la vue initiale</button>
+    <header>
+        <h1>{{ title() }}</h1>
+    </header>
+
+    <main class="end-game-content">
+        <div class="chat">
+            <app-chat-box [messages]="messages()" [journalMessages]="journalMessages()"
+                [currentUserName]="currentUserName()" [canSendMessage]="canSendMessage()"
+                [maxMessageLength]="maxMessageLength" [showJournal]="true" (messageSent)="onChatMessageSent($event)">
+            </app-chat-box>
+        </div>
+
+        <section class="player-statistics">
+            <h2>Statistiques des joueurs</h2>
+            <div class="table-container">
+                <table class="statistics-table">
+                    <thead>
+                        <tr>
+
+                            <th (click)="sortBy('name')" [class.selectedTh]="isSelectedIcon('name')">
+                                Nom {{ getSortIcon('name') }}
+                            </th>
+                            <th (click)="sortBy('combats')" [class.selectedTh]="isSelectedIcon('combats')">
+                                Combats {{ getSortIcon('combats') }}
+                            </th>
+                            <th (click)="sortBy('victories')" [class.selectedTh]="isSelectedIcon('victories')">
+                                Victoires {{ getSortIcon('victories') }}
+                            </th>
+                            <th (click)="sortBy('defeats')" [class.selectedTh]="isSelectedIcon('defeats')">
+                                Defaites {{ getSortIcon('defeats') }}
+                            </th>
+                            <th (click)="sortBy('hpLost')" [class.selectedTh]="isSelectedIcon('hpLost')">
+                                PV perdus {{ getSortIcon('hpLost') }}
+                            </th>
+                            <th (click)="sortBy('hpDealt')" [class.selectedTh]="isSelectedIcon('hpDealt')">
+                                PV infliges {{ getSortIcon('hpDealt') }}
+                            </th>
+                            <th (click)="sortBy('tilesVisitedPercentage')"
+                                [class.selectedTh]="isSelectedIcon('tilesVisitedPercentage')">
+                                Tuiles visitees (%) {{ getSortIcon('tilesVisitedPercentage') }}
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (player of sortedPlayerStatistics(); track $index) {
+                        <tr [class.abandoned]="player.abandoned">
+                            <td>{{ player.name }} @if(player.abandoned){<span
+                                    class="abandoned-indicator">(Abandonne)</span>}</td>
+                            <td>{{ player.combats }}</td>
+                            <td>{{ player.victories }}</td>
+                            <td>{{ player.defeats }}</td>
+                            <td>{{ player.hpLost }}</td>
+                            <td>{{ player.hpDealt }}</td>
+                            <td>{{ player.tilesVisitedPercentage.toFixed(1) }}%</td>
+                        </tr>
+                        }
+                        @if(sortedPlayerStatistics().length === 0){
+                        <tr>
+                            <td colspan="7">Aucune statistique de joueur disponible.</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="global-statistics">
+            <h2>Statistiques globales</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <label>Duree de la partie:</label>
+                    <span>{{ globalStatistics().gameDuration }}</span>
+                </div>
+                <div class="stat-item">
+                    <label>Nombre de tours de jeu:</label>
+                    <span>{{ globalStatistics().totalTurns }}</span>
+                </div>
+                <div class="stat-item">
+                    <label>Tuiles de terrain visitees:</label>
+                    <span>{{ globalStatistics().tilesVisitedPercentage.toFixed(1) }}%</span>
+                </div>
+                <div class="stat-item">
+                    <label>Portes manipulees:</label>
+                    <span>{{ globalStatistics().showDoorsStatistics ?
+                        (globalStatistics().doorsManipulatedPercentage.toFixed(1) + '%') : 'N/A' }}</span>
+                </div>
+                <div class="stat-item">
+                    <label>Sanctuaires utilises:</label>
+                    <span>{{ globalStatistics().showSanctuariesStatistics ?
+                        (globalStatistics().sanctuariesUsedPercentage.toFixed(1) + '%') : 'N/A' }}</span>
+                </div>
+                <div class="stat-item">
+                    <label>Joueurs ayant detenu le drapeau:</label>
+                    <span>{{ globalStatistics().showFlagHoldersStatistics ? globalStatistics().flagHoldersCount : 'N/A'
+                        }}</span>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="mvp sub-content-zone">
+            <p class="end-message">{{ message() }}</p>
+            @if(winnerName()){
+            <div class="winner-zone">
+                <img [src]="winnerAvatar()" alt="Avatar du gagnant">
+                <label>Champion de la partie: {{winnerName()}}</label>
+            </div>
+            <div>
+                @for (player of sortedPlayerStatistics(); track $index) {
+                @if(player.name === winnerName()){
+                <div class="winner-stats sub-content-zone">
+
+                    <span class="winner-stat-label">Nombre de Combats:</span>
+                    <span class="winner-stat-value">{{ player.combats }}</span>
+
+                    <span class="winner-stat-label">Nombre de Victoires:</span>
+                    <span class="winner-stat-value">{{ player.victories }}</span>
+
+                    <span class="winner-stat-label">Nombre de Defaites:</span>
+                    <span class="winner-stat-value">{{ player.defeats }}</span>
+
+                    <span class="winner-stat-label">Points de vie perdus:</span>
+                    <span class="winner-stat-value">{{ player.hpLost }}</span>
+
+                    <span class="winner-stat-label">Degats infligés:</span>
+                    <span class="winner-stat-value">{{ player.hpDealt }}</span>
+
+                    <span class="winner-stat-label">Pourcentage de tuiles visitees:</span>
+                    <span class="winner-stat-value">
+                        {{ player.tilesVisitedPercentage.toFixed(1) }}%
+                    </span>
+                </div>
+                }
+                }
+            </div>
+            }
+            @else {
+            <div class="winner-zone">
+                <label>Merci d'avoir joue</label>
+                <img src="assets/logo/logo.png" alt="Logo du jeu">
+
+            </div>
+            <div class="dev-zone sub-content-zone">
+                <label>Les developpeurs: </label>
+                <div class="dev-team">
+                    <span>Marcelo Zevallos</span> <span>Olivier Desroches</span> <span>Jonas Mottais</span>
+                    <span>Leonard Nadeau</span> <span>Reginald Rancy</span> <span>Wael Cherkaoui</span>
+                </div>
+
+            </div>
+            }
+
+        </section>
+    </main>
+
+
+</div>

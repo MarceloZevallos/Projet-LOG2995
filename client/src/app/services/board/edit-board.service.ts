@@ -24,7 +24,7 @@ export class EditBoardService {
         try {
             const response = await firstValueFrom(this.gameService.getAllGames());
             if (response) {
-                const game = response.find(g => g._id === this.boardId);
+                const game = response.find((candidateGame) => candidateGame._id === this.boardId);
                 if (game) {
                     const board = this.gameToBoard(game);
                     this.objects = game.objects;
@@ -32,8 +32,8 @@ export class EditBoardService {
                 }
             }
             return null;
-        } catch (err) {
-            this.notificationService.showError(`Erreur lors de la recherche du jeu: ${err}`);
+        } catch (error) {
+            this.notificationService.showError(`Erreur lors de la recherche du jeu: ${error}`);
             return null;
         }
     }
@@ -49,6 +49,16 @@ export class EditBoardService {
             grid,
         };
         return board;
+    }
+
+    getObjects(): GameObjects {
+        const objects: GameObjects = {
+            spawn: this.objects?.spawn ?? [],
+            flag: this.objects?.flag ?? [],
+            attackSanctuaries: this.objects?.attackSanctuaries ?? [],
+            healthSanctuaries: this.objects?.healthSanctuaries ?? [],
+        };
+        return objects;
     }
 
     resetId(): void {

@@ -35,4 +35,34 @@ describe('SelectorTile', () => {
         expect(cell.object).toBeNull();
         expect(obj.placedAmount).toBe(0);
     });
+
+    it('apply should place a closed door by default on non-door terrain', () => {
+        const cell = new Cell(0, 0);
+        cell.updateTexture('base');
+        const doorTile = new SelectorTile('assets/tiles/door-closed.png', 'door-closed', 'Door', 'Door');
+
+        doorTile.apply(cell);
+
+        expect(cell.texture).toBe('door-closed');
+    });
+
+    it('apply should toggle door state when placing a door on an existing closed door', () => {
+        const cell = new Cell(0, 0);
+        cell.updateTexture('door-closed');
+        const doorTile = new SelectorTile('assets/tiles/door-closed.png', 'door-closed', 'Door', 'Door');
+
+        doorTile.apply(cell);
+
+        expect(cell.texture).toBe('door-opened');
+    });
+
+    it('apply should toggle door state when placing a door on an existing opened door', () => {
+        const cell = new Cell(0, 0);
+        cell.updateTexture('door-opened');
+        const doorTile = new SelectorTile('assets/tiles/door-closed.png', 'door-closed', 'Door', 'Door');
+
+        doorTile.apply(cell);
+
+        expect(cell.texture).toBe('door-closed');
+    });
 });

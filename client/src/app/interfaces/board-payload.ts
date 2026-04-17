@@ -2,6 +2,8 @@ import { ObjectTexture } from '@app/constants/board.constants';
 import { GridCoord } from '@common/game';
 
 export const SPAWN = ObjectTexture.Spawn;
+export const SANCTUARY_ATTACK = ObjectTexture.SanctuaryAttack;
+export const SANCTUARY_HEALTH = ObjectTexture.SanctuaryHealth;
 
 export interface ObjectsPayload {
     spawn: GridCoord[];

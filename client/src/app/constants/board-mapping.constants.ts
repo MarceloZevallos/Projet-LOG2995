@@ -5,7 +5,10 @@ export const BASE = TileTexture.Base;
 export const WATER = TileTexture.Water;
 export const ICE = TileTexture.Ice;
 export const WALL = TileTexture.Wall;
+export const DOOR_CLOSED = TileTexture.DoorClosed;
+export const DOOR_OPENED = TileTexture.DoorOpened;
 export const SPAWN = ObjectTexture.Spawn;
+export const FLAG = ObjectTexture.Flag;
 
 export const SIZE_IDS: Record<SizeKey, SizeId> = {
     [Size.Small]: SizeId.Small,
@@ -34,6 +37,8 @@ export const TILE_IDS: Record<TileTexture, TileId> = {
     [WATER]: TileId.Water,
     [ICE]: TileId.Ice,
     [WALL]: TileId.Wall,
+    [DOOR_CLOSED]: TileId.DoorClosed,
+    [DOOR_OPENED]: TileId.DoorOpened,
 };
 
 export const TILE_ID_TO_NAME: Map<number, TileTexture> = new Map<number, TileTexture>([
@@ -41,6 +46,8 @@ export const TILE_ID_TO_NAME: Map<number, TileTexture> = new Map<number, TileTex
     [TileId.Water, WATER],
     [TileId.Ice, ICE],
     [TileId.Wall, WALL],
+    [TileId.DoorClosed, DOOR_CLOSED],
+    [TileId.DoorOpened, DOOR_OPENED],
 ]);
 
 export const BASE_COLOR = '#6dbf4b';
@@ -49,3 +56,4 @@ export const ICE_COLOR = '#f0f0f0';
 export const WALL_COLOR = '#3b3b3b';
 
 export const PREVIEW_IMAGE_SCALE = 8;
+export const PREVIEW_OBJECT_SIZE_RATIO = 0.6;

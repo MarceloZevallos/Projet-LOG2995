@@ -25,13 +25,8 @@ describe('MainPageComponent', () => {
         expect(component.title).toEqual('Glory of the Mystics');
     });
 
-    it('should open and close the animation popup', () => {
-        expect(component.isAnimationPopupOpen).toBeFalse();
-
-        component.openAnimationPopup();
-        expect(component.isAnimationPopupOpen).toBeTrue();
-
-        component.closeAnimationPopup();
-        expect(component.isAnimationPopupOpen).toBeFalse();
+    it('should no longer render the animation test button', () => {
+        const hostElement = fixture.nativeElement as HTMLElement;
+        expect(hostElement.textContent).not.toContain('Tester toutes les animations');
     });
 });

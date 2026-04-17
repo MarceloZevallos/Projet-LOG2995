@@ -6,9 +6,9 @@ $large-repeat: 20;
 
 .content-zone {
     box-sizing: border-box;
-    overflow: none;
+    overflow: visible;
     height: 100%;
-    padding: 2vw;
+    padding: clamp(0.4rem, 0.8vw, 0.8rem);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -62,10 +62,6 @@ $large-repeat: 20;
     height: 100%;
 }
 
-.cell:hover {
-    cursor: pointer;
-}
-
 .grid-tooltip {
     display: none;
     position: fixed;
@@ -81,3 +77,6 @@ $large-repeat: 20;
     white-space: pre-line;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
+
+
+

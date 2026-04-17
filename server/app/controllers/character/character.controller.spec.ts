@@ -93,7 +93,7 @@ describe('CharacterController', () => {
 
         await controller.deleteCharacter('id-1', res);
 
-        expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NO_CONTENT);
         expect(res.send).toHaveBeenCalled();
 
     });

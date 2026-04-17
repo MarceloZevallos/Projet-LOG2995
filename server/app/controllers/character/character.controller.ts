@@ -2,15 +2,13 @@ import { Character } from '@app/model/database/character';
 import { CreateCharacterDto } from '@app/model/dto/character/create-character.dto';
 import { CharacterService } from '@app/services/character/character.service';
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Res } from '@nestjs/common';
-import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiInternalServerErrorResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 
 @ApiTags('Characters')
 @Controller('characters')
 export class CharacterController {
-    constructor(private readonly characterService: CharacterService,
-        // private readonly adminGateway: AdminGateway,
-    ) {}
+    constructor(private readonly characterService: CharacterService) {}
 
     private sendError(response: Response, error: unknown): Response {
         if (error instanceof HttpException) return response.status(error.getStatus()).send(String(error));
@@ -62,14 +60,13 @@ export class CharacterController {
     async addCharacter(@Body() characterDto: CreateCharacterDto, @Res() response: Response): Promise<void> {
         try {
             const created = await this.characterService.addCharacter(characterDto);
-            // this.adminGateway.notifyGamesUpdated();
             response.status(HttpStatus.CREATED).json(created);
         } catch (error) {
             this.sendError(response, error);
         }
     }
 
-    @ApiOkResponse({
+    @ApiNoContentResponse({
         description: 'Delete a character',
     })
     @ApiInternalServerErrorResponse({
@@ -79,8 +76,7 @@ export class CharacterController {
     async deleteCharacter(@Param('id') id: string, @Res() response: Response): Promise<void> {
         try {
             await this.characterService.deleteCharacter(id);
-            // this.adminGateway.notifyGamesUpdated();
-            response.status(HttpStatus.OK).send();
+            response.status(HttpStatus.NO_CONTENT).send();
         } catch (error) {
             this.sendError(response, error);
         }

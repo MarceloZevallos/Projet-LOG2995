@@ -31,7 +31,11 @@ describe('GameCreationPageComponent', () => {
             listIndex: 0,
             isHidden: false,
             lastModified: new Date(),
-            objects: { spawn: [] },
+            objects: {
+                spawn: [],
+                attackSanctuaries: [],
+                healthSanctuaries: [],
+            },
             previewImage: '',
         },
         {
@@ -44,7 +48,7 @@ describe('GameCreationPageComponent', () => {
             listIndex: 1,
             isHidden: true,
             lastModified: new Date(),
-            objects: { spawn: [] },
+            objects: { spawn: [], attackSanctuaries: [], healthSanctuaries: [] },
             previewImage: '',
         },
     ];

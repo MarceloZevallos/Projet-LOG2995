@@ -4,7 +4,24 @@ h1 {
 
 .container {
     min-height: 100vh;
-    padding: 3vh 5vw 6vh;
+    padding: calc(clamp(1rem, 2vw, 1.5rem) + 3.75rem) 5vw 6vh;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.floating-create-button {
+    position: fixed;
+    top: clamp(0.85rem, 1.5vw, 1.25rem);
+    right: clamp(0.85rem, 1.75vw, 1.5rem);
+    left: auto;
+    z-index: 40;
+    min-width: 12rem;
+    max-width: none;
+    box-shadow: 0 0.8rem 1.8rem rgba(0, 0, 0, 0.24);
+}
+
+.floating-create-button:hover {
+    transform: translateY(-1px) scale(1.03);
 }
 
 .header-actions p {
@@ -51,6 +68,10 @@ p {
     }
 }
 
+.toolbar-toggle{
+    grid-column: span 2;
+}
+
 .delete-confirmation {
     grid-column: 1 / -1;
     display: grid;
@@ -61,18 +82,6 @@ p {
     color: var(--color-text-one);
     margin: 0;
     text-align: center;
-}
-
-.create-game-button {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 2rem;
-    margin-bottom: 1vw;
-
-    button {
-        width: 20vw;
-    }
 }
 
 .sub-content-zone.tooltip {
@@ -93,15 +102,12 @@ p {
 }
 
 @media screen and (max-width: 650px) {
-    .games-list {
-        grid-template-columns: 1fr;
+    .floating-create-button {
+        min-width: 9.5rem;
+        padding-inline: 0.7rem;
     }
 
-    .create-game-button {
-        flex-direction: column;
-
-        button {
-            width: min(80vw, 260px);
-        }
+    .games-list {
+        grid-template-columns: 1fr;
     }
 }

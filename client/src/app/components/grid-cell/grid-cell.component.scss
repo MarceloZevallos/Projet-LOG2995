@@ -8,7 +8,7 @@
     user-select: none;
 }
 
-.container:hover {
+.container--interactive:hover {
     cursor: pointer;
 }
 
@@ -19,8 +19,29 @@
 
 .object {
     position: absolute;
-    width: 60%;
-    height: 60%;
+    width: 66%;
+    height: 66%;
+    z-index: 1;
+}
+
+.object--avatar {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    transform-origin: center bottom;
+    z-index: 2;
+}
+
+.object--avatar-walking {
+    animation: grid-avatar-walk 0.45s ease-in-out infinite;
+}
+
+.object--unused-spawn {
+    opacity: 0.8;
+}
+
+.object--unused-spawn {
+    opacity: 0.8;
 }
 
 .reachable {
@@ -29,4 +50,44 @@
     background-image: linear-gradient(rgb(37, 219, 189),rgb(37, 219, 189));
     width: 100%;
     height: 100%;
+}
+
+.action-available {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgb(255 165 0 / 55%), rgb(255 140 0 / 55%));
+    box-shadow: inset 0 0 0 2px rgb(255 196 92 / 70%);
+}
+
+.sanctuary {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    width: 200%;
+    height: 200%;
+    z-index: 100;;
+    pointer-events: none;
+}
+
+@keyframes grid-avatar-walk {
+    0% {
+        transform: translate(-6%, 0) scale(1, 1);
+    }
+    25% {
+        transform: translate(-1%, -9%) scale(1.04, 0.96);
+    }
+    50% {
+        transform: translate(6%, 0) scale(0.98, 1.02);
+    }
+    75% {
+        transform: translate(1%, -7%) scale(1.03, 0.97);
+    }
+    100% {
+        transform: translate(-6%, 0) scale(1, 1);
+    }
+}
+
+.disabled {
+    filter: grayscale(90%);
 }

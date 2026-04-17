@@ -7,7 +7,7 @@ describe('Cell', () => {
     const Y_POSITION = 3;
 
     beforeEach(() => {
-        Cell.nextId = 0;
+        Cell.resetNextId();
     });
 
     it('should initialize with right values', () => {
@@ -19,6 +19,7 @@ describe('Cell', () => {
         expect(cell.object).toBeNull();
         expect(cell.objectPath).toBeNull();
         expect(cell.visited).toBeFalse();
+        expect(cell.avatarAnimation).toBeNull();
     });
 
     it('updateTexture should update texture', () => {
@@ -53,5 +54,28 @@ describe('Cell', () => {
         cell.resetTile();
         expect(cell.texture).toBe('base');
         expect(cell.path).toBe('assets/tiles/base.png');
+    });
+
+    it('placeAvatar should mark the cell as an avatar with an idle animation by default', () => {
+        const cell = new Cell(0, 0);
+
+        cell.placeAvatar('assets/avatars/Ares.png');
+
+        expect(cell.isAvatar).toBeTrue();
+        expect(cell.avatarPath).toBe('assets/avatars/Ares.png');
+        expect(cell.objectPath).toBeNull();
+        expect(cell.avatarAnimation).toBe('idle');
+    });
+
+    it('placeAvatar should preserve the underlying object path for spawn cells', () => {
+        const cell = new Cell(0, 0);
+        const obj = new SelectorObject('assets/objects/spawn.png', SPAWN, 'Spawn', 'Spawn', Size.Small);
+
+        cell.updateObject(obj);
+        cell.placeAvatar('assets/avatars/Ares.png');
+
+        expect(cell.objectPath).toBe('assets/objects/spawn.png');
+        expect(cell.avatarPath).toBe('assets/avatars/Ares.png');
+        expect(cell.isAvatar).toBeTrue();
     });
 });

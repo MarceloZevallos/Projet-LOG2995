@@ -1,59 +1,43 @@
-import { Injectable } from '@angular/core';
-import { LOBBY_CHAT_STORAGE_KEY, LOBBY_EMIT_EVENTS, LOBBY_EVENTS, LOBBY_LOCAL_KEY } from '@app/constants/lobby.constants';
+import { inject, Injectable } from '@angular/core';
+import {
+    LOBBY_EMIT_EVENTS,
+    LOBBY_EVENTS,
+    LobbyRemovalReasonCode,
+} from '@app/constants/lobby.constants';
+import { GameMode } from '@common/party';
+import { VirtualPlayerProfile } from '@common/player';
 import { environment } from '@environments/environment';
 import { Observable, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
-
-export interface LobbyPlayer {
-    socketId: string;
-    userId: string;
-    name: string;
-    avatar?: string;
-    isOrganizer?: boolean;
-}
-
-export interface Lobby {
-    id: string;
-    gameId?: string;
-    players: LobbyPlayer[];
-    locked: boolean;
-    maxPlayers: number;
-}
-
-export interface ChatMessage {
-    userId: string;
-    name: string;
-    message: string;
-    at: string;
-    lobbyId?: string;
-}
+import { LobbyChatStoreService } from './lobby-chat-store.service';
+import { ChatMessage, Lobby } from './lobby-client.types';
 
 export interface KickNotification {
-    reason: string;
+    reason: LobbyRemovalReasonCode;
 }
 
-export interface PlayerRemoved {
+interface PlayerRemoved {
     userId: string;
     name: string;
-    reason: string;
+    reason: LobbyRemovalReasonCode;
     by?: string;
 }
 
-export interface LobbyCancelled {
+interface LobbyCancelled {
     lobbyId: string;
     reason?: string;
     message?: string;
 }
 
-export interface LobbyClosed {
+interface LobbyClosed {
     lobbyId: string;
 }
 
-export interface StartPayload {
+interface StartPayload {
     lobbyId: string;
 }
 
-export interface AckResponse {
+interface AckResponse {
     status: 'ok' | 'error';
     message?: string;
     lobby?: Lobby;
@@ -66,17 +50,17 @@ interface CreateLobbyParams {
     avatar?: string;
     maxPlayers?: number;
     gameId?: string;
+    gameMode?: GameMode;
     joinSocketId?: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class LobbyClientService {
-    private readonly chatStorageKey = LOBBY_CHAT_STORAGE_KEY;
+    private readonly chatStore = inject(LobbyChatStoreService);
 
     private socket: Socket | null = null;
     private lobbyState$ = new Subject<Lobby>();
     private chat$ = new Subject<ChatMessage>();
-    private messagesStore = new Map<string, ChatMessage[]>();
     private currentLobby: Lobby | null = null;
     private kicked$ = new Subject<KickNotification>();
     private playerRemoved$ = new Subject<PlayerRemoved>();
@@ -84,43 +68,30 @@ export class LobbyClientService {
     private lobbyClosed$ = new Subject<LobbyClosed>();
     private start$ = new Subject<StartPayload>();
 
-    constructor() {
-        this.restoreMessagesStore();
-    }
-
     connect(baseUrl = ''): void {
         if (this.socket) return;
         const url = baseUrl || environment.wsUrl;
-        this.socket = io(`${url}/lobby`, {
-            transports: ['websocket'],
-        });
+        this.socket = this.createSocket(`${url}/lobby`);
 
         this.socket.on(LOBBY_EVENTS.state, (data: Lobby) => {
             this.currentLobby = data;
             this.lobbyState$.next(data);
         });
         this.socket.on(LOBBY_EVENTS.chat, (message: ChatMessage) => {
-            const key = message.lobbyId || LOBBY_LOCAL_KEY;
-            const storedMessages = this.messagesStore.get(key) || [];
-            storedMessages.push(message);
-            storedMessages.sort((leftMessage, rightMessage) => new Date(leftMessage.at).getTime() - new Date(rightMessage.at).getTime());
-            this.messagesStore.set(key, storedMessages);
-            this.persistMessagesStore();
-            this.chat$.next(message);
+            const normalizedMessage = this.chatStore.appendMessage(message.lobbyId, message);
+            this.chat$.next(normalizedMessage);
         });
         this.socket.on(LOBBY_EVENTS.kicked, (data: KickNotification) => this.kicked$.next(data));
         this.socket.on(LOBBY_EVENTS.playerRemoved, (data: PlayerRemoved) => this.playerRemoved$.next(data));
         this.socket.on(LOBBY_EVENTS.cancelled, (data: LobbyCancelled) => {
             if (data?.lobbyId) {
-                this.messagesStore.delete(data.lobbyId);
-                this.persistMessagesStore();
+                this.chatStore.removeLobbyMessages(data.lobbyId);
             }
             this.lobbyCancelled$.next(data);
         });
         this.socket.on(LOBBY_EVENTS.closed, (data: LobbyClosed) => {
             if (data?.lobbyId) {
-                this.messagesStore.delete(data.lobbyId);
-                this.persistMessagesStore();
+                this.chatStore.removeLobbyMessages(data.lobbyId);
             }
             this.lobbyClosed$.next(data);
         });
@@ -188,29 +159,6 @@ export class LobbyClientService {
         this.socket?.emit(LOBBY_EMIT_EVENTS.leave, { lobbyId });
     }
 
-    sendChat(lobbyId: string, userId: string, message: string): void {
-        this.socket?.emit(LOBBY_EMIT_EVENTS.chat, { lobbyId, userId, message });
-    }
-
-    appendLocalMessage(lobbyId: string | undefined, message: ChatMessage): void {
-        const key = lobbyId || LOBBY_LOCAL_KEY;
-        const storedMessages = this.messagesStore.get(key) || [];
-        storedMessages.push({ ...message, lobbyId: key });
-        storedMessages.sort((leftMessage, rightMessage) => new Date(leftMessage.at).getTime() - new Date(rightMessage.at).getTime());
-        this.messagesStore.set(key, storedMessages);
-        this.persistMessagesStore();
-        this.chat$.next({ ...message, lobbyId: key });
-    }
-
-    getStoredMessages(lobbyId?: string): ChatMessage[] {
-        const key = lobbyId || LOBBY_LOCAL_KEY;
-        return [...(this.messagesStore.get(key) || [])];
-    }
-
-    kickPlayer(lobbyId: string, targetUserId: string): void {
-        this.socket?.emit(LOBBY_EMIT_EVENTS.kick, { lobbyId, targetUserId });
-    }
-
     lockLobby(lobbyId: string): void {
         this.socket?.emit(LOBBY_EMIT_EVENTS.lock, { lobbyId });
     }
@@ -219,38 +167,36 @@ export class LobbyClientService {
         this.socket?.emit(LOBBY_EMIT_EVENTS.unlock, { lobbyId });
     }
 
+    sendChat(lobbyId: string, userId: string, message: string): void {
+        this.socket?.emit(LOBBY_EMIT_EVENTS.chat, { lobbyId, userId, message });
+    }
+
+    appendLocalMessage(lobbyId: string | undefined, message: ChatMessage): void {
+        const storedMessage = this.chatStore.appendMessage(lobbyId, message);
+        this.chat$.next(storedMessage);
+    }
+
+    getStoredMessages(lobbyId?: string): ChatMessage[] {
+        return this.chatStore.getStoredMessages(lobbyId);
+    }
+
+    kickPlayer(lobbyId: string, targetUserId: string): void {
+        this.socket?.emit(LOBBY_EMIT_EVENTS.kick, { lobbyId, targetUserId });
+    }
+
     startGame(lobbyId: string): void {
         this.socket?.emit(LOBBY_EMIT_EVENTS.start, { lobbyId });
     }
 
-    addVirtualPlayer(lobbyId: string): Promise<AckResponse> {
+    addVirtualPlayer(lobbyId: string, profile: VirtualPlayerProfile): Promise<AckResponse> {
         return new Promise((resolve) => {
-            this.socket?.emit(LOBBY_EMIT_EVENTS.addVirtualPlayer, { lobbyId }, (response: AckResponse) => resolve(response));
+            this.socket?.emit(LOBBY_EMIT_EVENTS.addVirtualPlayer, { lobbyId, profile }, (response: AckResponse) => resolve(response));
         });
     }
 
-    private persistMessagesStore(): void {
-        try {
-            sessionStorage.setItem(this.chatStorageKey, JSON.stringify(Object.fromEntries(this.messagesStore.entries())));
-        } catch {
-            //
-        }
-    }
-
-    private restoreMessagesStore(): void {
-        try {
-            const raw = sessionStorage.getItem(this.chatStorageKey);
-            if (!raw) return;
-
-            const data = JSON.parse(raw) as Record<string, ChatMessage[]>;
-            this.messagesStore = new Map(
-                Object.entries(data).map(([key, messages]) => [
-                    key,
-                    (messages || []).sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime()),
-                ]),
-            );
-        } catch {
-            this.messagesStore = new Map();
-        }
+    private createSocket(namespaceUrl: string): Socket {
+        return io(namespaceUrl, {
+            transports: ['polling'],
+        });
     }
 }

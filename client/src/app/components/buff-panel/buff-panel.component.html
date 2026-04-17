@@ -1,0 +1,74 @@
+<div class="container">
+    <h3>Sanctuaire {{ isHealthSanctuary() ? 'de soin' : 'de combat' }}</h3>
+
+    <div class="buff-header">
+        <div class="context"> Choissisez une option </div>
+        <div class="option-container">
+            <div class="option">
+                <div class="option-name"> Normal </div>
+                <div class="probability"> Probabilité : 100%</div>
+
+                <div class="statistics">
+                    @if (isHealthSanctuary()) {
+                    <div class="stat">
+                        <div class="stat-name"> Vie </div>
+                        <div class="value"> + 2 </div>
+                    </div>
+                    } @else {
+                    <div class="stat">
+                        <div class="stat-name"> Attaque </div>
+                        <div class="value"> + 1 </div>
+                    </div>
+
+                    <div class="stat">
+                        <div class="stat-name"> Defense </div>
+                        <div class="value"> + 1 </div>
+                    </div>
+                    }
+                </div>
+            </div>
+            <button [disabled]="!canChooseOption" (click)="chooseOption(buffChoice.Regular)"> Choisir </button>
+        </div>
+
+        <div class="option-container">
+            <div class="option">
+                <div class="option-name"> Double ou rien </div>
+                <div class="probability"> Probabilité : 50%</div>
+
+                <div class="statistics">
+                    @if (isHealthSanctuary()) {
+                    <div class="stat">
+                        <div class="stat-name"> Vie </div>
+                        <div class="value"> + 4 </div>
+                    </div>
+                    } @else {
+                    <div class="stat">
+                        <div class="stat-name"> Attaque </div>
+                        <div class="value"> + 2 </div>
+                    </div>
+
+                    <div class="stat">
+                        <div class="stat-name"> Defense </div>
+                        <div class="value"> + 2 </div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <button [disabled]="!canChooseOption" (click)="chooseOption(buffChoice.DoubleOrNothing)"> Choisir </button>
+        </div>
+
+        @if (!isHealthSanctuary()) {
+        <div class="info"> <i><b>Attention</b></i> ! <br>Le bonus de combat ne dure que pour le reste <br>de ce tour
+            ainsi que votre prochain tour </div>
+        } @else {
+        <div class="info"> <i><b>Attention</b></i> ! <br>Le bonus de soin ne va pas dépasser <br>votre montant de vie
+            maximal </div>
+        }
+    </div>
+
+
+    <div class="cancel-container">
+        <button class="cancel" (click)="chooseOption(buffChoice.Cancel)"> Annuler </button>
+    </div>
+</div>

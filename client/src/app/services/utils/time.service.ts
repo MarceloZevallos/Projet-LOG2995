@@ -1,4 +1,4 @@
-import { Injectable, signal, WritableSignal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { TIMER_TICK_MS } from '@app/constants/time.constants';
 
 @Injectable({
@@ -13,7 +13,7 @@ export class TimeService {
     startTimer(startValue: number) {
         if (this.interval) return;
         this.counter.set(startValue);
-        this.interval = this.runTimer(this.counter, () => this.stopTimer());
+        this.interval = this.runTimer(() => this.stopTimer());
     }
 
     stopTimer() {
@@ -21,10 +21,10 @@ export class TimeService {
         this.interval = undefined;
     }
 
-    private runTimer(counter: WritableSignal<number>, onStop: () => void): ReturnType<typeof setInterval> {
+    private runTimer(onStop: () => void): ReturnType<typeof setInterval> {
         return globalThis.setInterval(() => {
-            if (counter() > 0) {
-                counter.update((value) => value - 1);
+            if (this.time() > 0) {
+                this.counter.update((value) => value - 1);
             } else {
                 onStop();
             }

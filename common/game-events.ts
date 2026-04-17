@@ -17,4 +17,5 @@ export const GameEvents = {
     MovePlayer: 'movePlayer',
     ToggleDebugMode: 'toggleDebugMode',
     Error: 'gameError',
+    TileUpdated: 'tileUpdated',
 } as const;

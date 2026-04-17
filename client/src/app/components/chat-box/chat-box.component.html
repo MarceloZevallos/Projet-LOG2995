@@ -3,6 +3,14 @@
     <div class="chat-user">{{ currentUserName || 'Utilisateur' }}</div>
 </div>
 
+@if (showJournal) {
+<div class="tabs">
+    <button class="tab" [class.active]="activeTab === 'chat'" (click)="switchTab('chat')">Chat</button>
+    <button class="tab" [class.active]="activeTab === 'journal'" (click)="switchTab('journal')">Journal de jeu</button>
+</div>
+}
+
+@if (activeTab === 'chat') {
 <div class="messages" #messagesContainer>
     @for (message of messages; track message) {
     <div class="message" [class.system]="message.userId === 'system'">
@@ -16,6 +24,26 @@
 </div>
 
 <div class="send">
-    <input [(ngModel)]="messageText" placeholder="Écrire un message..." [maxlength]="maxMessageLength" [disabled]="!canSendMessage" />
-    <button (click)="submitMessage()" [disabled]="!canSendMessage || !messageText">↩</button>
+    <input [(ngModel)]="messageText" (keydown.enter)="handleEnterShortcut($event)" placeholder="Ecrire un message..."
+        [maxlength]="maxMessageLength" [disabled]="!canSendMessage" />
+    <button (click)="submitMessage()" [disabled]="!canSendMessage || !messageText.trim()">Envoyer</button>
 </div>
+}
+
+@if (activeTab === 'journal') {
+<div class="journal-content" #journalContainer>
+    @if (journalMessages.length === 0) {
+    <div class="journal-placeholder">Aucun événement dans le journal de jeu</div>
+    } @else {
+    @for (message of journalMessages; track message) {
+    <div class="message journal-message-item" [class.combat-message]="message.userId === 'combat'">
+        <div class="meta">
+            <span class="author">{{ message.name || 'Journal' }}</span>
+            <small class="time">{{ formatTime(message.at) }}</small>
+        </div>
+        <div class="bubble">{{ message.message }}</div>
+    </div>
+    }
+    }
+</div>
+}

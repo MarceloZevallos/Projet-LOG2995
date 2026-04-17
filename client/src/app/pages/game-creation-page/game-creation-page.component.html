@@ -1,5 +1,6 @@
 @if (!showCreateCharacterForm()) {
 <div class="container">
+    <button type="button" class="floating-back-button" routerLink="/home">Retour</button>
     <h1>{{ 'Creation de partie' }}</h1>
 
     <div class="header-actions">
@@ -7,16 +8,15 @@
     </div>
 
     <div class="games-list">
-        <div *ngFor="let game of gameList()" class="game content-zone">
+        @for (game of gameList(); track game._id ?? game.listIndex) {
+        <div class="game content-zone descrp-preview">
             <div class="game-presentation">
                 <div class="game-header">
                     <h3>{{ game.name }}</h3>
-                    <img [src]="game.previewImage" [alt]="game.name + ' preview'"
-                        class="game-preview-image tooltip-sibling">
-                    <div class="sub-content-zone tooltip">
-                        <h4>Description:</h4>
-                        <p>{{ game.description }}</p>
+                    <div class="image-wrapper">
+                        <img [src]="game.previewImage" [alt]="game.name + ' preview'" class="game-preview-image">
                     </div>
+
                     <button class="btn-create" (click)="proceedToCharacterCreation(game)">
                         + Creer une nouvelle partie
                     </button>
@@ -39,14 +39,17 @@
                     </div>
                 </div>
             </div>
+
+            <div class="descrp">
+                <h4>Description</h4>
+                <p>{{ game.description }}</p>
+            </div>
         </div>
+        }
     </div>
 
-    <div class="bottom-buttons">
-        <button type="button" [routerLink]="routeLinks.home">Retour</button>
-    </div>
 </div>
 } @else {
-<button class="back-button" (click)="navigateBack()">Retour</button>
+<button type="button" class="floating-back-button" (click)="navigateBack()">Retour</button>
 <app-character-creation></app-character-creation>
 }
